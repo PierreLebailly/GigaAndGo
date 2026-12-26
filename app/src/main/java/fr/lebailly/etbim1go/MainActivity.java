@@ -2,7 +2,9 @@ package fr.lebailly.etbim1go;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -196,7 +198,22 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String state() {
             ready = true;
-            return "{\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this) + "}";
+            return "{\"widget\":" + (widgets().getAppWidgetIds(bim()).length > 0 || !widgets().isRequestPinAppWidgetSupported())
+                    + ",\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this) + "}";
+        }
+
+        private AppWidgetManager widgets() {
+            return AppWidgetManager.getInstance(MainActivity.this);
+        }
+
+        private ComponentName bim() {
+            return new ComponentName(MainActivity.this, BimWidget.class);
+        }
+
+        /** Propose de poser le widget sur l'écran d'accueil. */
+        @JavascriptInterface
+        public void pin() {
+            ui.post(() -> widgets().requestPinAppWidget(bim(), null, null));
         }
 
         @JavascriptInterface

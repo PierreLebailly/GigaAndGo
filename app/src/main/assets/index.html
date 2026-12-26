@@ -97,7 +97,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 </section>
 
 <section id="map" hidden>
-<div class="row head"><button class="ico" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="title"></h1><div class="mute" id="sub"></div></div></div>
+<div class="row head"><button class="ico" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="title"></h1><div class="mute" id="sub"></div></div><button class="ico" id="pin" aria-label="Ajouter le widget à l’accueil" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM17 14v6M14 17h6"/></svg></button></div>
 <div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
 <button class="dark" id="sort">Trier du plus gros au plus petit</button>
 <div id="tiles"></div>
@@ -162,6 +162,7 @@ const get = async p => { const r = await fetch(p); if (!r.ok) throw Error(await 
 async function load() {
   const ok = JSON.parse(N.state());
   if (!ok.files) { go({ s: 'start' }); return; }
+  hasW = ok.widget;
   try {
     D = await get('/api/scan');
     D.files.forEach(f => f.dir = folder(f.path)); D.files.sort((a, b) => b.size - a.size); D.trash.sort((a, b) => b.size - a.size);
@@ -225,10 +226,11 @@ function root() {
   if (D.trash.length) t.push({ name: 'Corbeille', c: 'var(--bin)', size: sum(D.trash), go: () => go({ s: 'trash' }) });
   return t.filter(o => o.size > 0);
 }
-let acts = [];
+let acts = [], hasW = true;
+$('pin').onclick = () => N.pin();
 function map() {
   const r = !nav.g, shown = isApp() ? (apps || []).slice(nav.skip) : r ? [] : group().slice(nav.skip);
-  $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r;
+  $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r; $('pin').hidden = !r || hasW;
   $('bt').setAttribute('aria-pressed', nav.by === 'type'); $('bf').setAttribute('aria-pressed', nav.by !== 'type');
   if (r) {
     $('title').textContent = sz(D.free) + ' libres';
