@@ -52,7 +52,7 @@ def main():
     time.sleep(1); tap(r'^Corbeille \('); time.sleep(2); shot('corbeille')
     say('place avant', adb('df /data | tail -1')); tap('^Vider'); shot('sur'); tap('^Sûr', 5); shot('vide')
     say('après vidage', ls(), ls('/sdcard/Download')); say('place après', adb('df /data | tail -1'))
-    adb('cmd uimode night yes'); tap('Voir ma place'); time.sleep(3); shot('sombre')
+    adb('cmd uimode night yes'); time.sleep(6); shot('sombre')
     adb('cmd uimode night no'); time.sleep(3); sh('adb', 'root'); time.sleep(4)
     p0 = adb('pidof ' + P); say('coupe le moteur', adb('pkill -f webview:sandboxed; echo $?')); time.sleep(6); shot('apres-coupure')
     say('même appli', p0 == adb('pidof ' + P), [x[0] for x in nodes()][:4])
