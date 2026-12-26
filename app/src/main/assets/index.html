@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>etBim1Go!</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Rubik;font-weight:400;src:url(/fonts/rubik-latin-400-normal.woff2)}
+@font-face{font-family:Rubik;font-weight:500;src:url(/fonts/rubik-latin-500-normal.woff2)}
+@font-face{font-family:Rubik;font-weight:700;src:url(/fonts/rubik-latin-700-normal.woff2)}
+@font-face{font-family:Rubik;font-weight:900;src:url(/fonts/rubik-latin-900-normal.woff2)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#1b1726;--soft:#eceaf2;--mute:#5b566b;--rest:#dddae6;--bin:#b9b4c7;--k:#1b1726;--red:#ff6b4a;--yel:#ffc531}
+@media(prefers-color-scheme:dark){:root{--bg:#17141f;--ink:#fff;--soft:#322d40;--mute:#c3bed2;--rest:#dddae6}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;border:0;border-radius:16px;min-height:48px}
+button:active{filter:brightness(.88)}
+:focus-visible{outline:3px solid #4a7dff;outline-offset:2px}
+h1,h2,p{margin:0}h1,h2,.big{font-weight:900;line-height:1.08}
+section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.mute{color:var(--mute);font-size:15px}
+.ico{width:48px;flex:none;background:var(--soft);display:grid;place-items:center}
+.ico svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.head h1{font-size:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dark{background:var(--ink);color:var(--bg);font-weight:700}.red{background:var(--red);color:var(--k);font-weight:700}.soft{background:var(--soft);font-weight:500;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#start{background:#2f2a6b;color:#fff;overflow-y:auto}
+.art{flex:1;min-height:180px;display:grid;gap:6px;grid-template:3fr 2fr/3fr 1.4fr 1fr}
+.art i{border-radius:14px;background:var(--c)}
+#start h1{font-size:clamp(40px,12vw,60px)}#start .mute{color:#dcd9f7}
+#start button{min-height:60px;font-size:18px;font-weight:700;background:var(--red);color:var(--k)}
+
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:16px;padding:4px}
+.seg button{flex:1;background:none;font-weight:500;border-radius:12px;min-height:44px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tiles{position:relative;flex:1;min-height:200px}
+#tiles button{position:absolute;padding:0;overflow:hidden;border-radius:12px;color:var(--k);background:var(--c) center/cover;text-align:left;min-height:0;animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.8)}}
+#tiles span{position:absolute;left:6px;max-width:calc(100% - 12px);padding:4px 7px;border-radius:8px;line-height:1.1}
+#tiles .n{top:6px;font-weight:900;white-space:nowrap}#tiles .t{bottom:6px;font-size:14px;font-weight:500;max-height:40px;overflow:hidden;overflow-wrap:anywhere}
+#tiles .pic span{background:var(--k);color:#fff}#tiles .kept{filter:grayscale(1)}
+#tiles img{position:absolute;right:8px;top:8px;width:40px;height:40px}
+
+#view{background:#1b1726;color:#fff}
+#view .ico{background:#3a3548}
+#media{position:relative;flex:1;min-height:160px;border-radius:20px;overflow:hidden;background:#000;touch-action:none;display:grid;place-items:center;text-align:center}
+#media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+#media div{padding:24px;display:grid;gap:16px;overflow-wrap:anywhere}#media div button{background:#fff;color:var(--k);padding:0 20px;font-weight:500}
+#ctl span{font-size:14px;font-variant-numeric:tabular-nums}#ctl input{flex:1;height:32px;accent-color:#ff6b4a}
+#name{font-size:19px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view .mute{color:#d5d1e2}#size{font-size:32px;white-space:nowrap}
+#ren{display:grid;gap:8px}#ren:not([hidden])~*{display:none}
+.field{background:#fff;color:var(--k);border-radius:14px;padding:0 14px;gap:2px}.field:focus-within{outline:3px solid #4a7dff}
+#stem{border:0;background:none;color:inherit;font:500 18px Rubik,system-ui,sans-serif;min-height:54px;outline:0;padding:0;user-select:text}#ext{color:#5b566b;font-size:18px;max-width:45%;overflow-wrap:anywhere}
+#view .act button{flex:1;min-height:68px;font-size:19px}#keep{background:#fff;color:var(--k);font-weight:700}
+
+#app{background:#c9b6ff;color:var(--k)}#app .ico{background:#fff}#app h1{font-size:30px;overflow-wrap:anywhere}#app .big{font-size:52px}
+#parts{flex:1;max-height:340px;display:flex;flex-direction:column;gap:6px}
+#parts div{min-height:52px;border-radius:14px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:500}#parts b{font-size:24px;font-weight:900}
+#aset{margin-top:auto;min-height:64px;background:var(--k);color:#fff;font-weight:700;font-size:18px}
+
+#items{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.it{flex:none;background:var(--soft);border-radius:16px;padding:10px}
+.it b{display:block;font-weight:500;overflow-wrap:anywhere;line-height:1.2}
+.it button{background:var(--bg);padding:0 12px;font-size:15px}
+.it i{width:56px;height:56px;flex:none;border-radius:10px;background:var(--c) center/cover}
+#empty{min-height:64px;font-size:18px}
+
+#bim{position:fixed;inset:0;height:auto;background:var(--red);color:var(--k);overflow:hidden;z-index:5;text-align:center;justify-content:center;gap:8px}
+#bim h2{font-size:clamp(64px,20vw,120px);transform:rotate(-5deg);animation:boom .5s ease-out;margin-bottom:18px;position:relative}
+@keyframes boom{from{transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.12) rotate(-3deg)}}
+#bits i{position:absolute;border-radius:8px;animation:fly .6s cubic-bezier(.1,.8,.3,1)}
+@keyframes fly{from{left:50%;top:45%}}
+#bim .act{position:absolute;inset:auto 16px 16px;display:grid;gap:10px}
+#bim .act button{min-height:60px;font-weight:700;font-size:18px;background:var(--k);color:#fff}#bim .act #undo{background:#fff;color:var(--k);min-height:52px}
+#bim p{position:relative}
+#toast{position:fixed;left:16px;right:16px;top:12px;z-index:6;background:var(--yel);color:var(--k);border-radius:16px;padding:8px 8px 8px 16px;font-weight:700;min-height:56px}
+#toast button{background:var(--k);color:#fff;padding:0 14px;font-weight:500}
+</style>
+</head>
+<body>
+<section id="start">
+<div class="art" aria-hidden="true"><i style="--c:#ff6b4a"></i><i style="--c:#c9b6ff;grid-column:span 2"></i><i style="--c:#ffc531"></i><i style="--c:#6db4ff"></i><i style="--c:#7fd8c8"></i></div>
+<h1>etBim1Go!</h1>
+<p>Ton disque en carrés : plus c’est gros, plus ça prend de place. Regarde, garde ou jette.</p>
+<p class="mute">Pour voir, renommer et jeter tes fichiers, l’appli a besoin de l’accès à tous les fichiers. Elle n’a pas accès à Internet : rien ne sort de ton téléphone.</p>
+<button id="allow">Autoriser l’accès aux fichiers</button>
+</section>
+
+<section id="map" hidden>
+<div class="row head"><button class="ico" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="title"></h1><div class="mute" id="sub"></div></div></div>
+<div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
+<button class="dark" id="sort">Trier du plus gros au plus petit</button>
+<div id="tiles"></div>
+<div class="row"><div class="grow"><div class="mute" id="gl"></div><div class="big" id="gt" style="font-size:24px"></div></div><button class="soft" id="bin"></button></div>
+</section>
+
+<section id="view" hidden>
+<div class="row"><button class="ico" id="close" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="mute" id="pos"></div></div>
+<div id="media"></div>
+<div class="row" id="ctl"><button class="ico" id="play" aria-label="Lire"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M8 5l11 7-11 7z"/></svg></button><span id="t0">0:00</span><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Position dans la vidéo"><span id="t1"></span></div>
+<div class="row" id="info"><button class="ico" id="edit" aria-label="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><div class="grow"><h2 id="name"></h2><div class="mute" id="meta"></div></div><div class="big" id="size"></div></div>
+<form id="ren" hidden><label for="stem" class="mute">Nouveau nom</label><div class="row field"><input id="stem" class="grow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-describedby="why"><span id="ext"></span></div><p class="mute" id="why" role="status"></p><div class="row"><button type="button" class="grow" id="noren" style="background:#3a3548">Annuler</button><button class="grow" style="background:var(--yel);color:var(--k);font-weight:700">Renommer</button></div></form>
+<div class="row act"><button class="red" id="toss">Je jette</button><button id="keep">Je garde</button></div>
+</section>
+
+<section id="app" hidden>
+<div class="row"><button class="ico" id="aclose" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><span class="grow"></span><img id="aicon" width="56" height="56" alt=""></div>
+<h1 id="aname"></h1><div class="big" id="asize"></div><div id="parts"></div>
+<p>Android garde le contenu des applis privé : on voit leur poids, pas leurs fichiers. Le ménage se fait dans ses réglages, à la ligne « Stockage et cache ».</p>
+<button id="aset">Ouvrir les réglages de l’appli</button>
+</section>
+
+<section id="trash" hidden>
+<div class="row head"><button class="ico" id="tclose" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Corbeille</h1><div class="mute" id="tsub"></div></div></div>
+<div id="items"></div>
+<button class="red" id="empty"></button>
+</section>
+
+<section id="bim" hidden role="dialog" aria-label="Et bim"><div id="bits" aria-hidden="true"></div><h2>Et bim&nbsp;!</h2><p class="big" id="b1" style="font-size:34px"></p><p id="b2" style="font-size:26px;font-weight:700"></p><p id="b3"></p><div class="act"><button id="next">Au suivant</button><button id="undo">Oups, je le récupère</button></div></section>
+<div id="toast" class="row" role="status" hidden><span class="grow" id="tt"></span><button id="tu">Annuler</button></div>
+
+<script>
+const app = {};
+{
+const $ = i => document.getElementById(i), N = window.Etbim;
+const PRIX = 100 / 128; // € par Go : écart 128 → 256 Go du Pixel 10, Google Store France, décembre 2026
+const KIND = { video: ['Vidéos', '#ff6b4a'], photo: ['Photos', '#ffc531'], audio: ['Audio', '#7fd8c8'], doc: ['Documents', '#6db4ff'], app: ['Applis', '#c9b6ff'] };
+const TOP = { Download: 'Téléchargements', Movies: 'Films', Pictures: 'Images', Music: 'Musique', Recordings: 'Enregistrements', DCIM: 'Appareil photo' };
+const PAL = ['#ff6b4a', '#ffc531', '#6db4ff', '#7fd8c8', '#ffa9c6', '#f3e36b', '#a5d86e', '#ffb27a', '#9fc3d9'];
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const n1 = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+const sz = b => b >= 999.5e6 ? n1(b / 1e9) + ' Go' : b >= 1e6 ? Math.round(b / 1e6) + ' Mo' : b ? Math.max(1, Math.round(b / 1e3)) + ' Ko' : '0 Go';
+const eur = b => '(soit ' + (b / 1e9 * PRIX).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €)';
+const day = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const sum = a => a.reduce((s, x) => s + x.size, 0);
+
+let D = { files: [], trash: [], total: 0, free: 0 }, apps = null, dec = {}, purged = 0;
+let nav = { s: 'start', by: 'type', g: null, skip: 0 }, cur = null, last = null, busy = false, sure = false;
+try { const o = JSON.parse(localStorage.getItem('etbim') || '{}'); dec = o.dec || {}; purged = o.purged || 0; } catch { }
+const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ dec, purged })); } catch { } };
+const mine = () => D.trash.filter(f => dec[f.id] === 'toss'); // jetés depuis l'appli
+const gain = () => purged + sum(mine());
+
+// --- Dialogue avec Android
+const wait = {}; let nn = 0;
+const act = (op, id, name = '') => new Promise((ok, no) => { wait[++nn] = { ok, no }; N.act(nn, op, String(id), name); });
+app.res = (n, err, res) => { const w = wait[n]; delete wait[n]; if (w) err ? w.no(Error(err)) : w.ok(res); };
+app.say = t => say(t);
+const get = async p => { const r = await fetch(p); if (!r.ok) throw Error(await r.text()); return r.json(); };
+
+async function load() {
+  const ok = JSON.parse(N.state());
+  if (!ok.files) { go({ s: 'start' }); return; }
+  try {
+    D = await get('/api/scan');
+    D.files.forEach(f => f.dir = folder(f.path)); D.files.sort((a, b) => b.size - a.size); D.trash.sort((a, b) => b.size - a.size);
+    // Ce qui a quitté la corbeille tout seul : revenu sur le disque, ou effacé pour de bon
+    const here = new Set(D.files.map(f => f.id)), inBin = new Set(D.trash.map(f => f.id));
+    for (const id in dec) if (dec[id] === 'toss' && here.has(+id)) delete dec[id]; else if (!here.has(+id) && !inBin.has(+id)) delete dec[id];
+    save();
+  } catch (e) { say('Lecture du disque impossible : ' + e.message); }
+  if (nav.s === 'start') go({ s: 'map' }); else if (nav.s === 'map') map(); else if (nav.s === 'trash') bin();
+  if (ok.apps) { try { apps = (await get('/api/apps')).map(a => ({ ...a, size: a.code + a.data + a.cache })).sort((a, b) => b.size - a.size); } catch { apps = null; } if (nav.s === 'map') map(); }
+  else apps = null;
+}
+app.resume = () => { if (['start', 'map', 'trash', 'app'].includes(nav.s) && $('bim').hidden) load(); };
+app.kind = k => { if (!$('bim').hidden) $('bim').hidden = true; if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, skip: 0 }); };
+app.back = () => {
+  if (!$('bim').hidden) { $('next').click(); return true; }
+  if (!$('ren').hidden && nav.s === 'view') { endRen(); return true; }
+  if (['view', 'app', 'trash'].includes(nav.s)) { go({ s: 'map' }); return true; }
+  if (nav.s === 'map' && nav.skip) { go({ skip: 0 }); return true; }
+  if (nav.s === 'map' && nav.g) { go({ g: null }); return true; }
+  return false;
+};
+function folder(p) {
+  const a = p.split('/').filter(Boolean);
+  if (a[0] === 'Android') return /whatsapp/i.test(a[2] || '') ? 'WhatsApp' : (a[2] || 'Android').split('.').pop();
+  return a.length ? TOP[a[0]] || a[0] : 'Racine';
+}
+
+// --- Carrés
+function layout(a, W, H) {
+  a = [...a].sort((p, q) => q.v - p.v);
+  const T = W * H / a.reduce((s, o) => s + o.v, 0), out = [];
+  let x = 0, y = 0, w = W, h = H, i = 0;
+  while (i < a.length) {
+    const side = Math.min(w, h), row = []; let tot = 0, worst = Infinity;
+    while (i < a.length) {
+      const nt = tot + a[i].v * T, th = nt / side, wr = Math.max(...[...row, a[i]].map(o => { const l = o.v * T / th; return Math.max(l / th, th / l); }));
+      if (row.length && wr > worst) break;
+      row.push(a[i]); tot = nt; worst = wr; i++;
+    }
+    const th = tot / side; let p = 0;
+    for (const o of row) { const l = o.v * T / th; out.push(w >= h ? { o, x, y: y + p, w: th, h: l } : { o, x: x + p, y, w: l, h: th }); p += l; }
+    if (w >= h) { x += th; w -= th; } else { y += th; h -= th; }
+  }
+  return out;
+}
+const isApp = () => nav.g === 'app';
+const group = (g = nav.g) => nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
+function root() {
+  let t;
+  if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: KIND[k][1], size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, skip: 0 }) }));
+  else {
+    const m = new Map(); D.files.forEach(f => m.set(f.dir, (m.get(f.dir) || 0) + f.size));
+    const a = [...m].sort((p, q) => q[1] - p[1]);
+    t = a.slice(0, 9).map(([n, s], i) => ({ name: n, c: PAL[i], size: s, go: () => go({ g: n, skip: 0 }) }));
+    if (a.length > 9) t.push({ name: 'Autres dossiers', c: 'var(--rest)', size: a.slice(9).reduce((s, x) => s + x[1], 0), go: () => say('De petits dossiers : regarde plutôt « Par type ».') });
+  }
+  if (apps) t.push({ name: 'Applis', c: KIND.app[1], size: sum(apps), go: () => go({ by: 'type', g: 'app', skip: 0 }) });
+  else t.push({ name: 'Applis : à autoriser', c: KIND.app[1], size: D.total * .12, label: '?', go: () => { say('Active etBim1Go! dans la liste, puis reviens ici.'); N.ask('apps'); } });
+  t.push({ name: 'Libre', c: 'var(--rest)', size: D.free, go: () => say('Ça, c’est ta place libre. Plus ce carré grandit, mieux c’est.') });
+  if (D.trash.length) t.push({ name: 'Corbeille', c: 'var(--bin)', size: sum(D.trash), go: () => go({ s: 'trash' }) });
+  return t.filter(o => o.size > 0);
+}
+let acts = [];
+function map() {
+  const r = !nav.g, shown = isApp() ? (apps || []).slice(nav.skip) : r ? [] : group().slice(nav.skip);
+  $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r;
+  $('bt').setAttribute('aria-pressed', nav.by === 'type'); $('bf').setAttribute('aria-pressed', nav.by !== 'type');
+  if (r) {
+    $('title').textContent = sz(D.free) + ' libres';
+    const sys = D.total - D.free - sum(D.files) - sum(D.trash) - (apps ? sum(apps) : 0);
+    $('sub').textContent = 'sur ' + sz(D.total) + (apps && sys > 0 ? ', système masqué (' + sz(sys) + ')' : '');
+  } else {
+    $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.g;
+    $('sub').textContent = shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
+    $('sort').hidden = isApp() || !group().some(f => !dec[f.id]);
+  }
+  const g = gain(); $('gl').textContent = 'Déjà gagné' + (g ? ' ' + eur(g) : ''); $('gt').textContent = sz(g); $('bin').textContent = 'Corbeille (' + D.trash.length + ')';
+  let t;
+  if (r) t = root();
+  else {
+    const tot = sum(shown); let m = 0;
+    while (m < shown.length && m < 14 && (m < 6 || shown[m].size > tot * .012)) m++;
+    if (shown.length - m === 1) m++;
+    t = shown.slice(0, m).map(f => f.pkg ? { name: f.name, c: KIND.app[1], size: f.size, icon: f.pkg, go: () => openApp(f) }
+      : { f, name: f.name, c: KIND[f.kind][1], size: f.size, th: f.kind === 'video' || f.kind === 'photo', go: () => open(f) });
+    if (m < shown.length) t.push({ name: (shown.length - m) + ' plus petits', c: 'var(--rest)', size: sum(shown.slice(m)), rest: true, go: () => go({ skip: nav.skip + m }) });
+  }
+  const el = $('tiles'), W = el.clientWidth, H = el.clientHeight, tot = sum(t);
+  if (!t.length) { el.innerHTML = '<p style="padding:24px 4px;font-size:20px;font-weight:500">Plus rien ici. Bravo !</p>'; return; }
+  if (!W || !H) return;
+  // Un carré reste touchable, et le lot des petits n'écrase pas les gros
+  const big = sum(t.filter(o => !o.rest));
+  t.forEach(o => o.v = Math.max(o.rest ? Math.min(o.size, big * .5) : o.size, (o.rest || r ? .05 : .015) * big));
+  acts = [];
+  el.innerHTML = layout(t, W, H).map(({ o, x, y, w, h }, i) => {
+    acts[i] = o.go; w -= 4; h -= 4;
+    const s = o.label || sz(o.size), fs = Math.max(14, Math.min(44, (w - 26) / (s.length * .6), h / 3)), kept = o.f && dec[o.f.id] === 'keep';
+    return `<button data-i="${i}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id})` : ''}">${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}</span>` : ''}${w > Math.max(56, Math.max(...(kept ? 'Gardé' : o.name).split(/[\s_-]/).map(x => Math.min(x.length, 14))) * 8.2 + 28) && h > fs + 58 ? `<span class="t">${kept ? 'Gardé' : esc(o.name)}</span>` : ''}</button>`;
+  }).join('');
+}
+$('tiles').onclick = e => { const b = e.target.closest('button'); if (b) acts[b.dataset.i](); };
+const ro = new ResizeObserver(() => { if (nav.s === 'map') map(); if (nav.s === 'view' && playing()) { const r = $('media').getBoundingClientRect(); N.move(r.x, r.y, r.width, r.height); } });
+ro.observe($('tiles')); ro.observe($('media'));
+
+const night = matchMedia('(prefers-color-scheme:dark)');
+function bars() { const c = !$('bim').hidden ? KIND[bimK][1] : { start: '#2f2a6b', view: '#1b1726', app: '#c9b6ff' }[nav.s] || (night.matches ? '#17141f' : '#ffffff'); N.bars(c, !['#2f2a6b', '#1b1726', '#17141f'].includes(c)); }
+let bimK = 'video'; night.onchange = bars;
+function go(p) {
+  Object.assign(nav, p); sure = false;
+  for (const s of ['start', 'map', 'view', 'app', 'trash']) $(s).hidden = nav.s !== s;
+  if (nav.s !== 'view') drop();
+  if (nav.s === 'map') map();
+  if (nav.s === 'trash') bin();
+  bars();
+}
+$('allow').onclick = () => N.ask('files');
+$('back').onclick = app.back; $('bin').onclick = () => go({ s: 'trash' });
+$('bt').onclick = () => go({ by: 'type', g: null }); $('bf').onclick = () => go({ by: 'folder', g: null });
+$('sort').onclick = () => { const f = group().find(f => !dec[f.id]); if (f) open(f); };
+$('close').onclick = $('aclose').onclick = $('tclose').onclick = () => go({ s: 'map' });
+
+// --- Regarder et décider
+const playing = () => cur && cur.kind === 'video' && !$('ctl').hidden;
+function drop() { N.stop(); $('media').textContent = ''; $('media').style.transform = ''; }
+const todo = () => group().filter(f => !dec[f.id]);
+function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.append(b); $('media').replaceChildren(d); }
+app.videoError = () => { $('ctl').hidden = true; msg('Cette vidéo ne se lit pas ici.'); };
+function open(f) {
+  drop(); cur = f; $('ctl').hidden = f.kind !== 'video'; $('ren').hidden = true; $('info').hidden = false; app.time(0, f.dur * 1000, false);
+  go({ s: 'view' });
+  if (f.kind === 'video') { const r = $('media').getBoundingClientRect(); N.video(String(f.id), r.x, r.y, r.width, r.height); }
+  else if (f.kind === 'photo') { const i = new Image(); i.alt = f.name; i.draggable = false; i.onerror = () => { if (cur === f) msg('Pas d’aperçu pour cette image.'); }; i.src = '/photo/' + f.id; $('media').append(i); }
+  else msg(f.kind === 'audio' ? 'Fichier audio' : 'Document sans aperçu');
+  const q = todo(), i = q.indexOf(f);
+  $('pos').textContent = dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? 'Le plus gros encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
+  $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(f.date), f.dir].join(', ');
+}
+let drag = false;
+app.time = (p, d, on) => { $('t0').textContent = mmss(p / 1000); if (d > 0) $('t1').textContent = mmss(d / 1000); if (!drag) $('bar').value = d > 0 ? p / d * 1000 : 0; app.d = d; $('pp').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); $('play').setAttribute('aria-label', on ? 'Pause' : 'Lire'); };
+$('play').onclick = () => N.toggle();
+$('bar').oninput = () => { drag = true; N.seek(Math.round($('bar').value / 1000 * app.d)); }; $('bar').onchange = () => drag = false;
+function next() { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else { go({ s: 'map', skip: 0 }); say('Tout est trié ici. Bravo !'); } }
+function keep() { if (nav.s !== 'view' || busy || !$('bim').hidden) return; dec[cur.id] = 'keep'; save(); next(); }
+async function toss() {
+  if (nav.s !== 'view' || busy || !$('bim').hidden) return;
+  busy = true; const f = cur; N.stop();
+  try {
+    await act('trash', f.id);
+    const before = gain(); D.files = D.files.filter(x => x !== f); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; save(); last = f;
+    const after = gain();
+    if (f.size >= 999.5e6) bim(f.size, 'Total : ' + sz(after) + ' ' + eur(after), f.kind, true);
+    else if (Math.floor(after / 1e9) > Math.floor(before / 1e9)) bim(after, 'Go après Go, ton total grimpe.', f.kind, true);
+    else { say('Bim ! ' + sz(f.size) + ' de moins', true); next(); }
+  } catch (e) { say(e.message); if (nav.s === 'view') open(f); }
+  busy = false;
+}
+app.swipe = d => d < 0 ? toss() : keep();
+$('toss').onclick = toss; $('keep').onclick = keep;
+let sx = null; const md = $('media');
+md.onpointerdown = e => { sx = e.clientX; };
+addEventListener('pointermove', e => { if (sx !== null && Math.abs(e.clientX - sx) > 12) md.style.transform = `translateX(${e.clientX - sx}px)`; });
+addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; md.style.transform = ''; if (Math.abs(d) > 80) app.swipe(d); });
+addEventListener('pointercancel', () => { sx = null; md.style.transform = ''; });
+
+// --- Renommer : seulement ce qui précède l'extension
+const split = n => { const i = n.lastIndexOf('.'); return i > 0 && i < n.length - 1 ? [n.slice(0, i), n.slice(i)] : [n, '']; };
+$('edit').onclick = () => { const [a, b] = split(cur.name); $('stem').value = a; $('ext').textContent = b; $('why').textContent = b ? 'L’extension ' + b + ' ne change pas.' : ''; $('info').hidden = true; $('ren').hidden = false; $('stem').focus(); $('stem').select(); };
+const endRen = () => { $('stem').blur(); $('ren').hidden = true; $('info').hidden = false; $('name').textContent = cur.name; };
+$('noren').onclick = endRen;
+$('ren').onsubmit = async e => {
+  e.preventDefault(); if (busy) return;
+  const ext = split(cur.name)[1], f = cur; let v = $('stem').value.trim();
+  if (ext && v.toLowerCase().endsWith(ext.toLowerCase())) v = v.slice(0, -ext.length).trim();
+  const bad = v.match(/[\/\\:*?"<>|]/), no = t => { $('why').textContent = t; $('stem').focus(); };
+  if (!v) return no('Il faut au moins une lettre.');
+  if (bad) return no('Le signe ' + bad[0] + ' est interdit dans un nom de fichier.');
+  if (v[0] === '.') return no('Un nom qui commence par un point cacherait le fichier.');
+  if (new TextEncoder().encode(v + ext).length > 240) return no('Ce nom est trop long.');
+  busy = true;
+  try { f.name = await act('rename', f.id, v) || v + ext; endRen(); say('C’est renommé.'); } catch (x) { no(x.message); }
+  busy = false;
+};
+
+// --- Et bim
+function bim(b, t, kind, canUndo) {
+  drop(); bimK = kind;
+  $('b1').textContent = sz(b) + (b >= 2e9 ? ' de gagnés' : ' de gagné'); $('b2').textContent = eur(b); $('b3').textContent = t; $('undo').hidden = !canUndo; $('next').textContent = canUndo ? 'Au suivant' : 'Voir ma place libre';
+  $('bim').style.background = KIND[kind][1];
+  const c = ['#1b1726', '#fff', '#ffc531', '#6db4ff', '#c9b6ff', '#7fd8c8', '#ff6b4a'];
+  $('bits').innerHTML = Array.from({ length: 22 }, (_, i) => { const s = 22 + i * 17 % 44, top = i < 14 ? i * 31 % 24 : 66 + i * 7 % 10; return `<i style="left:${i * 37 % 96}%;top:${top}%;width:${s}px;height:${s}px;background:${c[i % 7]};rotate:${i * 47 % 60 - 30}deg"></i>`; }).join('');
+  $('toast').hidden = true; $('bim').hidden = false; bars();
+}
+$('next').onclick = () => { $('bim').hidden = true; if (nav.s === 'view') next(); else go({ s: 'map', g: null, skip: 0 }); };
+async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
+$('undo').onclick = $('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; $('bim').hidden = $('toast').hidden = true; if (g) open(g); } catch (e) { say(e.message); } busy = false; };
+let tm; function say(t, u) { $('tt').textContent = t; $('tu').hidden = !u; $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, 4000); }
+
+// --- Corbeille
+function bin() {
+  const a = D.trash;
+  $('tsub').textContent = a.length ? 'Occupe encore ' + sz(sum(a)) + ' tant qu’elle n’est pas vidée' : 'Vide';
+  $('items').innerHTML = a.map((f, i) => `<div class="it row"><i style="--c:${KIND[f.kind][1]};${f.kind === 'video' || f.kind === 'photo' ? `background-image:url(/thumb/${f.id})` : ''}"></i><div class="grow"><b>${esc(f.name)}</b><span class="mute">${sz(f.size)}, encore ${Math.max(0, Math.ceil((f.exp - Date.now()) / 864e5))} j</span></div><button data-r="${i}">Récupérer</button></div>`).join('') || '<p>Jette un gros carré, il attendra ici 30 jours.</p>';
+  $('empty').hidden = !a.length; $('empty').textContent = sure ? 'Sûr ? ' + a.length + (a.length > 1 ? ' fichiers effacés' : ' fichier effacé') + ' pour toujours' : 'Vider et libérer ' + sz(sum(a));
+}
+$('items').onclick = async e => { const f = D.trash[e.target.dataset?.r]; if (!f || busy) return; busy = true; try { await restore(f); say('Récupéré : ' + f.name); } catch (x) { say(x.message); } busy = false; sure = false; bin(); };
+$('empty').onclick = async () => {
+  if (busy) return;
+  if (!sure) { sure = true; bin(); return; }
+  busy = true; $('empty').textContent = 'Je vide…'; let won = 0, ko = 0;
+  for (const f of [...D.trash]) try { await act('delete', f.id); won += f.size; if (dec[f.id] === 'toss') purged += f.size; delete dec[f.id]; D.trash = D.trash.filter(x => x !== f); } catch { ko++; }
+  save(); sure = busy = false; try { D.free = (await get('/api/scan')).free; } catch { }
+  bin(); if (won) bim(won, 'Libéré pour de bon.', 'audio', false); if (ko) say(ko + ' fichier(s) refusé(s) par Android.');
+};
+
+// --- Applis
+let curA;
+function openApp(a) {
+  curA = a; $('aname').textContent = a.name; $('asize').textContent = sz(a.size); $('aicon').src = '/icon/' + encodeURIComponent(a.pkg);
+  $('parts').innerHTML = [['Appli', a.code, '#fff'], ['Données', a.data, '#e6dcff'], ['Cache', a.cache, '#ffc531']].map(p => `<div style="flex:${Math.max(p[1] / a.size, .05)} 1 0;background:${p[2]}"><span>${p[0]}</span><b>${sz(p[1])}</b></div>`).join('');
+  go({ s: 'app' });
+}
+$('aset').onclick = () => N.appSettings(curA.pkg);
+
+const h = location.hash.slice(1); if (KIND[h]) nav.g = h;
+bars(); load();
+}
+</script>
+</body>
+</html>

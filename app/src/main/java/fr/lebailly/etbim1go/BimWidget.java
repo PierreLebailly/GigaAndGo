@@ -1,0 +1,133 @@
+package fr.lebailly.etbim1go;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.style.AbsoluteSizeSpan;
+import android.text.style.StyleSpan;
+import android.util.Log;
+import android.util.TypedValue;
+import android.widget.RemoteViews;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Le widget : les carrés du disque sur l'écran d'accueil. */
+public class BimWidget extends AppWidgetProvider {
+    static void refresh(Context c) {
+        new Thread(() -> update(c)).start();
+    }
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        later(c);
+        Refresh.schedule(c);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) {
+        later(c);
+    }
+
+    private void later(Context c) {
+        PendingResult r = goAsync();
+        new Thread(() -> {
+            update(c.getApplicationContext());
+            r.finish();
+        }).start();
+    }
+
+    static synchronized void update(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, BimWidget.class));
+        if (ids.length == 0) return;
+        try {
+            Map<String, Long> t = Store.canFiles() ? Store.totals(c) : null;
+            for (int id : ids) m.updateAppWidget(id, draw(c, m.getAppWidgetOptions(id), t));
+        } catch (Exception e) {
+            Log.w("etBim1Go", "widget", e);
+        }
+    }
+
+    private static RemoteViews draw(Context c, Bundle o, Map<String, Long> t) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        v.setOnClickPendingIntent(R.id.head, open(c, "", 0));
+        v.removeAllViews(R.id.tiles);
+        if (t == null) {
+            v.setTextViewText(R.id.head, "Ouvre etBim1Go! une première fois");
+            return v;
+        }
+        v.setTextViewText(R.id.head, size(t.get("free")) + " libres");
+        // 12 dp de marge de chaque côté, 34 dp pour le titre
+        float w = Math.max(80, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) - 24);
+        float h = Math.max(50, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 300) - 58);
+        List<Squares.Tile> tiles = Squares.layout(t, w, h);
+        for (int i = 0; i < tiles.size(); i++) {
+            Squares.Tile q = tiles.get(i);
+            float tw = q.w - 4, th = q.h - 4;
+            RemoteViews b = new RemoteViews(c.getPackageName(), R.layout.tile);
+            b.setViewLayoutMargin(R.id.tile, RemoteViews.MARGIN_LEFT, q.x + 2, TypedValue.COMPLEX_UNIT_DIP);
+            b.setViewLayoutMargin(R.id.tile, RemoteViews.MARGIN_TOP, q.y + 2, TypedValue.COMPLEX_UNIT_DIP);
+            b.setViewLayoutWidth(R.id.tile, tw, TypedValue.COMPLEX_UNIT_DIP);
+            b.setViewLayoutHeight(R.id.tile, th, TypedValue.COMPLEX_UNIT_DIP);
+            b.setColorStateList(R.id.tile, "setBackgroundTintList", ColorStateList.valueOf(color(q.key)));
+            String name = name(q.key), n = size(q.bytes);
+            b.setTextViewText(R.id.tile, tw < 52 || th < 30 ? "" : label(name, n, tw, th));
+            b.setContentDescription(R.id.tile, name + ", " + n);
+            b.setOnClickPendingIntent(R.id.tile, open(c, q.key.equals("free") ? "" : q.key, i + 1));
+            v.addView(R.id.tiles, b);
+        }
+        return v;
+    }
+
+    private static CharSequence label(String name, String n, float w, float h) {
+        int big = (int) Math.max(13, Math.min(30, (w - 16) / (n.length() * .62f)));
+        boolean two = h > big * 1.3f + 34 && w > name.length() * 7.5f + 16;
+        SpannableString s = new SpannableString(two ? n + "\n" + name : n);
+        s.setSpan(new AbsoluteSizeSpan(big, true), 0, n.length(), 0);
+        s.setSpan(new StyleSpan(Typeface.BOLD), 0, n.length(), 0);
+        return s;
+    }
+
+    private static PendingIntent open(Context c, String kind, int code) {
+        Intent i = new Intent(c, MainActivity.class).putExtra("kind", kind)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static String size(long b) {
+        if (b < 999_500_000L) return Math.max(1, Math.round(b / 1e6)) + "\u00a0Mo";
+        String s = String.format(Locale.FRANCE, "%.1f", b / 1e9);
+        return (s.endsWith(",0") ? s.substring(0, s.length() - 2) : s) + "\u00a0Go";
+    }
+
+    private static String name(String k) {
+        switch (k) {
+            case "video": return "Vidéos";
+            case "photo": return "Photos";
+            case "audio": return "Audio";
+            case "doc": return "Documents";
+            case "app": return "Applis";
+            default: return "Libre";
+        }
+    }
+
+    private static int color(String k) {
+        switch (k) {
+            case "video": return 0xFFFF6B4A;
+            case "photo": return 0xFFFFC531;
+            case "audio": return 0xFF7FD8C8;
+            case "doc": return 0xFF6DB4FF;
+            case "app": return 0xFFC9B6FF;
+            default: return 0xFFDDDAE6;
+        }
+    }
+}
