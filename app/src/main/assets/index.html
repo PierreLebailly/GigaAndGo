@@ -62,6 +62,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #tiles span{position:absolute;left:6px;max-width:calc(100% - 12px);padding:4px 7px;border-radius:8px;line-height:1.1}
 #tiles .n{top:6px;font-weight:900;white-space:nowrap}#tiles small,#zoom small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.15}#tiles .t{bottom:6px;font-size:14px;font-weight:500;max-height:40px;overflow:hidden;overflow-wrap:anywhere}
 #tiles .pic span{background:#1b1726d9;color:#fff;padding:3px 6px;border-radius:7px}#tiles .pic .t{font-size:12px;white-space:nowrap;text-overflow:ellipsis}#tiles .pic small{display:inline;margin:0 0 0 5px;font-size:11px}#tiles .sh,#zoom .sh{position:absolute;right:8px;bottom:8px}
+#tiles .slim .n{left:3px;top:3px;padding:3px 4px;max-width:calc(100% - 6px)}
 #tiles .kept{filter:grayscale(1)}
 #tiles img{position:absolute;right:8px;top:8px;width:40px;height:40px}
 
@@ -331,7 +332,8 @@ function page(t, height, least) {
     // Le prix sous la taille, dès qu'on compte en Go ; on réduit un peu le chiffre s'il manque de la place
     const euro = !o.label && o.size >= 999.5e6 ? eur(o.size).replace('soit ', '') : '', room = h - (fit && h >= 94 ? 78 : 36), price = euro && w > euro.length * 7.2 + 22 && room >= 14;
     if (price) fs = Math.min(fs, room);
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > (o.th ? s.length * 7 + 15 : s.length * 8.6 + 26) && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    const slim = o.th && w < s.length * 9.6 + 26; if (slim) fs = 11;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > (o.th ? s.length * 7.4 + 14 : s.length * 8.6 + 26) && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
   $('tiles').append(div);
 }
