@@ -83,7 +83,11 @@ public class BimWidget extends AppWidgetProvider {
             b.setViewLayoutHeight(R.id.tile, th, TypedValue.COMPLEX_UNIT_DIP);
             b.setColorStateList(R.id.tile, "setBackgroundTintList", ColorStateList.valueOf(color(q.key)));
             String name = name(q.key), n = size(q.bytes);
-            b.setTextViewText(R.id.tile, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th));
+            float side = Math.min(Math.min(tw, th) * .58f, Math.max(18, th - 44));
+            b.setImageViewResource(R.id.shape, shape(q.key));
+            b.setViewLayoutWidth(R.id.shape, side, TypedValue.COMPLEX_UNIT_DIP);
+            b.setViewLayoutHeight(R.id.shape, side, TypedValue.COMPLEX_UNIT_DIP);
+            b.setTextViewText(R.id.label, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th));
             b.setContentDescription(R.id.tile, name + ", " + n);
             b.setOnClickPendingIntent(R.id.tile, open(c, q.key.equals("free") ? "" : q.key, i + 1));
             v.addView(R.id.tiles, b);
@@ -123,6 +127,17 @@ public class BimWidget extends AppWidgetProvider {
             case "doc": return "Documents";
             case "app": return "Applis";
             default: return "Libre";
+        }
+    }
+
+    private static int shape(String k) {
+        switch (k) {
+            case "video": return R.drawable.sh_video;
+            case "photo": return R.drawable.sh_photo;
+            case "audio": return R.drawable.sh_audio;
+            case "doc": return R.drawable.sh_doc;
+            case "app": return R.drawable.sh_app;
+            default: return R.drawable.sh_free;
         }
     }
 

@@ -59,7 +59,8 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #zoom span{position:absolute;left:6px;padding:4px 7px;border-radius:8px;line-height:1.1;white-space:nowrap}#zoom .n{top:6px}#zoom .t{bottom:6px;font-size:14px;font-weight:500}#zoom img{display:none}#zoom.pic span{background:var(--k);color:#fff}
 #tiles span{position:absolute;left:6px;max-width:calc(100% - 12px);padding:4px 7px;border-radius:8px;line-height:1.1}
 #tiles .n{top:6px;font-weight:900;white-space:nowrap}#tiles small,#zoom small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.15}#tiles .t{bottom:6px;font-size:14px;font-weight:500;max-height:40px;overflow:hidden;overflow-wrap:anywhere}
-#tiles .pic span{background:var(--k);color:#fff}#tiles .kept{filter:grayscale(1)}
+#tiles .pic span{background:var(--k);color:#fff}#tiles .sh,#zoom .sh{position:absolute;right:8px;bottom:8px}
+#tiles .kept{filter:grayscale(1)}
 #tiles img{position:absolute;right:8px;top:8px;width:40px;height:40px}
 
 #view{background:#1b1726;color:#fff}
@@ -76,6 +77,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #stamp.l{right:22px;background:var(--red);rotate:10deg}#stamp.r{left:22px;background:#fff;rotate:-10deg}
 #ctl span{font-size:14px;font-variant-numeric:tabular-nums}#ctl input{flex:1;height:32px;accent-color:#ff6b4a}
 #name{font-size:19px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nom{background:none;text-align:left;padding:4px 0;border-radius:8px}#meta{display:block}
 #view .mute{color:#d5d1e2}#size{font-size:32px;white-space:nowrap}
 #ren{display:grid;gap:8px}#ren:not([hidden])~*{display:none}
 .field{background:#fff;color:var(--k);border-radius:14px;padding:0 14px;gap:2px}.field:focus-within{outline:3px solid #4a7dff}
@@ -135,7 +137,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="row"><button class="ico" id="close" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="mute" id="pos"></div></div>
 <div id="deck"><div id="under" aria-hidden="true"></div><div id="media"></div></div>
 <div class="row" id="ctl"><button class="ico" id="play" aria-label="Lire"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M8 5l11 7-11 7z"/></svg></button><span id="t0">0:00</span><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Position dans la vidéo"><span id="t1"></span></div>
-<div class="row" id="info"><button class="ico" id="edit" aria-label="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><div class="grow"><h2 id="name"></h2><div class="mute" id="meta"></div></div><div class="big" id="size"></div></div>
+<div class="row" id="info"><button class="ico" id="edit" aria-label="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><button class="grow" id="nom" aria-describedby="edit"><span id="name"></span><span class="mute" id="meta"></span></button><div class="big" id="size"></div></div>
 <form id="ren" hidden><label for="stem" class="mute">Nouveau nom</label><div class="row field"><input id="stem" class="grow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-describedby="why"><span id="ext"></span></div><p class="mute" id="why" role="status"></p><div class="row"><button type="button" class="grow" id="noren" style="background:#3a3548">Annuler</button><button class="grow" style="background:var(--yel);color:var(--k);font-weight:700">Renommer</button></div></form>
 <div class="row act"><button class="red" id="toss"><span aria-hidden="true">← </span>Je jette</button><button id="keep">Je garde<span aria-hidden="true"> →</span></button></div>
 </section>
@@ -163,6 +165,10 @@ const $ = i => document.getElementById(i), N = window.Etbim;
 const PRIX = 100 / 128; // € par Go : écart 128 → 256 Go du Pixel 10, Google Store France, décembre 2026
 const KIND = { video: ['Vidéos', '#ff6b4a'], photo: ['Photos', '#ffc531'], audio: ['Audio', '#7fd8c8'], doc: ['Documents', '#6db4ff'], app: ['Applis', '#c9b6ff'] };
 const TOP = { Download: 'Téléchargements', Movies: 'Films', Pictures: 'Images', Music: 'Musique', Recordings: 'Enregistrements', DCIM: 'Appareil photo' };
+// Un symbole par type de contenu : une forme sombre et une claire, ton sur ton
+const SH = {"video":["M12 18H88A12 12 0 0 1 100 30V72A12 12 0 0 1 88 84H12A12 12 0 0 1 0 72V30A12 12 0 0 1 12 18Z","M39 34L70 51L39 68Z"],"photo":["M0 90L33 38L54 68L68 50L100 90Z","M59 24A13 13 0 1 1 85 24A13 13 0 1 1 59 24Z"],"audio":["M12 40H12A8 8 0 0 1 20 48V82A8 8 0 0 1 12 90H12A8 8 0 0 1 4 82V48A8 8 0 0 1 12 40ZM62 30H62A8 8 0 0 1 70 38V82A8 8 0 0 1 62 90H62A8 8 0 0 1 54 82V38A8 8 0 0 1 62 30ZM87 52H87A8 8 0 0 1 95 60V82A8 8 0 0 1 87 90H87A8 8 0 0 1 79 82V60A8 8 0 0 1 87 52Z","M37 10H37A8 8 0 0 1 45 18V82A8 8 0 0 1 37 90H37A8 8 0 0 1 29 82V18A8 8 0 0 1 37 10Z"],"doc":["M24 2H58L86 30V90A8 8 0 0 1 78 98H24A8 8 0 0 1 16 90V10A8 8 0 0 1 24 2Z","M58 2V30H86ZM32 46H69A3 3 0 0 1 72 49V50A3 3 0 0 1 69 53H32A3 3 0 0 1 29 50V49A3 3 0 0 1 32 46ZM32 61H69A3 3 0 0 1 72 64V65A3 3 0 0 1 69 68H32A3 3 0 0 1 29 65V64A3 3 0 0 1 32 61ZM32 76H54A3 3 0 0 1 57 79V80A3 3 0 0 1 54 83H32A3 3 0 0 1 29 80V79A3 3 0 0 1 32 76Z"],"app":["M15 4H35A11 11 0 0 1 46 15V35A11 11 0 0 1 35 46H15A11 11 0 0 1 4 35V15A11 11 0 0 1 15 4ZM15 54H35A11 11 0 0 1 46 65V85A11 11 0 0 1 35 96H15A11 11 0 0 1 4 85V65A11 11 0 0 1 15 54ZM65 54H85A11 11 0 0 1 96 65V85A11 11 0 0 1 85 96H65A11 11 0 0 1 54 85V65A11 11 0 0 1 65 54Z","M65 4H85A11 11 0 0 1 96 15V35A11 11 0 0 1 85 46H65A11 11 0 0 1 54 35V15A11 11 0 0 1 65 4Z"],"free":["M44 10Q50 50 88 56Q50 62 44 100Q38 62 0 56Q38 50 44 10Z","M82 0Q85 16 100 19Q85 22 82 38Q79 22 64 19Q79 16 82 0Z"],"bin":["M13 16H87A5 5 0 0 1 92 21V22A5 5 0 0 1 87 27H13A5 5 0 0 1 8 22V21A5 5 0 0 1 13 16ZM41 4H59A5 5 0 0 1 64 9V13A5 5 0 0 1 59 18H41A5 5 0 0 1 36 13V9A5 5 0 0 1 41 4ZM17 34H83L77 90A9 9 0 0 1 68 98H32A9 9 0 0 1 23 90Z","M39 46H40A3 3 0 0 1 43 49V81A3 3 0 0 1 40 84H39A3 3 0 0 1 36 81V49A3 3 0 0 1 39 46ZM60 46H61A3 3 0 0 1 64 49V81A3 3 0 0 1 61 84H60A3 3 0 0 1 57 81V49A3 3 0 0 1 60 46Z"],"folder":["M10 14H36L47 27H90A8 8 0 0 1 98 35V84A8 8 0 0 1 90 92H10A8 8 0 0 1 2 84V22A8 8 0 0 1 10 14Z","M10 44H90A8 8 0 0 1 98 52V84A8 8 0 0 1 90 92H10A8 8 0 0 1 2 84V52A8 8 0 0 1 10 44Z"],"camera":["M14 26H86A12 12 0 0 1 98 38V80A12 12 0 0 1 86 92H14A12 12 0 0 1 2 80V38A12 12 0 0 1 14 26ZM30 28L38 12H62L70 28Z","M30 58A20 20 0 1 1 70 58A20 20 0 1 1 30 58Z"],"down":["M39 4H61V42H80L50 74L20 42H39Z","M14 84H86A6 6 0 0 1 92 90V90A6 6 0 0 1 86 96H14A6 6 0 0 1 8 90V90A6 6 0 0 1 14 84Z"],"chat":["M20 8H80A18 18 0 0 1 98 26V56A18 18 0 0 1 80 74H20A18 18 0 0 1 2 56V26A18 18 0 0 1 20 8ZM20 66V98L50 72Z","M20 41A7 7 0 1 1 34 41A7 7 0 1 1 20 41ZM43 41A7 7 0 1 1 57 41A7 7 0 1 1 43 41ZM66 41A7 7 0 1 1 80 41A7 7 0 1 1 66 41Z"],"bits":["M10 34H24A6 6 0 0 1 30 40V54A6 6 0 0 1 24 60H10A6 6 0 0 1 4 54V40A6 6 0 0 1 10 34ZM46 58H68A8 8 0 0 1 76 66V88A8 8 0 0 1 68 96H46A8 8 0 0 1 38 88V66A8 8 0 0 1 46 58ZM13 68H23A5 5 0 0 1 28 73V83A5 5 0 0 1 23 88H13A5 5 0 0 1 8 83V73A5 5 0 0 1 13 68ZM86 62H94A4 4 0 0 1 98 66V74A4 4 0 0 1 94 78H86A4 4 0 0 1 82 74V66A4 4 0 0 1 86 62Z","M49 16H67A7 7 0 0 1 74 23V41A7 7 0 0 1 67 48H49A7 7 0 0 1 42 41V23A7 7 0 0 1 49 16ZM86 34H92A4 4 0 0 1 96 38V44A4 4 0 0 1 92 48H86A4 4 0 0 1 82 44V38A4 4 0 0 1 86 34Z"]};
+const DIR = { 'Appareil photo': 'camera', 'Téléchargements': 'down', WhatsApp: 'chat', Images: 'photo', Films: 'video', Musique: 'audio', Enregistrements: 'audio' };
+const shape = (k, px) => `<svg class="sh" viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true"><path d="${SH[k][0]}" fill="#1b1726" opacity=".15"/><path d="${SH[k][1]}" fill="#fff" opacity=".45"/></svg>`;
 const PAL = ['#ff6b4a', '#ffc531', '#6db4ff', '#7fd8c8', '#ffa9c6', '#f3e36b', '#a5d86e', '#ffb27a', '#9fc3d9'];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const n1 = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
@@ -241,17 +247,17 @@ const isApp = () => nav.g === 'app';
 const group = (g = nav.g) => nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
 function root() {
   let t;
-  if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: KIND[k][1], key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, skip: 0 }) }));
+  if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: KIND[k][1], sh: k, key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, skip: 0 }) }));
   else {
     const m = new Map(); D.files.forEach(f => m.set(f.dir, (m.get(f.dir) || 0) + f.size));
     const a = [...m].sort((p, q) => q[1] - p[1]);
-    t = a.slice(0, 9).map(([n, s], i) => ({ name: n, c: PAL[i], key: n, size: s, go: () => go({ g: n, skip: 0 }) }));
-    if (a.length > 9) t.push({ name: 'Autres dossiers', c: 'var(--rest)', size: a.slice(9).reduce((s, x) => s + x[1], 0), go: () => say('De petits dossiers : regarde plutôt « Par type ».') });
+    t = a.slice(0, 9).map(([n, s], i) => ({ name: n, c: PAL[i], sh: DIR[n] || 'folder', key: n, size: s, go: () => go({ g: n, skip: 0 }) }));
+    if (a.length > 9) t.push({ name: 'Autres dossiers', sh: 'folder', c: 'var(--rest)', size: a.slice(9).reduce((s, x) => s + x[1], 0), go: () => say('De petits dossiers : regarde plutôt « Par type ».') });
   }
-  if (apps) t.push({ name: 'Applis', key: 'app', c: KIND.app[1], size: sum(apps), go: () => go({ by: 'type', g: 'app', skip: 0 }) });
-  else t.push({ name: 'Applis : à autoriser', c: KIND.app[1], size: D.total * .12, label: '?', go: () => { say('Active etBim1Go! dans la liste, puis reviens ici.'); N.ask('apps'); } });
-  t.push({ name: 'Libre', c: 'var(--rest)', size: D.free, go: () => say('Ça, c’est ta place libre. Plus ce carré grandit, mieux c’est.') });
-  if (D.trash.length) t.push({ name: 'Corbeille', key: 'bin', c: 'var(--bin)', size: sum(D.trash), go: () => go({ s: 'trash' }) });
+  if (apps) t.push({ name: 'Applis', sh: 'app', key: 'app', c: KIND.app[1], size: sum(apps), go: () => go({ by: 'type', g: 'app', skip: 0 }) });
+  else t.push({ name: 'Applis : à autoriser', sh: 'app', c: KIND.app[1], size: D.total * .12, label: '?', go: () => { say('Active etBim1Go! dans la liste, puis reviens ici.'); N.ask('apps'); } });
+  t.push({ name: 'Libre', sh: 'free', c: 'var(--rest)', size: D.free, go: () => say('Ça, c’est ta place libre. Plus ce carré grandit, mieux c’est.') });
+  if (D.trash.length) t.push({ name: 'Corbeille', sh: 'bin', key: 'bin', c: 'var(--bin)', size: sum(D.trash), go: () => go({ s: 'trash' }) });
   return t.filter(o => o.size > 0);
 }
 let acts = [], hasW = true;
@@ -277,8 +283,8 @@ function map() {
     while (m < shown.length && m < 14 && (m < 6 || shown[m].size > tot * .012)) m++;
     if (shown.length - m === 1) m++;
     t = shown.slice(0, m).map(f => f.pkg ? { name: f.name, c: KIND.app[1], size: f.size, icon: f.pkg, key: f.pkg, go: () => openApp(f) }
-      : { f, key: f.id, name: f.name, c: KIND[f.kind][1], size: f.size, th: f.kind === 'video' || f.kind === 'photo', go: () => open(f) });
-    if (m < shown.length) t.push({ name: (shown.length - m) + ' plus petits', c: 'var(--rest)', size: sum(shown.slice(m)), rest: true, key: 'rest', go: () => go({ skip: nav.skip + m }) });
+      : { f, key: f.id, name: f.name, c: KIND[f.kind][1], size: f.size, th: f.kind === 'video' || f.kind === 'photo', sh: f.kind, go: () => open(f) });
+    if (m < shown.length) t.push({ name: (shown.length - m) + ' plus petits', c: 'var(--rest)', size: sum(shown.slice(m)), rest: true, sh: 'bits', key: 'rest', go: () => go({ skip: nav.skip + m }) });
   }
   const el = $('tiles'), W = el.clientWidth, H = el.clientHeight, tot = sum(t);
   if (!t.length) { el.innerHTML = '<p style="padding:24px 4px;font-size:20px;font-weight:500">Plus rien ici. Bravo !</p>'; return; }
@@ -295,7 +301,7 @@ function map() {
     // Le prix sous la taille, dès qu'on compte en Go ; on réduit un peu le chiffre s'il manque de la place
     const euro = !o.label && o.size >= 999.5e6 ? eur(o.size).replace('soit ', '') : '', room = h - (fit && h >= 94 ? 78 : 36), price = euro && w > euro.length * 7.2 + 22 && room >= 14;
     if (price) fs = Math.min(fs, room);
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${i};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id})` : ''}">${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${i};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
 }
 // Le carré touché grandit jusqu'à devenir l'écran suivant ; au retour, il se replie à sa place
@@ -312,8 +318,8 @@ async function zoom(from, to, look, radius, back, hide) {
   let over = false; const show = () => { if (hide) hide.style.opacity = ''; };
   const end = stopZoom = () => { if (over) return; over = true; show(); z.remove(); zooming = false; };
   const t = { duration: back ? 280 : 340, easing: 'cubic-bezier(.3,.85,.25,1)', fill: 'forwards' };
-  if (!back) z.querySelectorAll('span').forEach(x => x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
-  else z.querySelectorAll('span').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, fill: 'both' }));
+  if (!back) z.querySelectorAll('span,svg').forEach(x => x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+  else z.querySelectorAll('span,svg').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, fill: 'both' }));
   try {
     await z.animate([{ ...from, borderRadius: radius[0] }, { ...to, borderRadius: radius[1] }], t).finished;
     if (over) return;
@@ -421,14 +427,14 @@ app.drag = dx => {
   t.style.opacity = Math.min(1, Math.abs(dx) / 80);
 };
 let mv = false;
-$('view').onpointerdown = e => { sx = busy || e.target.closest('button,#ctl,#ren') ? null : e.clientX; mv = false; };
+$('view').onpointerdown = e => { sx = busy || e.target.closest('button:not(#nom),#ctl,#ren') ? null : e.clientX; mv = false; };
 addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 14) mv = true; if (mv && d) app.drag(d); });
-addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 80) app.swipe(d); else if (mv) app.drag(0); });
+addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; setTimeout(() => mv = false); if (Math.abs(d) > 80) app.swipe(d); else if (mv) app.drag(0); });
 addEventListener('pointercancel', () => { if (sx !== null && mv) app.drag(0); sx = null; });
 
 // --- Renommer : seulement ce qui précède l'extension
 const split = n => { const i = n.lastIndexOf('.'); return i > 0 && i < n.length - 1 ? [n.slice(0, i), n.slice(i)] : [n, '']; };
-$('edit').onclick = () => { const [a, b] = split(cur.name); $('stem').value = a; $('ext').textContent = b; $('why').textContent = b ? 'L’extension ' + b + ' ne change pas.' : ''; $('info').hidden = true; $('ren').hidden = false; $('stem').focus(); $('stem').select(); };
+$('nom').onclick = $('edit').onclick = () => { if (mv || busy) return; const [a, b] = split(cur.name); $('stem').value = a; $('ext').textContent = b; $('why').textContent = b ? 'L’extension ' + b + ' ne change pas.' : ''; $('info').hidden = true; $('ren').hidden = false; $('stem').focus(); $('stem').select(); };
 const endRen = () => { $('stem').blur(); $('ren').hidden = true; $('info').hidden = false; $('name').textContent = cur.name; };
 $('noren').onclick = endRen;
 $('ren').onsubmit = async e => {
