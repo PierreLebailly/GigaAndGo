@@ -16,7 +16,7 @@ def nodes():
         if t and len(b) == 4 and b[2] > b[0] and b[3] > b[1]: r.append((t, b))
     return r
 def tap(p, wait=2.0):
-    for _ in range(6):
+    for _ in range(5):
         n = nodes(); f = [x for x in n if re.search(p, x[0])]
         if f:
             b = f[0][1]; adb(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(wait); return True
@@ -49,10 +49,20 @@ def main():
     tap('^Photos'); time.sleep(3); shot('photos'); adb('input keyevent BACK'); time.sleep(1)
     tap('^Applis'); time.sleep(3); shot('applis'); adb('input keyevent BACK'); time.sleep(1)
     tap('^Documents'); tap('^Trier'); tap('Je jette'); say('téléchargements', ls('/sdcard/Download'))
-    adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(1); tap(r'^Corbeille \('); time.sleep(2); shot('corbeille')
+    time.sleep(1); tap(r'^Corbeille \('); time.sleep(2); shot('corbeille')
     say('place avant', adb('df /data | tail -1')); tap('^Vider'); shot('sur'); tap('^Sûr', 5); shot('vide')
     say('après vidage', ls(), ls('/sdcard/Download')); say('place après', adb('df /data | tail -1'))
     adb('cmd uimode night yes'); tap('Voir ma place'); time.sleep(3); shot('sombre')
+    adb('cmd uimode night no'); time.sleep(3); sh('adb', 'root'); time.sleep(4)
+    p0 = adb('pidof ' + P); say('coupe le moteur', adb('pkill -f webview:sandboxed; echo $?')); time.sleep(6); shot('apres-coupure')
+    say('même appli', p0 == adb('pidof ' + P), [x[0] for x in nodes()][:4])
+    adb('input keyevent HOME'); time.sleep(2)
+    b = next(b for t, b in nodes() if t.startswith('etBim')); x, y = (b[0]+b[2])//2, (b[1]+b[3])//2
+    adb(f'input swipe {x} {y} {x} {y} 1200'); time.sleep(2); shot('appui-long'); tap('^Widgets?$', 3); shot('choix-widget')
+    b = next(b for t, b in nodes() if re.search('carrés', t)); say('widget', b)
+    adb(f'input draganddrop {(b[0]+b[2])//2} {b[1]-250} 540 700 3000'); time.sleep(12); shot('widget'); say([x[0] for x in nodes()])
+    adb('input keyevent HOME'); time.sleep(2); shot('widget-accueil')
+    if tap('^Vidéos, ', 5): shot('depuis-widget')
     say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
 except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')

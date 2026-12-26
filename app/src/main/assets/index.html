@@ -252,7 +252,7 @@ function map() {
   acts = [];
   el.innerHTML = layout(t, W, H).map(({ o, x, y, w, h }, i) => {
     acts[i] = o.go; w -= 4; h -= 4;
-    const s = o.label || sz(o.size), fs = Math.max(14, Math.min(44, (w - 26) / (s.length * .6), h / 3)), kept = o.f && dec[o.f.id] === 'keep';
+    const s = o.label || sz(o.size), fs = Math.max(14, Math.min(44, (w - (o.icon && w > 150 && h > 90 ? 74 : 26)) / (s.length * .6), h / 3)), kept = o.f && dec[o.f.id] === 'keep';
     return `<button data-i="${i}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id})` : ''}">${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}</span>` : ''}${w > Math.max(56, Math.max(...(kept ? 'Gardé' : o.name).split(/[\s_-]/).map(x => Math.min(x.length, 14))) * 8.2 + 28) && h > fs + 58 ? `<span class="t">${kept ? 'Gardé' : esc(o.name)}</span>` : ''}</button>`;
   }).join('');
 }
