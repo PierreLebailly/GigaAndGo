@@ -45,9 +45,16 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 #view{background:#1b1726;color:#fff}
 #view .ico{background:#3a3548}
-#media{position:relative;flex:1;min-height:160px;border-radius:20px;overflow:hidden;background:#000;touch-action:none;display:grid;place-items:center;text-align:center}
+#deck{position:relative;flex:1;min-height:160px;margin-bottom:8px}
+#under,#media{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:#2f2942}
+#under{transform:translateY(20px) scale(.93);background:var(--c,#2f2942) center/contain no-repeat;filter:brightness(.6)}
+#media{display:grid;place-items:center;text-align:center;transform-origin:50% 100%}
+#media.rise{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(20px) scale(.93)}}
 #media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
-#media div{padding:24px;display:grid;gap:16px;overflow-wrap:anywhere}#media div button{background:#fff;color:var(--k);padding:0 20px;font-weight:500}
+#media .msg{position:relative;padding:24px;display:grid;gap:16px;overflow-wrap:anywhere}#media .msg button{background:#fff;color:var(--k);padding:0 20px;font-weight:500}
+#view{touch-action:pan-y;overflow:hidden}
+#stamp{position:absolute;top:30px;z-index:1;padding:8px 16px;border-radius:12px;font-size:26px;font-weight:900;color:var(--k);opacity:0}
+#stamp.l{right:22px;background:var(--red);rotate:10deg}#stamp.r{left:22px;background:#fff;rotate:-10deg}
 #ctl span{font-size:14px;font-variant-numeric:tabular-nums}#ctl input{flex:1;height:32px;accent-color:#ff6b4a}
 #name{font-size:19px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #view .mute{color:#d5d1e2}#size{font-size:32px;white-space:nowrap}
@@ -99,11 +106,11 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 <section id="view" hidden>
 <div class="row"><button class="ico" id="close" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="mute" id="pos"></div></div>
-<div id="media"></div>
+<div id="deck"><div id="under" aria-hidden="true"></div><div id="media"></div></div>
 <div class="row" id="ctl"><button class="ico" id="play" aria-label="Lire"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M8 5l11 7-11 7z"/></svg></button><span id="t0">0:00</span><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Position dans la vidéo"><span id="t1"></span></div>
 <div class="row" id="info"><button class="ico" id="edit" aria-label="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><div class="grow"><h2 id="name"></h2><div class="mute" id="meta"></div></div><div class="big" id="size"></div></div>
 <form id="ren" hidden><label for="stem" class="mute">Nouveau nom</label><div class="row field"><input id="stem" class="grow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-describedby="why"><span id="ext"></span></div><p class="mute" id="why" role="status"></p><div class="row"><button type="button" class="grow" id="noren" style="background:#3a3548">Annuler</button><button class="grow" style="background:var(--yel);color:var(--k);font-weight:700">Renommer</button></div></form>
-<div class="row act"><button class="red" id="toss">Je jette</button><button id="keep">Je garde</button></div>
+<div class="row act"><button class="red" id="toss"><span aria-hidden="true">← </span>Je jette</button><button id="keep">Je garde<span aria-hidden="true"> →</span></button></div>
 </section>
 
 <section id="app" hidden>
@@ -257,8 +264,8 @@ function map() {
   }).join('');
 }
 $('tiles').onclick = e => { const b = e.target.closest('button'); if (b) acts[b.dataset.i](); };
-const ro = new ResizeObserver(() => { if (nav.s === 'map') map(); if (nav.s === 'view' && playing()) { const r = $('media').getBoundingClientRect(); N.move(r.x, r.y, r.width, r.height); } });
-ro.observe($('tiles')); ro.observe($('media'));
+const ro = new ResizeObserver(() => { if (nav.s === 'map') map(); if (nav.s === 'view' && playing()) { const r = $('deck').getBoundingClientRect(); N.move(r.x, r.y, r.width, r.height); } });
+ro.observe($('tiles')); ro.observe($('deck'));
 
 const night = matchMedia('(prefers-color-scheme:dark)');
 function bars() { const c = !$('bim').hidden ? KIND[bimK][1] : { start: '#2f2a6b', view: '#1b1726', app: '#c9b6ff' }[nav.s] || (night.matches ? '#17141f' : '#ffffff'); N.bars(c, !['#2f2a6b', '#1b1726', '#17141f'].includes(c)); }
@@ -279,17 +286,22 @@ $('close').onclick = $('aclose').onclick = $('tclose').onclick = () => go({ s: '
 
 // --- Regarder et décider
 const playing = () => cur && cur.kind === 'video' && !$('ctl').hidden;
-function drop() { N.stop(); $('media').textContent = ''; $('media').style.transform = ''; }
+let film = false; // la vidéo d'Android recouvre la carte
+function drop() { N.stop(); film = false; const m = $('media'); m.style.cssText = ''; m.className = ''; m.innerHTML = '<div id="stamp" aria-hidden="true"></div>'; }
+app.shown = () => { if (busy || nav.s !== 'view') return; film = true; N.show(); setTimeout(() => { if (film) $('media').style.visibility = 'hidden'; }, 60); };
 const todo = () => group().filter(f => !dec[f.id]);
-function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.append(b); $('media').replaceChildren(d); }
-app.videoError = () => { $('ctl').hidden = true; msg('Cette vidéo ne se lit pas ici.'); };
+function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.className = 'msg'; d.append(b); $('media').querySelector('.msg,img')?.remove(); $('media').append(d); }
+app.videoError = () => { film = false; $('media').style.visibility = ''; $('ctl').hidden = true; msg('Cette vidéo ne se lit pas ici.'); };
 function open(f) {
   drop(); cur = f; $('ctl').hidden = f.kind !== 'video'; $('ren').hidden = true; $('info').hidden = false; app.time(0, f.dur * 1000, false);
   go({ s: 'view' });
-  if (f.kind === 'video') { const r = $('media').getBoundingClientRect(); N.video(String(f.id), r.x, r.y, r.width, r.height); }
+  void $('media').offsetWidth; $('media').className = 'rise';
+  if (f.kind === 'video') { const i = new Image(); i.alt = ''; i.draggable = false; i.onerror = () => i.remove(); i.src = '/thumb/' + f.id; $('media').append(i); }
+  if (f.kind === 'video') { const r = $('deck').getBoundingClientRect(); N.video(String(f.id), r.x, r.y, r.width, r.height); }
   else if (f.kind === 'photo') { const i = new Image(); i.alt = f.name; i.draggable = false; i.onerror = () => { if (cur === f) msg('Pas d’aperçu pour cette image.'); }; i.src = '/photo/' + f.id; $('media').append(i); }
   else msg(f.kind === 'audio' ? 'Fichier audio' : 'Document sans aperçu');
-  const q = todo(), i = q.indexOf(f);
+  const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => x.size <= f.size) || rest[0], u = $('under');
+  u.hidden = !n; if (n) { const pic = n.kind === 'video' || n.kind === 'photo'; u.style.setProperty('--c', pic ? '#2f2942' : KIND[n.kind][1]); u.style.backgroundImage = pic ? `url(/thumb/${n.id})` : 'none'; }
   $('pos').textContent = dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? 'Le plus gros encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
   $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(f.date), f.dir].join(', ');
 }
@@ -298,27 +310,43 @@ app.time = (p, d, on) => { $('t0').textContent = mmss(p / 1000); if (d > 0) $('t
 $('play').onclick = () => N.toggle();
 $('bar').oninput = () => { drag = true; N.seek(Math.round($('bar').value / 1000 * app.d)); }; $('bar').onchange = () => drag = false;
 function next() { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else { go({ s: 'map', skip: 0 }); say('Tout est trié ici. Bravo !'); } }
-function keep() { if (nav.s !== 'view' || busy || !$('bim').hidden) return; dec[cur.id] = 'keep'; save(); next(); }
+// La carte s'envole du côté choisi
+function out(d) {
+  if (film) N.fly(d);
+  else { const m = $('media'); if (!m.style.transform) app.drag(d * 81); void m.offsetWidth; m.style.transition = 'transform .22s ease-in'; m.style.transform = `translateX(${d * 150}%) rotate(${d * 20}deg)`; }
+  return new Promise(r => setTimeout(r, 230));
+}
+async function keep() { if (nav.s !== 'view' || busy || !$('bim').hidden) return; busy = true; const f = cur; await out(1); busy = false; if (nav.s !== 'view' || cur !== f) return; dec[f.id] = 'keep'; save(); next(); }
 async function toss() {
   if (nav.s !== 'view' || busy || !$('bim').hidden) return;
-  busy = true; const f = cur; N.stop();
+  busy = true; const f = cur; await out(-1); N.stop();
   try {
     await act('trash', f.id);
     const before = gain(); D.files = D.files.filter(x => x !== f); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; save(); last = f;
     const after = gain();
     if (f.size >= 999.5e6) bim(f.size, 'Total : ' + sz(after) + ' ' + eur(after), f.kind, true);
     else if (Math.floor(after / 1e9) > Math.floor(before / 1e9)) bim(after, 'Go après Go, ton total grimpe.', f.kind, true);
-    else { say('Bim ! ' + sz(f.size) + ' de moins', true); next(); }
-  } catch (e) { say(e.message); if (nav.s === 'view') open(f); }
+    else { busy = false; say('Bim ! ' + sz(f.size) + ' de moins', true); if (nav.s === 'view') next(); }
+  } catch (e) { busy = false; say(e.message); if (nav.s === 'view') open(f); }
   busy = false;
 }
 app.swipe = d => d < 0 ? toss() : keep();
 $('toss').onclick = toss; $('keep').onclick = keep;
-let sx = null; const md = $('media');
-md.onpointerdown = e => { sx = e.clientX; };
-addEventListener('pointermove', e => { if (sx !== null && Math.abs(e.clientX - sx) > 12) md.style.transform = `translateX(${e.clientX - sx}px)`; });
-addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; md.style.transform = ''; if (Math.abs(d) > 80) app.swipe(d); });
-addEventListener('pointercancel', () => { sx = null; md.style.transform = ''; });
+// Balayer la carte : à gauche je jette, à droite je garde
+let sx = null;
+app.drag = dx => {
+  if (film) { N.drag(dx); return; }
+  const m = $('media'), t = $('stamp'); if (!t) return;
+  m.style.transition = dx ? 'none' : 'transform .26s cubic-bezier(.3,1.5,.6,1)';
+  m.style.transform = dx ? `translateX(${dx}px) rotate(${dx / Math.max(1, m.offsetWidth) * 14}deg)` : '';
+  if (dx) { t.className = dx < 0 ? 'l' : 'r'; t.textContent = dx < 0 ? 'Je jette' : 'Je garde'; }
+  t.style.opacity = Math.min(1, Math.abs(dx) / 80);
+};
+let mv = false;
+$('view').onpointerdown = e => { sx = busy || e.target.closest('button,#ctl,#ren') ? null : e.clientX; mv = false; };
+addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 14) mv = true; if (mv && d) app.drag(d); });
+addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 80) app.swipe(d); else if (mv) app.drag(0); });
+addEventListener('pointercancel', () => { if (sx !== null && mv) app.drag(0); sx = null; });
 
 // --- Renommer : seulement ce qui précède l'extension
 const split = n => { const i = n.lastIndexOf('.'); return i > 0 && i < n.length - 1 ? [n.slice(0, i), n.slice(i)] : [n, '']; };
@@ -350,7 +378,7 @@ function bim(b, t, kind, canUndo) {
 }
 $('next').onclick = () => { $('bim').hidden = true; if (nav.s === 'view') next(); else go({ s: 'map', g: null, skip: 0 }); };
 async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
-$('undo').onclick = $('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; $('bim').hidden = $('toast').hidden = true; if (g) open(g); } catch (e) { say(e.message); } busy = false; };
+$('undo').onclick = $('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; $('bim').hidden = $('toast').hidden = true; busy = false; if (g) open(g); } catch (e) { say(e.message); } busy = false; };
 let tm; function say(t, u) { $('tt').textContent = t; $('tu').hidden = !u; $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, 4000); }
 
 // --- Corbeille

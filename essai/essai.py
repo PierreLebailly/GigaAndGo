@@ -43,6 +43,9 @@ def main():
     tap('Je jette', 1.5); shot('bim'); say('après jeter', ls())
     tap('Oups'); time.sleep(2); say('après récupérer', ls()); shot('recupere')
     s = [x for x in nodes() if 'Je garde' in x[0]]
+    adb('input motionevent DOWN 800 900; for x in 750 700 650 600 550 500; do input motionevent MOVE $x 900; done'); shot('carte-gauche')
+    adb('for x in 600 700 800 900 1000 1050; do input motionevent MOVE $x 900; done'); shot('carte-droite')
+    adb('input motionevent MOVE 810 900; input motionevent UP 810 900'); time.sleep(1.5); shot('carte-revenue'); say('relâchée au milieu', ls())
     adb('input swipe 800 900 150 900 300'); time.sleep(2.5); shot('balaye'); say('après balayage', ls())
     tap('Au suivant'); tap('Je garde'); shot('apres-garde')
     adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(1)

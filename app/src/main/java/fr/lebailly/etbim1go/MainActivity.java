@@ -27,7 +27,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.VideoView;
 
 import org.json.JSONObject;
 
@@ -45,9 +44,9 @@ public class MainActivity extends Activity {
     private final ExecutorService work = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private WebView web;
-    private FrameLayout box;
-    private VideoView video;
+    private VideoCard card;
     private float downX;
+    private boolean moved;
     private boolean ready;
     private static long lastGone;
 
@@ -66,26 +65,37 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Etbim");
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
-        box = new FrameLayout(this);
-        box.setBackgroundColor(Color.BLACK);
-        box.setVisibility(View.GONE);
-        root.addView(box, new FrameLayout.LayoutParams(1, 1));
-        box.setOnTouchListener((v, e) -> {
-            float dx = e.getRawX() - downX, step = 80 * density();
+        card = new VideoCard(this, new VideoCard.Events() {
+            @Override
+            public void firstFrame() {
+                js("app.shown()");
+            }
+
+            @Override
+            public void error() {
+                js("app.videoError()");
+            }
+        });
+        root.addView(card, new FrameLayout.LayoutParams(1, 1));
+        // À gauche je jette, à droite je garde. Un simple toucher lance ou arrête la vidéo.
+        card.setOnTouchListener((v, e) -> {
+            float dx = e.getRawX() - downX, slop = 14 * density();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     downX = e.getRawX();
+                    moved = false;
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    if (Math.abs(dx) > step / 5) box.setTranslationX(dx);
+                    if (Math.abs(dx) > slop) moved = true;
+                    if (moved && dx != 0) card.drag(dx);
                     return true;
                 case MotionEvent.ACTION_UP:
-                    box.setTranslationX(0);
-                    if (Math.abs(dx) > step) js("app.swipe(" + (dx < 0 ? -1 : 1) + ")");
-                    else if (Math.abs(dx) < step / 5) toggle();
+                    if (!moved) card.toggle();
+                    else if (Math.abs(dx) > card.threshold()) js("app.swipe(" + (dx < 0 ? -1 : 1) + ")");
+                    else card.back();
                     return true;
                 default:
-                    box.setTranslationX(0);
+                    card.back();
                     return true;
             }
         });
@@ -124,7 +134,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (video != null) video.pause();
+        card.pause();
         BimWidget.refresh(getApplicationContext());
     }
 
@@ -151,17 +161,10 @@ public class MainActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
-            if (video == null) return;
-            js("app.time(" + video.getCurrentPosition() + "," + video.getDuration() + "," + video.isPlaying() + ")");
+            if (card.isOpen()) js("app.time(" + card.position() + "," + card.duration() + "," + card.isPlaying() + ")");
             ui.postDelayed(this, 250);
         }
     };
-
-    private void toggle() {
-        if (video == null) return;
-        if (video.isPlaying()) video.pause();
-        else video.start();
-    }
 
     private void place(double x, double y, double w, double h) {
         float d = density();
@@ -169,7 +172,7 @@ public class MainActivity extends Activity {
         p.leftMargin = (int) (x * d);
         p.topMargin = (int) (y * d);
         p.gravity = Gravity.TOP | Gravity.LEFT;
-        box.setLayoutParams(p);
+        card.setLayoutParams(p);
     }
 
     private void play(Uri u) {
@@ -178,27 +181,13 @@ public class MainActivity extends Activity {
             js("app.videoError()");
             return;
         }
-        video = new VideoView(this);
-        box.addView(video, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-        video.setOnPreparedListener(m -> {
-            if (video != null) video.seekTo(1); // affiche la première image
-        });
-        video.setOnErrorListener((m, a, b) -> {
-            stop();
-            js("app.videoError()");
-            return true;
-        });
-        video.setVideoURI(u);
-        box.setVisibility(View.VISIBLE);
+        card.open(u);
         ui.post(tick);
     }
 
     private void stop() {
         ui.removeCallbacks(tick);
-        if (video != null) video.stopPlayback();
-        video = null;
-        box.removeAllViews();
-        box.setVisibility(View.GONE);
+        card.close();
     }
 
     // --- Ce que la page peut demander
@@ -256,14 +245,28 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void toggle() {
-            ui.post(MainActivity.this::toggle);
+            ui.post(card::toggle);
         }
 
         @JavascriptInterface
         public void seek(int ms) {
-            ui.post(() -> {
-                if (video != null) video.seekTo(ms);
-            });
+            ui.post(() -> card.seek(ms));
+        }
+
+        /** La page confirme qu'elle laisse la place à la vidéo. */
+        @JavascriptInterface
+        public void show() {
+            ui.post(() -> card.setAlpha(1));
+        }
+
+        @JavascriptInterface
+        public void drag(double dx) {
+            ui.post(() -> card.drag((float) dx * density()));
+        }
+
+        @JavascriptInterface
+        public void fly(int dir) {
+            ui.post(() -> card.fly(dir));
         }
 
         @JavascriptInterface
