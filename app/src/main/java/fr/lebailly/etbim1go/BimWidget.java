@@ -83,7 +83,7 @@ public class BimWidget extends AppWidgetProvider {
             b.setViewLayoutHeight(R.id.tile, th, TypedValue.COMPLEX_UNIT_DIP);
             b.setColorStateList(R.id.tile, "setBackgroundTintList", ColorStateList.valueOf(color(q.key)));
             String name = name(q.key), n = size(q.bytes);
-            b.setTextViewText(R.id.tile, tw < 52 || th < 30 ? "" : label(name, n, tw, th));
+            b.setTextViewText(R.id.tile, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th));
             b.setContentDescription(R.id.tile, name + ", " + n);
             b.setOnClickPendingIntent(R.id.tile, open(c, q.key.equals("free") ? "" : q.key, i + 1));
             v.addView(R.id.tiles, b);
@@ -91,10 +91,13 @@ public class BimWidget extends AppWidgetProvider {
         return v;
     }
 
-    private static CharSequence label(String name, String n, float w, float h) {
+    private static CharSequence label(String name, String n, long bytes, float w, float h) {
         int big = (int) Math.max(13, Math.min(30, (w - 16) / (n.length() * .62f)));
         boolean two = h > big * 1.3f + 34 && w > name.length() * 7.5f + 16;
-        SpannableString s = new SpannableString(two ? n + "\n" + name : n);
+        // Prix équivalent dès qu'on compte en Go : 100 € d'écart entre un Pixel 10 de 128 et de 256 Go
+        String euro = bytes < 999_500_000L ? "" : String.format(Locale.FRANCE, "(%.2f\u00a0€)", bytes / 1e9 * 100 / 128);
+        boolean price = !euro.isEmpty() && w > euro.length() * 7f + 16 && h > big * 1.3f + (two ? 52 : 34);
+        SpannableString s = new SpannableString(n + (price ? "\n" + euro : "") + (two ? "\n" + name : ""));
         s.setSpan(new AbsoluteSizeSpan(big, true), 0, n.length(), 0);
         s.setSpan(new StyleSpan(Typeface.BOLD), 0, n.length(), 0);
         return s;
