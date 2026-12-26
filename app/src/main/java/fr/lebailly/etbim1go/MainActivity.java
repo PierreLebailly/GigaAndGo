@@ -12,13 +12,16 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.util.Log;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -46,6 +49,7 @@ public class MainActivity extends Activity {
     private VideoView video;
     private float downX;
     private boolean ready;
+    private static long lastGone;
 
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
@@ -303,6 +307,19 @@ public class MainActivity extends Activity {
     // --- Ce que la page charge : ses propres fichiers, les aperçus et les mesures
 
     private final class Client extends WebViewClient {
+        /** Android peut couper le moteur d'affichage par manque de mémoire : on rouvre l'écran au lieu de se fermer. */
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            Log.w("etBim1Go", "moteur d'affichage arrêté, plantage=" + d.didCrash());
+            long now = SystemClock.elapsedRealtime();
+            boolean again = now - lastGone > 10_000;
+            lastGone = now;
+            ready = false;
+            if (again) recreate();
+            else finish();
+            return true;
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             return !HOST.equals(r.getUrl().getHost());

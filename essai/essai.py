@@ -53,6 +53,6 @@ def main():
     say('place avant', adb('df /data | tail -1')); tap('^Vider'); shot('sur'); tap('^Sûr', 5); shot('vide')
     say('après vidage', ls(), ls('/sdcard/Download')); say('place après', adb('df /data | tail -1'))
     adb('cmd uimode night yes'); tap('Voir ma place'); time.sleep(3); shot('sombre')
-    say('ERREURS', adb('logcat -d -s AndroidRuntime:E etBim1Go:* chromium:E MediaPlayer:E VideoView:*')[-5000:])
+    say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
-except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -s AndroidRuntime:E etBim1Go:* chromium:E MediaPlayer:E VideoView:* MediaProvider:E')[-4000:]); shot('arret')
+except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')
