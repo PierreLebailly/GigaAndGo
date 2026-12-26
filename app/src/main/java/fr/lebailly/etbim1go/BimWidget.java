@@ -96,7 +96,7 @@ public class BimWidget extends AppWidgetProvider {
     }
 
     private static CharSequence label(String name, String n, long bytes, float w, float h) {
-        int big = (int) Math.max(13, Math.min(30, (w - 16) / (n.length() * .62f)));
+        int big = (int) Math.max(12, Math.min(21, (w - 16) / (n.length() * .62f)));
         boolean two = h > big * 1.3f + 34 && w > name.length() * 7.5f + 16;
         // Prix équivalent dès qu'on compte en Go : 100 € d'écart entre un Pixel 10 de 128 et de 256 Go
         String euro = bytes < 999_500_000L ? "" : String.format(Locale.FRANCE, "(%.2f\u00a0€)", bytes / 1e9 * 100 / 128);

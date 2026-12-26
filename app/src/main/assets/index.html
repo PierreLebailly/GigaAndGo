@@ -26,7 +26,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #brand{position:fixed;z-index:7;top:0;left:0;right:0;height:34px;padding:6px 18px 0;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:900;pointer-events:none}
 #brand i{width:15px;height:15px;border-radius:4px;background:linear-gradient(90deg,#ff6b4a 0 55%,transparent 55% 65%,#c9b6ff 65%) 0 0/100% 55% no-repeat,linear-gradient(90deg,#ffc531 0 45%,transparent 45% 55%,#6db4ff 55%) 0 100%/100% 35% no-repeat}
 #map,#view,#app,#trash{padding-top:44px}
-.head h1{font-size:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head h1{font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dark{background:var(--ink);color:var(--bg);font-weight:700}.red{background:var(--red);color:var(--k);font-weight:700}.soft{background:var(--soft);font-weight:500;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -58,10 +58,10 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 #tiles button.no{animation:no .3s}@keyframes no{30%{transform:scale(1.04)}60%{transform:scale(.97)}}
 #zoom{position:fixed;z-index:4;pointer-events:none;overflow:hidden;color:var(--k);text-align:left;font-weight:900;will-change:left,top,width,height}
-#zoom span{position:absolute;left:6px;padding:4px 7px;border-radius:8px;line-height:1.1;white-space:nowrap}#zoom .n{top:6px}#zoom .t{bottom:6px;font-size:14px;font-weight:500}#zoom img{display:none}#zoom.pic span{background:var(--k);color:#fff}
+#zoom span{position:absolute;left:6px;padding:4px 7px;border-radius:8px;line-height:1.1;white-space:nowrap}#zoom .n{top:6px}#zoom .t{bottom:6px;font-size:14px;font-weight:500}#zoom img{display:none}#zoom.pic span{background:#1b1726d9;color:#fff}#zoom.pic small{display:inline;margin-left:5px;font-size:11px}
 #tiles span{position:absolute;left:6px;max-width:calc(100% - 12px);padding:4px 7px;border-radius:8px;line-height:1.1}
 #tiles .n{top:6px;font-weight:900;white-space:nowrap}#tiles small,#zoom small{display:block;margin-top:2px;font-size:13px;font-weight:700;line-height:1.15}#tiles .t{bottom:6px;font-size:14px;font-weight:500;max-height:40px;overflow:hidden;overflow-wrap:anywhere}
-#tiles .pic span{background:var(--k);color:#fff}#tiles .sh,#zoom .sh{position:absolute;right:8px;bottom:8px}
+#tiles .pic span{background:#1b1726d9;color:#fff;padding:3px 6px;border-radius:7px}#tiles .pic .t{font-size:12px;white-space:nowrap;text-overflow:ellipsis}#tiles .pic small{display:inline;margin:0 0 0 5px;font-size:11px}#tiles .sh,#zoom .sh{position:absolute;right:8px;bottom:8px}
 #tiles .kept{filter:grayscale(1)}
 #tiles img{position:absolute;right:8px;top:8px;width:40px;height:40px}
 
@@ -80,17 +80,16 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #stamp.l{right:22px;background:var(--red);rotate:10deg}#stamp.r{left:22px;background:#fff;rotate:-10deg}
 #ctl span{font-size:14px;font-variant-numeric:tabular-nums}#ctl input{flex:1;height:32px;accent-color:#ff6b4a}
 #name{font-size:19px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#ed{flex:none;display:flex;align-items:center;gap:8px;background:#3a3548;padding:0 14px;font-size:15px;font-weight:500}#ed svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #nom{background:none;text-align:left;padding:4px 0;border-radius:8px}#meta{display:block}
-#view .mute{color:#d5d1e2}#size{font-size:32px;white-space:nowrap}
+#view .mute{color:#d5d1e2}#size{font-size:22px;white-space:nowrap}
 #ren{display:grid;gap:8px}#ren:not([hidden])~*{display:none}
 .field{background:#fff;color:var(--k);border-radius:14px;padding:0 14px;gap:2px}.field:focus-within{outline:3px solid #4a7dff}
 #stem{border:0;background:none;color:inherit;font:500 18px Rubik,system-ui,sans-serif;min-height:54px;outline:0;padding:0;user-select:text}#ext{color:#5b566b;font-size:18px;max-width:45%;overflow-wrap:anywhere}
-#view .act button{flex:1;min-height:68px;font-size:19px}#keep{background:#fff;color:var(--k);font-weight:700}
+#view .act{align-items:stretch;gap:10px}#view .act button{flex:1;min-height:70px;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#view .act svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#view .act #ed{flex:0 0 84px;background:#3a3548;font-size:14px;font-weight:500}#view .act #ed svg{width:20px}#keep{background:#fff;color:var(--k);font-weight:700}
 
-#app{background:#c9b6ff;color:var(--k)}#app .ico{background:#fff}#app h1{font-size:30px;overflow-wrap:anywhere}#app .big{font-size:52px}
+#app{background:#c9b6ff;color:var(--k)}#app .ico{background:#fff}#app h1{font-size:30px;overflow-wrap:anywhere}#app .big{font-size:38px}
 #parts{flex:1;max-height:340px;display:flex;flex-direction:column;gap:6px}
-#parts div{min-height:52px;border-radius:14px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:500}#parts b{font-size:24px;font-weight:900}
+#parts div{min-height:52px;border-radius:14px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:500}#parts b{font-size:19px;font-weight:900}
 #aset{margin-top:auto;min-height:64px;background:var(--k);color:#fff;font-weight:700;font-size:18px}
 
 #items{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
@@ -134,16 +133,16 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
 <button class="dark" id="sort">Trier du plus gros au plus petit</button>
 <div id="tiles"></div>
-<div class="row"><div class="grow"><div class="mute" id="gl"></div><div class="big" id="gt" style="font-size:24px"></div></div><button class="soft" id="bin"></button></div>
+<div class="row"><div class="grow"><div class="mute" id="gl"></div><div class="big" id="gt" style="font-size:20px"></div></div><button class="soft" id="bin"></button></div>
 </section>
 
 <section id="view" hidden>
-<div class="row"><button class="ico" id="close" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="mute grow" id="pos"></div><button id="ed" aria-label="Modifier dans Google Photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h2M12 17h8M16 4v6M9 14v6"/></svg>Modifier dans Photos</button></div>
+<div class="row"><button class="ico" id="close" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="mute grow" id="pos"></div></div>
 <div id="deck"><div id="under" aria-hidden="true"></div><div id="media"></div></div>
 <div class="row" id="ctl"><button class="ico" id="play" aria-label="Lire"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M8 5l11 7-11 7z"/></svg></button><span id="t0">0:00</span><input type="range" id="bar" min="0" max="1000" value="0" aria-label="Position dans la vidéo"><span id="t1"></span></div>
 <div class="row" id="info"><button class="ico" id="edit" aria-label="Renommer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><button class="grow" id="nom" aria-describedby="edit"><span id="name"></span><span class="mute" id="meta"></span></button><div class="big" id="size"></div></div>
 <form id="ren" hidden><label for="stem" class="mute">Nouveau nom</label><div class="row field"><input id="stem" class="grow" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-describedby="why"><span id="ext"></span></div><p class="mute" id="why" role="status"></p><div class="row"><button type="button" class="grow" id="noren" style="background:#3a3548">Annuler</button><button class="grow" style="background:var(--yel);color:var(--k);font-weight:700">Renommer</button></div></form>
-<div class="row act"><button class="red" id="toss"><span aria-hidden="true">← </span>Je jette</button><button id="keep">Je garde<span aria-hidden="true"> →</span></button></div>
+<div class="row act"><button class="red" id="toss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>Je jette</button><button id="ed" aria-label="Modifier dans Google Photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h2M12 17h8M16 4v6M9 14v6"/></svg>Modifier</button><button id="keep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Je garde</button></div>
 </section>
 
 <section id="app" hidden>
@@ -159,7 +158,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <button class="red" id="empty"></button>
 </section>
 
-<section id="bim" hidden role="dialog" aria-label="Et bim"><div id="bits" aria-hidden="true"></div><h2>Et bim&nbsp;!</h2><p class="big" id="b1" style="font-size:34px"></p><p id="b2" style="font-size:26px;font-weight:700"></p><p id="b3"></p><div class="act"><button id="next">Au suivant</button><button id="undo">Oups, je le récupère</button></div></section>
+<section id="bim" hidden role="dialog" aria-label="Et bim"><div id="bits" aria-hidden="true"></div><h2>Et bim&nbsp;!</h2><p class="big" id="b1" style="font-size:28px"></p><p id="b2" style="font-size:21px;font-weight:700"></p><p id="b3"></p><div class="act"><button id="next">Au suivant</button><button id="undo">Oups, je le récupère</button></div></section>
 <div id="toast" class="row" role="status" hidden><span class="grow" id="tt"></span><button id="tu">Annuler</button></div>
 
 <script>
@@ -327,12 +326,12 @@ function page(t, height, least) {
   div.innerHTML = layout(t, W, height).map(({ o, x, y, w, h }, k) => {
     const i = acts.push(o.go) - 1; w -= 4; h -= 4;
     const s = o.label || sz(o.size), kept = o.f && dec[o.f.id] === 'keep', name = kept ? 'Gardé' : o.name;
-    let fs = Math.max(14, Math.min(44, (w - (o.icon && w > 150 && h > 90 ? 74 : 26)) / (s.length * .6), h / 3));
+    let fs = Math.max(o.th ? 12 : 13, Math.min(o.th ? 14 : 27, (w - (o.icon && w > 150 && h > 90 ? 74 : 26)) / (s.length * .6), h / 3));
     const fit = w > Math.max(56, Math.max(...name.split(/[\s_-]/).map(x => Math.min(x.length, 14))) * 8.2 + 28);
     // Le prix sous la taille, dès qu'on compte en Go ; on réduit un peu le chiffre s'il manque de la place
     const euro = !o.label && o.size >= 999.5e6 ? eur(o.size).replace('soit ', '') : '', room = h - (fit && h >= 94 ? 78 : 36), price = euro && w > euro.length * 7.2 + 22 && room >= 14;
     if (price) fs = Math.min(fs, room);
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > (o.th ? s.length * 7 + 15 : s.length * 8.6 + 26) && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
   $('tiles').append(div);
 }
