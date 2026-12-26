@@ -32,6 +32,8 @@ def main():
     open('a.zip', 'wb').truncate(60 * 10**6); sh('adb', 'push', 'a.zip', '/sdcard/Download/Archive.zip')
     adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); say('avant', ls())
     say(sh('adb', 'install', '-r', 'app/build/outputs/apk/debug/app-debug.apk'))
+    time.sleep(45)
+    if any('responding' in x[0] for x in nodes()): tap('^Wait$', 20)
     P = 'fr.lebailly.etbim1go'; adb('logcat -c'); adb(f'am start -W -n {P}/.MainActivity'); [(time.sleep(.3), shot('ouverture')) for _ in range(3)]; time.sleep(6); shot('accueil')
     adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
     adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('carte-sans-applis')

@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
+        if (saved == null) web.setBackgroundColor(0xFF2F2A6B); // pas d'éclair blanc avant l'écran d'ouverture
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "Etbim");
