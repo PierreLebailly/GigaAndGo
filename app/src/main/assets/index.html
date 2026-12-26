@@ -49,7 +49,9 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 .seg{display:flex;gap:4px;background:var(--soft);border-radius:16px;padding:4px}
 .seg button{flex:1;background:none;font-weight:500;border-radius:12px;min-height:44px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#tiles{position:relative;flex:1;min-height:200px}
+#tiles{position:relative;flex:1;min-height:200px;overflow:hidden auto;overscroll-behavior:contain;border-radius:12px}
+#tiles::-webkit-scrollbar{width:0}
+.page{position:relative;content-visibility:auto}
 #tiles button{position:absolute;padding:0;overflow:hidden;border-radius:12px;color:var(--k);background:var(--c) center/cover;text-align:left;min-height:0}
 #tiles button:active{filter:none;transform:scale(.96);transition:transform .08s}
 #tiles.in button{animation:pop .36s cubic-bezier(.2,.9,.3,1.25) calc(.14s + var(--i)*.035s) backwards}
@@ -179,7 +181,7 @@ const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart
 const sum = a => a.reduce((s, x) => s + x.size, 0);
 
 let D = { files: [], trash: [], total: 0, free: 0 }, apps = null, dec = {}, purged = 0;
-let nav = { s: 'start', by: 'type', g: null, skip: 0 }, cur = null, last = null, busy = false, sure = false;
+let nav = { s: 'start', by: 'type', g: null, y: 0 }, cur = null, last = null, busy = false, sure = false;
 try { const o = JSON.parse(localStorage.getItem('etbim') || '{}'); dec = o.dec || {}; purged = o.purged || 0; } catch { }
 const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ dec, purged })); } catch { } };
 const mine = () => D.trash.filter(f => dec[f.id] === 'toss'); // jetés depuis l'appli
@@ -209,13 +211,12 @@ async function load() {
   else apps = null;
 }
 app.resume = () => { if (['start', 'map', 'trash', 'app'].includes(nav.s) && $('bim').hidden) load(); };
-app.kind = k => { if (!$('bim').hidden) $('bim').hidden = true; if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, skip: 0 }); };
+app.kind = k => { if (!$('bim').hidden) $('bim').hidden = true; if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, y: 0 }); };
 app.back = () => {
   if (!$('splash').hidden) { $('splash').click(); return true; }
   if (!$('bim').hidden) { $('next').click(); return true; }
   if (!$('ren').hidden && nav.s === 'view') { endRen(); return true; }
   if (['view', 'app', 'trash'].includes(nav.s)) { leave({ s: 'map' }); return true; }
-  if (nav.s === 'map' && nav.skip) { leave({ skip: 0 }); return true; }
   if (nav.s === 'map' && nav.g) { leave({ g: null }); return true; }
   return false;
 };
@@ -247,14 +248,14 @@ const isApp = () => nav.g === 'app';
 const group = (g = nav.g) => nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
 function root() {
   let t;
-  if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: KIND[k][1], sh: k, key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, skip: 0 }) }));
+  if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: KIND[k][1], sh: k, key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, y: 0 }) }));
   else {
     const m = new Map(); D.files.forEach(f => m.set(f.dir, (m.get(f.dir) || 0) + f.size));
     const a = [...m].sort((p, q) => q[1] - p[1]);
-    t = a.slice(0, 9).map(([n, s], i) => ({ name: n, c: PAL[i], sh: DIR[n] || 'folder', key: n, size: s, go: () => go({ g: n, skip: 0 }) }));
+    t = a.slice(0, 9).map(([n, s], i) => ({ name: n, c: PAL[i], sh: DIR[n] || 'folder', key: n, size: s, go: () => go({ g: n, y: 0 }) }));
     if (a.length > 9) t.push({ name: 'Autres dossiers', sh: 'folder', c: 'var(--rest)', size: a.slice(9).reduce((s, x) => s + x[1], 0), go: () => say('De petits dossiers : regarde plutôt « Par type ».') });
   }
-  if (apps) t.push({ name: 'Applis', sh: 'app', key: 'app', c: KIND.app[1], size: sum(apps), go: () => go({ by: 'type', g: 'app', skip: 0 }) });
+  if (apps) t.push({ name: 'Applis', sh: 'app', key: 'app', c: KIND.app[1], size: sum(apps), go: () => go({ by: 'type', g: 'app', y: 0 }) });
   else t.push({ name: 'Applis : à autoriser', sh: 'app', c: KIND.app[1], size: D.total * .12, label: '?', go: () => { say('Active etBim1Go! dans la liste, puis reviens ici.'); N.ask('apps'); } });
   t.push({ name: 'Libre', sh: 'free', c: 'var(--rest)', size: D.free, go: () => say('Ça, c’est ta place libre. Plus ce carré grandit, mieux c’est.') });
   if (D.trash.length) t.push({ name: 'Corbeille', sh: 'bin', key: 'bin', c: 'var(--bin)', size: sum(D.trash), go: () => go({ s: 'trash' }) });
@@ -263,7 +264,7 @@ function root() {
 let acts = [], hasW = true;
 $('pin').onclick = () => N.pin();
 function map() {
-  const r = !nav.g, shown = isApp() ? (apps || []).slice(nav.skip) : r ? [] : group().slice(nav.skip);
+  const r = !nav.g, shown = isApp() ? apps || [] : r ? [] : group();
   $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r; $('pin').hidden = !r || hasW;
   $('bt').setAttribute('aria-pressed', nav.by === 'type'); $('bf').setAttribute('aria-pressed', nav.by !== 'type');
   if (r) {
@@ -276,39 +277,56 @@ function map() {
     $('sort').hidden = isApp() || !group().some(f => !dec[f.id]);
   }
   const g = gain(); $('gl').textContent = 'Déjà gagné' + (g ? ' ' + eur(g) : ''); $('gt').textContent = sz(g); $('bin').textContent = 'Corbeille (' + D.trash.length + ')';
-  let t;
-  if (r) t = root();
-  else {
-    const tot = sum(shown); let m = 0;
-    while (m < shown.length && m < 14 && (m < 6 || shown[m].size > tot * .012)) m++;
-    if (shown.length - m === 1) m++;
-    t = shown.slice(0, m).map(f => f.pkg ? { name: f.name, c: KIND.app[1], size: f.size, icon: f.pkg, key: f.pkg, go: () => openApp(f) }
-      : { f, key: f.id, name: f.name, c: KIND[f.kind][1], size: f.size, th: f.kind === 'video' || f.kind === 'photo', sh: f.kind, go: () => open(f) });
-    if (m < shown.length) t.push({ name: (shown.length - m) + ' plus petits', c: 'var(--rest)', size: sum(shown.slice(m)), rest: true, sh: 'bits', key: 'rest', go: () => go({ skip: nav.skip + m }) });
-  }
-  const el = $('tiles'), W = el.clientWidth, H = el.clientHeight, tot = sum(t);
-  if (!t.length) { el.innerHTML = '<p style="padding:24px 4px;font-size:20px;font-weight:500">Plus rien ici. Bravo !</p>'; return; }
+  const el = $('tiles'); W = el.clientWidth; H = el.clientHeight;
+  acts = []; list = r ? root() : shown; at = 0; el.innerHTML = '';
+  if (!list.length) { el.innerHTML = '<p style="padding:24px 4px;font-size:20px;font-weight:500">Plus rien ici. Bravo !</p>'; return; }
   if (!W || !H) return;
-  // Un carré reste touchable, et le lot des petits n'écrase pas les gros
-  const big = sum(t.filter(o => !o.rest));
-  t.forEach(o => o.v = Math.max(o.rest ? Math.min(o.size, big * .5) : o.size, (o.rest || r ? .05 : .015) * big));
-  acts = [];
-  el.innerHTML = layout(t, W, H).map(({ o, x, y, w, h }, i) => {
-    acts[i] = o.go; w -= 4; h -= 4;
+  if (r) { at = list.length; page(list, H, .05); return; }
+  const y = nav.y; fill(y); el.scrollTop = y;
+}
+// Dans une catégorie, les fichiers défilent du plus gros au plus petit, page de carrés après page de carrés
+let list = [], at = 0, W = 0, H = 0;
+const tileOf = f => f.pkg ? { name: f.name, c: KIND.app[1], size: f.size, icon: f.pkg, key: f.pkg, go: () => openApp(f) }
+  : { f, key: f.id, name: f.name, c: KIND[f.kind][1], size: f.size, th: f.kind === 'video' || f.kind === 'photo', sh: f.kind, go: () => open(f) };
+function more() {
+  if (at >= list.length) return false;
+  const top = list[at].size; let m = at;
+  while (m < list.length && m - at < 12 && (m - at < 6 || list[m].size > top * .04)) m++;
+  const t = list.slice(at, m).map(tileOf), first = !at; at = m;
+  // La première page laisse dépasser la suivante, pour montrer qu'on peut défiler
+  page(t, first ? (at < list.length ? H * .9 : H) : Math.min(H * .8, t.length * 90 + 60), .03);
+  return true;
+}
+function fill(y) { const el = $('tiles'); while (el.scrollHeight < y + H * 2.5 && more()); }
+$('tiles').addEventListener('scroll', () => { if (nav.s !== 'map' || !nav.g) return; nav.y = $('tiles').scrollTop; fill(nav.y); }, { passive: true });
+/** Le carré d'un fichier, en chargeant les pages qu'il faut, et en l'amenant à l'écran. */
+function reveal(key) {
+  const get = () => [...$('tiles').querySelectorAll('button')].find(x => x.dataset.key === String(key));
+  if (nav.g && !get()) { const i = list.findIndex(f => String(f.pkg || f.id) === String(key)); while (i >= at && more()); }
+  const b = get(); if (!b) return null;
+  if (nav.g) { const q = b.getBoundingClientRect(), z = $('tiles').getBoundingClientRect(); if (q.top < z.top || q.bottom > z.bottom) { b.scrollIntoView({ block: q.height > z.height ? 'start' : 'center' }); nav.y = $('tiles').scrollTop; fill(nav.y); } }
+  return b;
+}
+function page(t, height, least) {
+  const tot = sum(t), div = document.createElement('div'); div.className = 'page'; div.style.height = height + 'px';
+  t.forEach(o => o.v = Math.max(o.size, least * tot));
+  div.innerHTML = layout(t, W, height).map(({ o, x, y, w, h }, k) => {
+    const i = acts.push(o.go) - 1; w -= 4; h -= 4;
     const s = o.label || sz(o.size), kept = o.f && dec[o.f.id] === 'keep', name = kept ? 'Gardé' : o.name;
     let fs = Math.max(14, Math.min(44, (w - (o.icon && w > 150 && h > 90 ? 74 : 26)) / (s.length * .6), h / 3));
     const fit = w > Math.max(56, Math.max(...name.split(/[\s_-]/).map(x => Math.min(x.length, 14))) * 8.2 + 28);
     // Le prix sous la taille, dès qu'on compte en Go ; on réduit un peu le chiffre s'il manque de la place
     const euro = !o.label && o.size >= 999.5e6 ? eur(o.size).replace('soit ', '') : '', room = h - (fit && h >= 94 ? 78 : 36), price = euro && w > euro.length * 7.2 + 22 && room >= 14;
     if (price) fs = Math.min(fs, room);
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${i};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};--c:${o.c};${o.th ? `background-image:url(/thumb/${o.f.id})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))))) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > s.length * 8.6 + 26 && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${fit && h > fs + (price ? 76 : 58) ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
+  $('tiles').append(div);
 }
 // Le carré touché grandit jusqu'à devenir l'écran suivant ; au retour, il se replie à sa place
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 let zooming = false, stopZoom = () => {};
 const box = e => { const q = e.getBoundingClientRect(); return { left: q.x + 'px', top: q.y + 'px', width: q.width + 'px', height: q.height + 'px' }; };
-const where = () => JSON.stringify([nav.s, nav.g, nav.skip]);
+const where = () => JSON.stringify([nav.s, nav.g]);
 const stage = () => ({ view: $('deck'), app: $('app'), trash: $('trash') })[nav.s] || $('tiles');
 const ROUND = { view: '20px', app: '0px', trash: '0px', map: '12px' };
 async function zoom(from, to, look, radius, back, hide) {
@@ -342,10 +360,9 @@ $('tiles').onclick = e => {
   zoom(from, box(stage()), look, ['12px', ROUND[nav.s]], false, nav.s === 'view' ? $('deck') : null);
 };
 function leave(p) {
-  const key = nav.s === 'view' ? cur.id : nav.s === 'app' ? curA.pkg : nav.s === 'trash' ? 'bin' : nav.skip ? 'rest' : nav.g;
+  const key = nav.s === 'view' ? cur.id : nav.s === 'app' ? curA.pkg : nav.s === 'trash' ? 'bin' : nav.g;
   stopZoom(); const from = box(stage()), rad = ROUND[nav.s];
-  go(p); if (calm.matches) return;
-  const b = [...$('tiles').children].find(x => x.dataset.key === String(key)); if (!b) return;
+  go(p); const b = reveal(key); if (!b || calm.matches) return;
   zoom(from, box(b), lookOf(b), [rad, '12px'], true, b);
 }
 const ro = new ResizeObserver(() => { if (nav.s === 'map') map(); if (nav.s === 'view' && playing()) { const r = $('deck').getBoundingClientRect(); N.move(r.x, r.y, r.width, r.height); } });
@@ -393,7 +410,7 @@ let drag = false;
 app.time = (p, d, on) => { $('t0').textContent = mmss(p / 1000); if (d > 0) $('t1').textContent = mmss(d / 1000); if (!drag) $('bar').value = d > 0 ? p / d * 1000 : 0; app.d = d; $('pp').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); $('play').setAttribute('aria-label', on ? 'Pause' : 'Lire'); };
 $('play').onclick = () => N.toggle();
 $('bar').oninput = () => { drag = true; N.seek(Math.round($('bar').value / 1000 * app.d)); }; $('bar').onchange = () => drag = false;
-function next() { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else { go({ s: 'map', skip: 0 }); say('Tout est trié ici. Bravo !'); } }
+function next() { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else { go({ s: 'map', y: 0 }); say('Tout est trié ici. Bravo !'); } }
 // La carte s'envole du côté choisi
 function out(d) {
   if (film) N.fly(d);
@@ -460,7 +477,7 @@ function bim(b, t, kind, canUndo) {
   $('bits').innerHTML = Array.from({ length: 22 }, (_, i) => { const s = 22 + i * 17 % 44, top = i < 14 ? 6 + i * 31 % 20 : 66 + i * 7 % 10; return `<i style="left:${i * 37 % 96}%;top:${top}%;width:${s}px;height:${s}px;background:${c[i % 7]};rotate:${i * 47 % 60 - 30}deg"></i>`; }).join('');
   $('toast').hidden = true; $('bim').hidden = false; bars();
 }
-$('next').onclick = () => { $('bim').hidden = true; if (nav.s === 'view') next(); else go({ s: 'map', g: null, skip: 0 }); };
+$('next').onclick = () => { $('bim').hidden = true; if (nav.s === 'view') next(); else go({ s: 'map', g: null, y: 0 }); };
 async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
 $('undo').onclick = $('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; $('bim').hidden = $('toast').hidden = true; busy = false; if (g) open(g); } catch (e) { say(e.message); } busy = false; };
 let tm; function say(t, u) { $('tt').textContent = t; $('tu').hidden = !u; $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, 4000); }
