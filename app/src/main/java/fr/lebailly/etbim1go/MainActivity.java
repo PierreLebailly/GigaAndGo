@@ -29,6 +29,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import org.json.JSONObject;
 
@@ -42,6 +43,7 @@ import java.util.concurrent.Executors;
 
 /** L'écran : une page embarquée dans l'appli (aucun accès Internet) et un lecteur vidéo natif par-dessus. */
 public class MainActivity extends Activity {
+    private static final String PHOTOS = "com.google.android.apps.photos";
     private static final String HOST = "appassets.androidplatform.net";
     private final ExecutorService work = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -312,6 +314,24 @@ public class MainActivity extends Activity {
             if (!launch(i)) js("app.say('Aucune appli ne sait ouvrir ce fichier.')");
         }
 
+        /** Ouvre l'éditeur de Google Photos, sinon Google Photos, sinon une autre appli de retouche. */
+        @JavascriptInterface
+        public void edit(String id) {
+            Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+            if (u == null) return;
+            String type = getContentResolver().getType(u);
+            int read = Intent.FLAG_GRANT_READ_URI_PERMISSION, write = read | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+            Intent edit = new Intent(Intent.ACTION_EDIT).setDataAndType(u, type).addFlags(write);
+            Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(u, type).addFlags(write).setPackage(PHOTOS);
+            if (exists(new Intent(edit).setPackage(PHOTOS)) && launch(new Intent(edit).setPackage(PHOTOS))) return;
+            if (exists(view) && launch(view)) {
+                ui.post(() -> Toast.makeText(MainActivity.this, "Touche « Modifier » dans Google Photos", Toast.LENGTH_LONG).show());
+                return;
+            }
+            if (!exists(edit) || !launch(Intent.createChooser(edit, "Modifier avec")))
+                js("app.say('Google Photos n’est pas installé sur ce téléphone.')");
+        }
+
         @JavascriptInterface
         public void appSettings(String pkg) {
             launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)));
@@ -330,6 +350,10 @@ public class MainActivity extends Activity {
                 if (w != null) w.setSystemBarsAppearance(darkIcons ? m : 0, m);
             });
         }
+    }
+
+    private boolean exists(Intent i) {
+        return i.resolveActivity(getPackageManager()) != null;
     }
 
     private boolean launch(Intent i) {
