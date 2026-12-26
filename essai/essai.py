@@ -16,20 +16,21 @@ def nodes():
         if t and len(b) == 4 and b[2] > b[0] and b[3] > b[1]: r.append((t, b))
     return r
 def tap(p, wait=2.0):
-    for _ in range(8):
+    for _ in range(6):
         n = nodes(); f = [x for x in n if re.search(p, x[0])]
         if f:
             b = f[0][1]; adb(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(wait); return True
         time.sleep(1.5)
-    say('INTROUVABLE', p, [x[0] for x in n][:40]); shot('introuvable'); return False
+    say('INTROUVABLE', p, [x[0] for x in n][:40]); shot('introuvable'); raise SystemExit('étape manquante : ' + p)
 def ls(d='/sdcard/DCIM/Camera'): return adb(f'ls -A {d}').split('\n')[:-1]
 def main():
+    adb('mkdir -p /sdcard/DCIM/Camera /sdcard/Pictures /sdcard/Download')
     F = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi']
     for n, src, mb in [('Grand gala.mp4', 'testsrc2', 1200), ('Balade.mp4', 'smptebars', 300), ('Chat.mp4', 'testsrc', 90)]:
         sh(*F, '-i', src + '=s=1280x720:d=20', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', n); os.truncate(n, mb * 10**6); sh('adb', 'push', n, '/sdcard/DCIM/Camera/', t=600)
     for i in range(12): sh(*F, '-i', f'mandelbrot=s=1600x1200:start_scale={3-i*.2}', '-frames:v', '1', f'p{i}.jpg'); sh('adb', 'push', f'p{i}.jpg', '/sdcard/Pictures/')
     open('a.zip', 'wb').truncate(60 * 10**6); sh('adb', 'push', 'a.zip', '/sdcard/Download/Archive.zip')
-    adb('content call --uri content://media --method scan_volume --arg external_primary'); say('avant', ls())
+    adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); say('avant', ls())
     say(sh('adb', 'install', '-r', 'app/build/outputs/apk/debug/app-debug.apk'))
     P = 'fr.lebailly.etbim1go'; adb('logcat -c'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('accueil')
     adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
@@ -54,4 +55,4 @@ def main():
     adb('cmd uimode night yes'); tap('Voir ma place'); time.sleep(3); shot('sombre')
     say('ERREURS', adb('logcat -d -s AndroidRuntime:E etBim1Go:* chromium:E MediaPlayer:E VideoView:*')[-5000:])
 try: main()
-except Exception as e: say('ARRÊT', repr(e)); shot('arret')
+except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -s AndroidRuntime:E etBim1Go:* chromium:E MediaPlayer:E VideoView:* MediaProvider:E')[-4000:]); shot('arret')
