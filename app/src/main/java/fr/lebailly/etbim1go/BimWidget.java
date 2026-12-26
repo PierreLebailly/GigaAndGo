@@ -14,6 +14,7 @@ import android.text.style.AbsoluteSizeSpan;
 import android.text.style.StyleSpan;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.List;
@@ -66,6 +67,8 @@ public class BimWidget extends AppWidgetProvider {
             return v;
         }
         v.setTextViewText(R.id.head, size(t.get("free")) + " libres");
+        v.setOnClickPendingIntent(R.id.brand, open(c, "", 0));
+        v.setViewVisibility(R.id.brand, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) < 230 ? View.GONE : View.VISIBLE);
         // 12 dp de marge de chaque côté, 34 dp pour le titre
         float w = Math.max(80, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) - 24);
         float h = Math.max(50, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 300) - 58);
