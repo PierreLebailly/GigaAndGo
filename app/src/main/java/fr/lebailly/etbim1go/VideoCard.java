@@ -205,6 +205,9 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
     private void reset() {
         animate().cancel();
         setTranslationX(0);
+        setTranslationY(0);
+        setScaleX(1);
+        setScaleY(1);
         setRotation(0);
         stamp.setAlpha(0);
     }
@@ -239,9 +242,25 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
         stamp.setAlpha(Math.min(1, Math.abs(dx) / threshold()));
     }
 
+    /** Tirée vers le bas : elle descend et rétrécit, comme un panneau qu'on referme. Même calcul que la page. */
+    void pull(float dy) {
+        if (dy <= 0) {
+            back();
+            return;
+        }
+        animate().cancel();
+        stamp.setAlpha(0);
+        float k = 1 - Math.min(.35f, dy / dp / 1400);
+        setPivotX(getWidth() / 2f);
+        setPivotY(getHeight());
+        setTranslationY(dy);
+        setScaleX(k);
+        setScaleY(k);
+    }
+
     void back() {
         stamp.setAlpha(0);
-        animate().translationX(0).rotation(0).setDuration(260).setInterpolator(new OvershootInterpolator(1.2f));
+        animate().translationX(0).translationY(0).scaleX(1).scaleY(1).rotation(0).setDuration(260).setInterpolator(new OvershootInterpolator(1.2f));
     }
 
     void fly(int dir) {

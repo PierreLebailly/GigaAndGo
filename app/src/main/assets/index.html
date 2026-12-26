@@ -74,7 +74,8 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #media.rise{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(20px) scale(.93)}}
 #media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
 #media .msg{position:relative;padding:24px;display:grid;gap:16px;overflow-wrap:anywhere}#media .msg button{background:#fff;color:var(--k);padding:0 20px;font-weight:500}
-#view{touch-action:pan-y;overflow:hidden}
+#view{overflow:hidden}#view>:not(#ctl){touch-action:none}
+#deck.pull #under{opacity:0}
 #stamp{position:absolute;top:30px;z-index:1;padding:8px 16px;border-radius:12px;font-size:26px;font-weight:900;color:var(--k);opacity:0}
 #stamp.l{right:22px;background:var(--red);rotate:10deg}#stamp.r{left:22px;background:#fff;rotate:-10deg}
 #ctl span{font-size:14px;font-variant-numeric:tabular-nums}#ctl input{flex:1;height:32px;accent-color:#ff6b4a}
@@ -359,9 +360,9 @@ $('tiles').onclick = e => {
   $('media').className = ''; if (nav.s === 'map') cascade();
   zoom(from, box(stage()), look, ['12px', ROUND[nav.s]], false, nav.s === 'view' ? $('deck') : null);
 };
-function leave(p) {
+function leave(p, at0) {
   const key = nav.s === 'view' ? cur.id : nav.s === 'app' ? curA.pkg : nav.s === 'trash' ? 'bin' : nav.g;
-  stopZoom(); const from = box(stage()), rad = ROUND[nav.s];
+  stopZoom(); const from = at0 || box(stage()), rad = ROUND[nav.s];
   go(p); const b = reveal(key); if (!b || calm.matches) return;
   zoom(from, box(b), lookOf(b), [rad, '12px'], true, b);
 }
@@ -388,7 +389,7 @@ $('close').onclick = $('aclose').onclick = $('tclose').onclick = () => leave({ s
 // --- Regarder et décider
 const playing = () => cur && cur.kind === 'video' && !$('ctl').hidden;
 let film = false; // la vidéo d'Android recouvre la carte
-function drop() { N.stop(); film = false; const m = $('media'); m.style.cssText = ''; m.className = ''; m.innerHTML = '<div id="stamp" aria-hidden="true"></div>'; }
+function drop() { N.stop(); $('deck').classList.remove('pull'); film = false; const m = $('media'); m.style.cssText = ''; m.className = ''; m.innerHTML = '<div id="stamp" aria-hidden="true"></div>'; }
 app.shown = () => { if (zooming) { setTimeout(app.shown, 60); return; } if (busy || film || nav.s !== 'view') return; film = true; N.show(); setTimeout(() => { if (film) $('media').style.visibility = 'hidden'; }, 60); };
 const todo = () => group().filter(f => !dec[f.id]);
 function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.className = 'msg'; d.append(b); $('media').querySelector('.msg,img')?.remove(); $('media').append(d); }
@@ -444,10 +445,29 @@ app.drag = dx => {
   t.style.opacity = Math.min(1, Math.abs(dx) / 80);
 };
 let mv = false;
-$('view').onpointerdown = e => { sx = busy || e.target.closest('button:not(#nom),#ctl,#ren') ? null : e.clientX; mv = false; };
-addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx; if (Math.abs(d) > 14) mv = true; if (mv && d) app.drag(d); });
-addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; setTimeout(() => mv = false); if (Math.abs(d) > 80) app.swipe(d); else if (mv) app.drag(0); });
-addEventListener('pointercancel', () => { if (sx !== null && mv) app.drag(0); sx = null; });
+// Tirer vers le bas : la carte rétrécit sous le doigt, puis se replie dans son carré
+const SHRINK = dy => 1 - Math.min(.35, dy / 1400);
+app.pull = dy => {
+  $('deck').classList.toggle('pull', dy > 0);
+  if (film) { N.pull(dy); return; }
+  const m = $('media');
+  m.style.transition = dy ? 'none' : 'transform .26s cubic-bezier(.3,1.5,.6,1)';
+  m.style.transform = dy ? `translateY(${dy}px) scale(${SHRINK(dy)})` : '';
+};
+app.close = dy => {
+  if (nav.s !== 'view' || busy || !$('bim').hidden) return;
+  const q = $('deck').getBoundingClientRect(), k = SHRINK(dy), w = q.width * k, h = q.height * k;
+  leave({ s: 'map' }, { left: q.x + (q.width - w) / 2 + 'px', top: q.bottom + dy - h + 'px', width: w + 'px', height: h + 'px' });
+};
+let sy = 0, t0 = 0, axis = '';
+$('view').onpointerdown = e => { sy = e.clientY; t0 = e.timeStamp; axis = ''; sx = busy || e.target.closest('button:not(#nom),#ctl,#ren') ? null : e.clientX; mv = false; };
+addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx, v = e.clientY - sy;
+  if (!axis && Math.max(Math.abs(d), Math.abs(v)) > 14) { mv = true; axis = Math.abs(v) > Math.abs(d) ? 'y' : 'x'; }
+  if (axis === 'x' && d) app.drag(d); else if (axis === 'y') app.pull(Math.max(0, v)); });
+addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; setTimeout(() => mv = false);
+  if (axis === 'y') { const v = e.clientY - sy; if (v > 110 || v > 40 && v / (e.timeStamp - t0) > .5) app.close(v); else app.pull(0); return; }
+  if (Math.abs(d) > 80) app.swipe(d); else if (mv) app.drag(0); });
+addEventListener('pointercancel', () => { if (sx !== null && mv) { if (axis === 'y') app.pull(0); else app.drag(0); } sx = null; });
 
 // --- Renommer : seulement ce qui précède l'extension
 const split = n => { const i = n.lastIndexOf('.'); return i > 0 && i < n.length - 1 ? [n.slice(0, i), n.slice(i)] : [n, '']; };

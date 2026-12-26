@@ -48,7 +48,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private VideoCard card;
     private float downX;
+    private float downY;
     private boolean moved;
+    private boolean vertical;
     private boolean ready;
     private static long lastGone;
 
@@ -80,20 +82,29 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(card, new FrameLayout.LayoutParams(1, 1));
-        // À gauche je jette, à droite je garde. Un simple toucher lance ou arrête la vidéo.
+        // À gauche je jette, à droite je garde, vers le bas je referme. Un simple toucher lance ou arrête la vidéo.
         card.setOnTouchListener((v, e) -> {
-            float dx = e.getRawX() - downX, slop = 14 * density();
+            float dx = e.getRawX() - downX, dy = e.getRawY() - downY, slop = 14 * density();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     downX = e.getRawX();
+                    downY = e.getRawY();
                     moved = false;
                     return true;
                 case MotionEvent.ACTION_MOVE:
-                    if (Math.abs(dx) > slop) moved = true;
-                    if (moved && dx != 0) card.drag(dx);
+                    if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) > slop) {
+                        moved = true;
+                        vertical = Math.abs(dy) > Math.abs(dx);
+                    }
+                    if (moved && vertical) card.pull(dy);
+                    else if (moved && dx != 0) card.drag(dx);
                     return true;
                 case MotionEvent.ACTION_UP:
+                    float down = dy / density();
                     if (!moved) card.toggle();
+                    else if (vertical && (down > 110 || down > 40 && down / (e.getEventTime() - e.getDownTime()) > .5f))
+                        js("app.close(" + down + ")");
+                    else if (vertical) card.back();
                     else if (Math.abs(dx) > card.threshold()) js("app.swipe(" + (dx < 0 ? -1 : 1) + ")");
                     else card.back();
                     return true;
@@ -280,6 +291,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void drag(double dx) {
             ui.post(() -> card.drag((float) dx * density()));
+        }
+
+        @JavascriptInterface
+        public void pull(double dy) {
+            ui.post(() -> card.pull((float) dy * density()));
         }
 
         @JavascriptInterface
