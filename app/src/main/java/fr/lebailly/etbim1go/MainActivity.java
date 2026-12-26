@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(root);
-        web.loadUrl("https://" + HOST + "/index.html" + hash(getIntent()));
+        web.loadUrl("https://" + HOST + "/index.html" + (saved == null ? "" : "?r") + hash(getIntent()));
     }
 
     private float density() {
