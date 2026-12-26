@@ -460,8 +460,9 @@ app.drag = dx => {
 let mv = false;
 // Tirer vers le bas : la carte rétrécit sous le doigt, puis se replie dans son carré
 const SHRINK = dy => 1 - Math.min(.35, dy / 1400);
+app.pulling = on => $('deck').classList.toggle('pull', on);
 app.pull = dy => {
-  $('deck').classList.toggle('pull', dy > 0);
+  app.pulling(dy > 0);
   if (film) { N.pull(dy); return; }
   const m = $('media');
   m.style.transition = dy ? 'none' : 'transform .26s cubic-bezier(.3,1.5,.6,1)';

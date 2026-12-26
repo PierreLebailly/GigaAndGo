@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
                     if (!moved && Math.max(Math.abs(dx), Math.abs(dy)) > slop) {
                         moved = true;
                         vertical = Math.abs(dy) > Math.abs(dx);
+                        if (vertical) js("app.pulling(true)");
                     }
                     if (moved && vertical) card.pull(dy);
                     else if (moved && dx != 0) card.drag(dx);
@@ -106,12 +107,16 @@ public class MainActivity extends Activity {
                     if (!moved) card.toggle();
                     else if (vertical && (down > 110 || down > 40 && down / (e.getEventTime() - e.getDownTime()) > .5f))
                         js("app.close(" + down + ")");
-                    else if (vertical) card.back();
+                    else if (vertical) {
+                        card.back();
+                        js("app.pulling(false)");
+                    }
                     else if (Math.abs(dx) > card.threshold()) js("app.swipe(" + (dx < 0 ? -1 : 1) + ")");
                     else card.back();
                     return true;
                 default:
                     card.back();
+                    js("app.pulling(false)");
                     return true;
             }
         });

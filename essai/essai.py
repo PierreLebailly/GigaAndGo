@@ -44,7 +44,9 @@ def main():
     adb('input motionevent UP 545 1100'); time.sleep(2); shot('video-refermee'); say('refermée', [x[0] for x in nodes()][:4], ls())
     tap('^Trier'); time.sleep(3); tap('Modifier dans', 8); say('éditeur vidéo', top()); shot('photos-video'); say([x[0] for x in nodes()][:25])
     adb(f'am start -n {P}/.MainActivity'); time.sleep(4); say('retour', top(), [x[0] for x in nodes()][:6]); shot('retour-video')
-    adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
+    for _ in range(4):
+        if any(x[0] == 'Par dossier' for x in nodes()): break
+        adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos'); time.sleep(3); shot('defile-haut'); adb('input swipe 540 1700 540 600 300'); time.sleep(2); shot('defile-bas'); tap('^Trier'); time.sleep(3)
     tap('Modifier dans', 9); say('éditeur photo', top()); shot('photos-photo'); say([x[0] for x in nodes()][:30])
     n = [x[0] for x in nodes()]
