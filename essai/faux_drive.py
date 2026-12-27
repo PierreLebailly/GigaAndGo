@@ -37,7 +37,7 @@ class H(BaseHTTPRequestHandler):
         if self.command == 'DELETE': del D[i]; return self.out(204, b'')
         if self.command == 'PATCH': D[i].update(json.loads(body)); return self.out(200, D[i])
         if q.get('alt') != 'media': return self.out(200, D[i])
-        d = open('d.m4a' if 'audio' in D[i]['mimeType'] else 'd.mp4', 'rb').read(); r = re.match(r'bytes=(\d+)-(\d*)', self.headers.get('Range') or '')
+        d = open('essai/guide.pdf' if 'pdf' in D[i]['mimeType'] else 'd.m4a' if 'audio' in D[i]['mimeType'] else 'd.mp4', 'rb').read(); r = re.match(r'bytes=(\d+)-(\d*)', self.headers.get('Range') or '')
         if not r: return self.out(200, d, D[i]['mimeType'], Accept_Ranges='bytes')
         a = int(r[1]); z = int(r[2] or len(d) - 1)
         self.out(206, d[a:z + 1], D[i]['mimeType'], Accept_Ranges='bytes', Content_Range=f'bytes {a}-{z}/{len(d)}')

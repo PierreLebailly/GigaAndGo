@@ -20,11 +20,15 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Collections;
@@ -37,6 +41,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 /** Le Drive de l'utilisateur, seule raison d'être de l'accès Internet. L'appli ne parle qu'à Google. */
 final class Drive {
@@ -330,6 +335,41 @@ final class Drive {
             }
         }
         return null;
+    }
+
+    private static final long BIG = 150_000_000;
+
+    /** Copie un fichier du Drive sur le téléphone, le temps de le lire. */
+    static void copy(Context c, String id, File to, BooleanSupplier stop) throws IOException {
+        for (int turn = 0; ; turn++) {
+            String t = token(c);
+            HttpURLConnection h = (HttpURLConnection) new URL(media(id).toString()).openConnection();
+            try {
+                h.setConnectTimeout(15_000);
+                h.setReadTimeout(40_000);
+                h.setRequestProperty("Authorization", "Bearer " + t);
+                int code = h.getResponseCode();
+                if (code == 401 && turn == 0) {
+                    forget(c, t);
+                    continue;
+                }
+                if (code >= 400) throw new IOException("Google refuse de donner ce PDF (" + code + ").");
+                if (h.getContentLengthLong() > BIG) throw new IOException("Ce PDF est trop lourd pour être lu ici.");
+                long all = 0;
+                try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(to)) {
+                    byte[] b = new byte[1 << 16];
+                    for (int n; (n = in.read(b)) > 0; o.write(b, 0, n)) {
+                        if (stop.getAsBoolean()) throw new IOException("Lecture abandonnée.");
+                        if ((all += n) > BIG) throw new IOException("Ce PDF est trop lourd pour être lu ici.");
+                    }
+                }
+                return;
+            } catch (SocketException | SocketTimeoutException | UnknownHostException e) {
+                throw new IOException("Le Drive est injoignable. Vérifie ta connexion.");
+            } finally {
+                h.disconnect();
+            }
+        }
     }
 
     static Uri media(String id) throws IOException {

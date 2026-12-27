@@ -357,6 +357,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stop() {
             ui.post(MainActivity.this::stop);
+            Pdf.leave();
+            work.execute(() -> Pdf.tidy(getApplicationContext()));
         }
 
         @JavascriptInterface
@@ -545,6 +547,11 @@ public class MainActivity extends Activity {
                 if (p.equals("/api/apps")) return json(Store.apps(MainActivity.this).toString());
                 if (p.startsWith("/thumb/")) return image(last, 360);
                 if (p.startsWith("/photo/")) return image(last, 1600);
+                if (p.startsWith("/api/pdf/")) return json(Pdf.info(getApplicationContext(), last));
+                if (p.startsWith("/page/")) {
+                    String[] a = p.split("/"); // /page/fichier/numéro/largeur
+                    return answer(200, "image/jpeg", Pdf.page(getApplicationContext(), a[2], Integer.parseInt(a[3]), Integer.parseInt(a[4])));
+                }
                 if (p.startsWith("/icon/")) return icon(last);
                 if (p.equals("/index.html")) return asset("index.html", "text/html");
                 if (p.matches("/fonts/[a-z0-9-]+\\.woff2")) return asset(p.substring(1), "font/woff2");

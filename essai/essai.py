@@ -30,6 +30,7 @@ def main():
         time.sleep(3)
     F = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi']; P = 'fr.lebailly.etbim1go'
     for i in range(6): sh(*F, '-i', f'mandelbrot=s=1600x1200:start_scale={3-i*.2}', '-frames:v', '1', f'p{i}.jpg'); sh('adb', 'push', f'p{i}.jpg', '/sdcard/Pictures/')
+    for n in ('guide', 'secret', 'casse'): sh('adb', 'push', f'essai/{n}.pdf', '/sdcard/Download/')
     adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); time.sleep(40)
     ids = lambda: re.findall(r'(firstInstallTime=.*|versionName=.*|apkSigningVersion=\d|signatures=.*)', adb(f'dumpsys package {P}'))
     def text(): return [x[0] for x in nodes()]
@@ -41,6 +42,19 @@ def main():
     adb(f'am force-stop {P}'); r = subprocess.run(['adb', 'install', '-r', 'nouvelle.apk'], capture_output=True, text=True); say('mise à jour', r.stdout, r.stderr, ids())
     r = subprocess.run(['adb', 'install', '-r', '-d', 'ancienne.apk'], capture_output=True, text=True); say('retour à la vieille clé, doit être refusé', (r.stdout + r.stderr)[-200:])
     import faux_drive; faux_drive.start(); adb('logcat -c'); run(); shot('telephone'); say('après', [x for x in text() if 'parcours' in x or 'Corbeille' in x or 'Terrain' in x])
+    # PDF du téléphone
+    pages = lambda: [x for x in text() if re.search(r'^\d+ / \d+$|^Page \d|PDF|Agrandir|entière', x)]
+    tap('^Documents', 3); tap('^Trier', 4)
+    for q in range(3):
+        nom = next((x for x in text() if '.pdf' in x), '?'); say('PDF', nom, pages()); shot('tel-' + nom.split('.')[0])
+        if nom.startswith('guide'):
+            adb('input swipe 500 1300 500 500 300'); time.sleep(3); shot('defile'); say('défilé', pages()); tap('^Agrandir', 3); shot('grand'); say('agrandi', pages()); tap('^Page entière', 3)
+            adb('input swipe 500 500 500 1300 150'); time.sleep(2); adb('input swipe 500 500 500 1300 150'); time.sleep(3); say('remonté, toujours ouvert ou fermé en haut', pages(), text()[:4])
+            if not any(x == 'Je garde' for x in text()): tap('^Trier', 4)
+        if q == 0: adb('input swipe 200 900 950 930 150'); time.sleep(3)
+        else: tap('^Je garde', 3)
+    say('après les PDF', text()[:8])
+    if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(2)
     # 2. Le vrai écran de Google, sans compte sur ce téléphone
     tap('^Terrain', 2); shot('liste'); tap('^Google Drive', 4); shot('connexion'); tap('^Connecter', 10); shot('google'); say('Google', adb('dumpsys activity activities | grep -m1 topResumedActivity'), text()[:14])
     adb('input keyevent BACK'); time.sleep(3)
@@ -54,7 +68,7 @@ def main():
     tap('^Je jette', 1); shot('fete'); time.sleep(4); say('jeté', faux_drive.D['conference']['trashed'], text()[:8]); adb('input keyevent BACK'); time.sleep(2); shot('apres')
     if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Audio', 3); tap('^Trier', 4); tap('^Lire$', 4); shot('son'); say('son', text()); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
-    tap('^Documents', 3); tap('^Trier', 4); shot('zip'); tap('^Je garde', 4); shot('pdf'); say('pdf', text()); tap('^Ouvrir', 6); shot('ouvrir'); say('ouvrir', adb('dumpsys activity activities | grep -m1 topResumedActivity')); run(); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
+    tap('^Documents', 3); tap('^Trier', 4); shot('zip'); tap('^Je garde', 4); time.sleep(3); shot('pdf'); say('pdf', text(), 'copies', adb('run-as '+P+' ls cache')); tap('^Ouvrir', 6); shot('ouvrir'); say('ouvrir', adb('dumpsys activity activities | grep -m1 topResumedActivity')); run(); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 5); shot('photos'); adb('input swipe 500 1800 500 600 200'); time.sleep(4); shot('photos-bas'); adb('input keyevent BACK'); time.sleep(2)
     tap(r'^Corbeille \(', 3); shot('corbeille'); say('corbeille', text()); tap('^Récupérer', 3); say('récupérés', [k for k, v in faux_drive.D.items() if v['trashed']]); tap('^Vider', 2); shot('sur'); tap('^Sûr', 5); shot('vide'); say('vidé', [k for k, v in faux_drive.D.items() if v['trashed']], 'vieux1234' in faux_drive.D, text())
     say('échanges', '\n'.join(faux_drive.LOG[:60]))
