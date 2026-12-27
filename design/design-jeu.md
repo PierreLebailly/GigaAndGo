@@ -1,4 +1,4 @@
-# Style « Jeu » de Gigango
+# Style « Jeu » de Giga n’ Go
 
 Le style de départ. Trier est un jeu : on joue un carré, on gagne des Go, on bat son record.
 S'inspire des principes des applis ludiques (couleurs franches, relief, rebonds), sans reprendre les couleurs, les dessins ni le personnage d'une marque.
@@ -18,6 +18,9 @@ Lecteur : fond `#1e1839`, cartes `#3a3163`. L'encre posée sur un carré coloré
 ## Police
 Nunito (licence OFL) : 500 pour le texte, 700 pour les boutons et les noms, 900 pour les titres et les chiffres.
 
+## Logo
+« Giga » dans l'encre du fond, « n’ » à 58 % de la taille, relevé et penché de 8°, « Go » dans la couleur d'accent. Se prononce « Gigango ». Le fichier à installer s'appelle Gigango.apk.
+
 ## Formes
 Rayons : boutons 16, carrés 14, cartes 20, fête 28. Tout a une épaisseur : bord bas plus sombre de 4 à 7 px. Un bouton touché descend de 2 px. Aucune ombre floue.
 
@@ -25,6 +28,6 @@ Rayons : boutons 16, carrés 14, cartes 20, fête 28. Tout a une épaisseur : bo
 - 1 carré = 100 Mo. Chaque fichier jeté envoie ses carrés s'empiler sur la mascotte ; au dixième (1 Go), la pile s'écroule, rebondit et devient des pièces qui filent dans le compteur. Un fichier de moins de 100 Mo remplit le carré en cours, visible dans la pastille du lecteur.
 - Parcours : 1 pièce par objet jeté, 10 de plus à chaque Go. Une étape toutes les 10 pièces, un niveau toutes les 10 étapes. Sur l'accueil, le bonhomme avance jusqu'à la prochaine étape ; dans « Ton parcours », le chemin jaune s'étire sous ses pas et les étapes s'allument à son passage.
 - Tout passe par-dessus la page et ne prend aucune touche.
-- Mascotte : Gigo, un carré violet. Il crie « Gigango! » quand la pile de 10 carrés s'écroule. Pas de bras ni de jambes : deux mains rondes qui flottent et tiennent la pile, deux pieds en demi-cercle posés au sol.
+- Mascotte : Gigo, un carré violet. Il crie « Giga n’ Go! » quand la pile de 10 carrés s'écroule. Pas de bras ni de jambes : deux mains rondes qui flottent et tiennent la pile, deux pieds en demi-cercle posés au sol.
 - Bilan du jour : gagné en vert, perdu en rouge, toujours avec un signe et un mot.
 - Si le téléphone réduit les animations : carte fixe, sans confettis.

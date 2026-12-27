@@ -10,6 +10,8 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.style.AbsoluteSizeSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.SuperscriptSpan;
 import android.text.style.TypefaceSpan;
 import android.util.Log;
 import android.util.TypedValue;
@@ -64,11 +66,11 @@ public class BimWidget extends AppWidgetProvider {
         v.setColorStateList(android.R.id.background, "setBackgroundTintList", ColorStateList.valueOf(look.bg), ColorStateList.valueOf(look.night));
         v.setColorInt(R.id.head, "setTextColor", look.ink, look.light);
         v.setColorInt(R.id.brand, "setTextColor", look.ink, look.light);
-        v.setTextViewText(R.id.brand, styled("Gigango", look));
+        v.setTextViewText(R.id.brand, logo(look));
         v.setOnClickPendingIntent(R.id.head, open(c, "", 0));
         v.removeAllViews(R.id.tiles);
         if (t == null) {
-            v.setTextViewText(R.id.head, styled("Ouvre Gigango une première fois", look));
+            v.setTextViewText(R.id.head, styled("Ouvre Giga n’ Go une première fois", look));
             return v;
         }
         SpannableString free = new SpannableString(size(space[0]) + " libres (" + Math.round(space[0] * 100f / Math.max(1, space[1])) + "\u00a0%)");
@@ -103,6 +105,15 @@ public class BimWidget extends AppWidgetProvider {
             v.addView(R.id.tiles, b);
         }
         return v;
+    }
+
+    /** Le nom en logo : un petit « n’ » relevé entre Giga et Go. */
+    private static CharSequence logo(Look look) {
+        SpannableString s = new SpannableString("Giga\u2009n’\u2009Go");
+        s.setSpan(new TypefaceSpan(look.font), 0, s.length(), 0);
+        s.setSpan(new RelativeSizeSpan(.65f), 5, 7, 0);
+        s.setSpan(new SuperscriptSpan(), 5, 7, 0);
+        return s;
     }
 
     private static CharSequence styled(String t, Look look) {

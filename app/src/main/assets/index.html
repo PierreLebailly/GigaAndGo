@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Gigango</title>
+<title>Giga n’ Go</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <script>document.documentElement.dataset.style = (() => { try { const s = localStorage.getItem('etbim-style'); return ['jeu', 'creme', 'origine'].includes(s) ? s : 'jeu'; } catch { return 'jeu'; } })();</script>
 <style>
@@ -18,19 +18,19 @@
 @font-face{font-family:Inter;font-weight:400;src:url(/fonts/inter-latin-400-normal.woff2)}
 @font-face{font-family:Inter;font-weight:500;src:url(/fonts/inter-latin-500-normal.woff2)}
 :root{color-scheme:light dark}
-[data-style=jeu]{--cry:Nunito;--win:#14804f;--los:#c43d30;--mb:#6c4cf1;--mt:#2b2350;--font:Nunito,Roboto,sans-serif;--head:var(--font);--wt:500;--wb:700;--wh:900;--ls:0;--r:16px;--rt:14px;--rc:20px;--ri:16px;--cap:27;--low:14;
+[data-style=jeu]{--cry:Nunito;--wm:#6c4cf1;--win:#14804f;--los:#c43d30;--mb:#6c4cf1;--mt:#2b2350;--font:Nunito,Roboto,sans-serif;--head:var(--font);--wt:500;--wb:700;--wh:900;--ls:0;--r:16px;--rt:14px;--rc:20px;--ri:16px;--cap:27;--low:14;
 --bg:#fff;--ink:#2b2350;--soft:#f1eefb;--mute:#675f8c;--line:#dcd6f2;--k:#2b2350;
 --video:#ff6f61;--photo:#ffc93c;--audio:#3ddc97;--doc:#5bb8ff;--app:#b79cff;--bin:#c9c4de;--other:#e4dff5;
 --p0:#ff6f61;--p1:#ffc93c;--p2:#3ddc97;--p3:#5bb8ff;--p4:#ff9ecb;--p5:#b7e34d;--p6:#ffa95c;--p7:#7fe3e6;--p8:#e4dff5;
 --cta:#6c4cf1;--cta-t:#fff;--hot:#ff6f61;--hot-t:#2b2350;--ok:#ffc93c;--ok-t:#2b2350;--keep:#3ddc97;--acc:#ffc93c;--ring:#5bb8ff;
 --v:#1e1839;--vup:#3a3163;--vt:#fff;--vm:#c5bde6;--sp:#6c4cf1;--sp-t:#fff;--sp-job:#ffd75e;--sp-m:#ece7ff;--a:#b79cff;--at:#2b2350;--am:#2b2350;--ab:#fff;--ag:#2b2350;--ag-t:#fff;--l2:#b79cff;--l4:#5bb8ff}
-[data-style=creme]{--cry:Cormorant;--win:#3f7d5f;--los:#a9583e;--mb:#faf9f5;--mt:#141413;--font:Inter,-apple-system,Roboto,sans-serif;--head:Cormorant,'Tiempos Headline',Garamond,'Times New Roman',serif;--wt:400;--wb:500;--wh:500;--ls:-.02em;--r:8px;--rt:12px;--rc:16px;--ri:50%;--cap:32;--low:17;
+[data-style=creme]{--cry:Cormorant;--wm:#a9583e;--win:#3f7d5f;--los:#a9583e;--mb:#faf9f5;--mt:#141413;--font:Inter,-apple-system,Roboto,sans-serif;--head:Cormorant,'Tiempos Headline',Garamond,'Times New Roman',serif;--wt:400;--wb:500;--wh:500;--ls:-.02em;--r:8px;--rt:12px;--rc:16px;--ri:50%;--cap:32;--low:17;
 --bg:#faf9f5;--ink:#141413;--soft:#efe9de;--mute:#6c6a64;--line:#e6dfd8;--k:#141413;
 --video:#cc785c;--photo:#e8a55a;--audio:#5db8a6;--doc:#e8e0d2;--app:#181715;--app-t:#faf9f5;--bin:#a09d96;--other:#e6dfd8;
 --p0:#cc785c;--p1:#e8a55a;--p2:#5db8a6;--p3:#e8e0d2;--p4:#3d3d3a;--p4-t:#faf9f5;--p5:#a09d96;--p6:#d4a017;--p7:#5db872;--p8:#e6dfd8;
 --cta:#a9583e;--cta-t:#fff;--hot:#a9583e;--hot-t:#fff;--ok:#a9583e;--ok-t:#fff;--keep:#faf9f5;--acc:#cc785c;--ring:#cc785c;
 --v:#181715;--vup:#252320;--vt:#faf9f5;--vm:#a09d96;--sp:#faf9f5;--sp-t:#141413;--sp-job:#a9583e;--sp-m:#3d3d3a;--a:#181715;--at:#faf9f5;--am:#a09d96;--ab:#252320;--ag:#faf9f5;--ag-t:#141413;--l2:#5db8a6;--l4:#a09d96}
-[data-style=origine]{--cry:Rubik;--win:#1c7d6b;--los:#c4401f;--mb:#c9b6ff;--mt:#1b1726;--font:Rubik,system-ui,sans-serif;--head:var(--font);--wt:400;--wb:700;--wh:900;--ls:0;--r:16px;--rt:12px;--rc:20px;--ri:16px;--cap:27;--low:13;
+[data-style=origine]{--cry:Rubik;--wm:#c4401f;--win:#1c7d6b;--los:#c4401f;--mb:#c9b6ff;--mt:#1b1726;--font:Rubik,system-ui,sans-serif;--head:var(--font);--wt:400;--wb:700;--wh:900;--ls:0;--r:16px;--rt:12px;--rc:20px;--ri:16px;--cap:27;--low:13;
 --bg:#fff;--ink:#1b1726;--soft:#eceaf2;--mute:#5b566b;--line:#dddae6;--k:#1b1726;
 --video:#ff6b4a;--photo:#ffc531;--audio:#7fd8c8;--doc:#6db4ff;--app:#c9b6ff;--bin:#b9b4c7;--other:#dddae6;
 --p0:#ff6b4a;--p1:#ffc531;--p2:#6db4ff;--p3:#7fd8c8;--p4:#ffa9c6;--p5:#f3e36b;--p6:#a5d86e;--p7:#ffb27a;--p8:#9fc3d9;
@@ -55,6 +55,8 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #brand{position:fixed;z-index:7;top:0;left:0;right:0;height:34px;padding:6px 18px 0;display:flex;align-items:center;gap:7px;font:var(--wh) 16px/1 var(--head);font-feature-settings:"lnum";pointer-events:none}
 #brand i{width:15px;height:15px;border-radius:4px;background:linear-gradient(90deg,var(--video) 0 55%,transparent 55% 65%,var(--l2) 65%) 0 0/100% 55% no-repeat,linear-gradient(90deg,var(--photo) 0 45%,transparent 45% 55%,var(--l4) 55%) 0 100%/100% 35% no-repeat}
 #map,#view,#app,#trash,#wins,#perm,#way{padding-top:44px}
+.wm{white-space:nowrap}.wm .n1{display:inline-block;font-size:.58em;margin:0 .1em 0 .12em;translate:0 -.28em;rotate:-8deg}.wm .g1{color:var(--w2)}.wm .n1{color:var(--w1,inherit)}
+#splash,#start{--w2:var(--sp-job)}
 .head{padding-right:60px;min-height:48px}
 .head h1{font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .head h1 small{font-size:.68em;color:var(--mute)}
@@ -230,16 +232,16 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <body>
 <section id="splash" hidden>
 <div class="puz" aria-hidden="true"><i style="--c:var(--video);--x:0;--y:0;--w:57%;--h:57%;--fx:-70vw;--fy:-40vh;--r2:-80deg;--d:0s"><b id="boss"><svg viewBox="0 0 100 100"><g class="lid"><circle cx="30" cy="38" r="17" fill="#fff"/><circle cx="70" cy="38" r="17" fill="#fff"/><circle cx="33" cy="40" r="8" fill="#2b2350"/><circle cx="67" cy="40" r="8" fill="#2b2350"/></g><path d="M30 68Q50 92 70 68Z" fill="#2b2350" stroke="#2b2350" stroke-width="6" stroke-linejoin="round"/></svg></b></i><i style="--c:var(--app);--x:60%;--y:0;--w:40%;--h:57%;--fx:70vw;--fy:-30vh;--r2:70deg;--d:.07s"></i><i style="--c:var(--photo);--x:0;--y:60%;--w:44%;--h:40%;--fx:-60vw;--fy:50vh;--r2:60deg;--d:.14s"></i><i style="--c:var(--doc);--x:47%;--y:60%;--w:28%;--h:40%;--fx:20vw;--fy:70vh;--r2:-60deg;--d:.21s"></i><i style="--c:var(--audio);--x:78%;--y:60%;--w:22%;--h:40%;--fx:70vw;--fy:40vh;--r2:90deg;--d:.28s"></i></div>
-<h1>Gigango</h1>
+<h1><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></h1>
 <p class="by">Une application de Pierre Lebailly</p>
 <p class="job">UX Designer &amp; Product Builder</p>
 <p class="why">pour gagner de l’argent en nettoyant ton téléphone</p>
 <p id="ver"></p>
 </section>
-<div id="brand" hidden><i aria-hidden="true"></i>Gigango</div>
+<div id="brand" hidden><i aria-hidden="true"></i><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></div>
 <section id="start">
 <div class="art" aria-hidden="true"><i style="--c:var(--video)"></i><i style="--c:var(--app);grid-column:span 2"></i><i style="--c:var(--photo)"></i><i style="--c:var(--doc)"></i><i style="--c:var(--audio)"></i></div>
-<h1>Gigango</h1>
+<h1><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></h1>
 <p>Ton disque en carrés : plus c’est gros, plus ça prend de place. Regarde, garde ou jette.</p>
 <p class="mute">Pour voir, renommer et jeter tes fichiers, l’appli a besoin de l’accès à tous les fichiers. Elle n’a pas accès à Internet : rien ne sort de ton téléphone.</p>
 <button class="ok" id="allow">Autoriser l’accès aux fichiers</button>
@@ -294,10 +296,10 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="row head"><button class="ico" id="pclose" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Voir tes applis</h1></div></div>
 <div class="list">
 <p>Android bloque cet accès pour les applis installées hors du Play Store. Tu peux le lever, une seule fois.</p>
-<div class="it step"><em>1</em><div><b>Tente l’accès</b><p class="mute">Active l’interrupteur de Gigango. S’il s’active, c’est fini. Si Android refuse, ferme son message et reviens ici.</p><button class="cta" id="p1">Ouvrir les accès</button></div></div>
+<div class="it step"><em>1</em><div><b>Tente l’accès</b><p class="mute">Active l’interrupteur de Giga n’ Go. S’il s’active, c’est fini. Si Android refuse, ferme son message et reviens ici.</p><button class="cta" id="p1">Ouvrir les accès</button></div></div>
 <div class="it step"><em>2</em><div><b>Lève le blocage</b><p class="mute">Touche ⋮ en haut à droite, puis « Autoriser les paramètres restreints ».</p><button class="cta" id="p2">Ouvrir la fiche de l’appli</button></div></div>
-<div class="it step"><em>3</em><div><b>Active l’accès</b><p class="mute">Active l’interrupteur de Gigango, puis reviens ici.</p><button class="cta" id="p3">Ouvrir les accès</button></div></div>
-<p class="mute">Cet accès donne le poids de chaque appli. Android y joint tes temps d’utilisation : Gigango ne les lit pas, et n’a pas accès à Internet.</p>
+<div class="it step"><em>3</em><div><b>Active l’accès</b><p class="mute">Active l’interrupteur de Giga n’ Go, puis reviens ici.</p><button class="cta" id="p3">Ouvrir les accès</button></div></div>
+<p class="mute">Cet accès donne le poids de chaque appli. Android y joint tes temps d’utilisation : Giga n’ Go ne les lit pas, et n’a pas accès à Internet.</p>
 </div></section>
 
 <button class="ico" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="pop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="12" cy="19" r="2.3"/></svg></button>
@@ -574,7 +576,7 @@ function bars() {
   const dim = '#' + c.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * .7).toString(16).padStart(2, '0')).join('');
   N.bars($('pop').hidden ? c : dim, lit); $('brand').hidden = $('menu').hidden = nav.s === 'start' || sp;
   if (nav.s === 'view') $('menu').hidden = true;
-  $('menu').classList.toggle('on', nav.s === 'app'); $('brand').style.color = lit ? 'var(--k)' : '#fff';
+  $('menu').classList.toggle('on', nav.s === 'app'); $('brand').style.color = lit ? 'var(--k)' : '#fff'; $('brand').style.setProperty('--w2', nav.s === 'app' && lit ? 'inherit' : lit ? 'var(--wm)' : 'var(--photo)');
 }
 night.onchange = bars;
 function go(p) {
@@ -750,7 +752,11 @@ function party(before, after, line, kind) {
     for (const f of fly) { const e = f.t, X = x - 210 + 210 * e, Y = G + 40 + (head - S * (f.i + .5) - G - 40) * e - Math.sin(e * Math.PI) * 70; block(X, Y, S * (.7 + .3 * e), f.c, (e - 1) * 6); }
     if (cry > 0) { // le cri de Gigo, au dixième carré
       const k = Math.min(1, (1.3 - cry) / .18), z1 = cry > 1.12 ? .4 + .75 * k : 1 + Math.max(0, cry - 1) * .8;
-      c.save(); c.translate(x, G - 248); c.rotate(-.07); c.scale(z1, z1); c.globalAlpha = Math.min(1, cry * 4); c.font = css('--wh') + ' 46px ' + css('--cry'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = hex(css('--v')); c.strokeText('Gigango!', 0, 0); c.fillStyle = '#ffc93c'; c.fillText('Gigango!', 0, 0); c.restore();
+      c.save(); c.translate(x, G - 248); c.rotate(-.07); c.scale(z1, z1); c.globalAlpha = Math.min(1, cry * 4); c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.lineWidth = 9; c.strokeStyle = hex(css('--v'));
+      const font = p => { c.font = css('--wh') + ' ' + p + 'px ' + css('--cry'); }, bits = [['Giga', 42, 0, '#fff'], ['n’', 25, -11, '#fff'], ['Go!', 42, 0, '#ffc93c']], gaps = [5, 5, 0];
+      let w0 = 0; const ws = bits.map(([s, p], i) => { font(p); const v = c.measureText(s).width; w0 += v + gaps[i]; return v; });
+      for (const pass of [0, 1]) { let X = -w0 / 2; bits.forEach(([s, p, dy, f], i) => { font(p); if (pass) { c.fillStyle = f; c.fillText(s, X, 15 + dy); } else c.strokeText(s, X, 15 + dy); X += ws[i] + gaps[i]; }); }
+      c.restore();
     }
     for (const q of coins) { const e = Math.max(0, q.t) ** 2; coin(q.x + (tx - q.x) * e, q.y + (ty - q.y) * e - Math.sin(Math.max(0, q.t) * Math.PI) * 40); }
   }
