@@ -41,18 +41,25 @@ def main():
     adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
     adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('carte-sans-applis')
     adb(f'appops set {P} GET_USAGE_STATS allow')
-    # Le cas de Pierre : deux fichiers très différents à la racine du téléphone ; puis un dossier de 60 photos
-    open('gros.pdf', 'wb').truncate(5 * 10**6); sh('adb', 'push', 'gros.pdf', '/sdcard/BD-2023-02-Site-Web.pdf'); sh('adb', 'push', 'p1.jpg', '/sdcard/dessin.jpg'); adb('rm -f /sdcard/u.xml; mkdir -p /sdcard/Pictures/Lot')
-    for i in range(60): adb(f'cp /sdcard/Pictures/p{i % 12}.jpg /sdcard/Pictures/Lot/l{i}.jpg')
+    # Sept formats de son, et un fichier abîmé
+    adb('mkdir -p /sdcard/Recordings; rm -f /sdcard/u.xml')
+    for d, (n, c) in enumerate([('voix.m4a', 'aac'), ('voix.wav', 'pcm_s16le'), ('voix.mp3', 'libmp3lame'), ('voix.ogg', 'libvorbis'), ('voix.opus', 'libopus'), ('voix.flac', 'flac'), ('voix.aac', 'aac')]):
+        r = subprocess.run([*F, '-i', f'sine=frequency=440:duration={30 - d}', '-c:a', c, '-ar', '48000', n], capture_output=True, text=True); say(n, r.stderr[-150:]); sh('adb', 'push', n, '/sdcard/Recordings/')
+    open('casse.m4a', 'wb').write(b'pas un son' * 200); sh('adb', 'push', 'casse.m4a', '/sdcard/Recordings/')
     adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(6)
-    adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('Par dossier'); shot('dossiers'); say([x[0] for x in nodes()])
-    tap('^Racine', 3); shot('racine'); say([x for x in nodes()]); adb('input keyevent BACK'); time.sleep(2)
-    tap('^Images', 3); shot('images-haut'); a = [x[0] for x in nodes()]
-    adb('input swipe 540 1500 540 800 400'); time.sleep(2); shot('images-milieu'); b = [x[0] for x in nodes()]
-    for _ in range(25): adb('input swipe 540 1500 540 700 150')
-    time.sleep(2); shot('images-bas'); c = [x[0] for x in nodes()]; adb('input swipe 540 900 540 1500 400'); time.sleep(2); shot('images-remonte')
-    say('haut', a); say('milieu', b); say('bas', c); adb('input keyevent BACK'); time.sleep(2)
-    tap('Gagné et perdu|^\\+', 3); shot('gains'); adb('input swipe 540 1700 540 900 400'); time.sleep(2); shot('gains-bas')
+    adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('^Audio', 3); shot('audio')
+    tap('^Trier', 3)
+    for q in range(9):
+        N = [x[0] for x in nodes()]; nom = next((x for x in N if re.search(r'(voix|casse)\.', x)), None)
+        if not nom: say('fin de liste', N); break
+        if any(x == 'Lire' for x in N):
+            tap('^Lire$', 2.5); shot('lecture-' + str(q)); M = [x[0] for x in nodes()]; st = adb('dumpsys media.audio_flinger | grep -c "yes.*fr.lebailly" ; dumpsys audio | grep -E "fr.lebailly.*|state:started" | tail -3')
+            say(nom, 'Pause' in M, [x for x in M if re.match(r'^\d+:\d\d$', x)], st[-300:])
+        else: say(nom, 'pas de lecteur', N); shot('casse')
+        if q == 1:
+            tap('^Modifier', 5); shot('modifier'); say('après Modifier', adb('dumpsys activity activities | grep -m1 topResumedActivity'), [x[0] for x in nodes()][:12]); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(4); shot('retour')
+        tap('Je garde', 2)
+    adb('input keyevent HOME'); time.sleep(2)
     say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
 except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')

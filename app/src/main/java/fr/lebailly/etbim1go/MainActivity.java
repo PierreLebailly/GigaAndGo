@@ -44,11 +44,13 @@ import java.util.concurrent.Executors;
 /** L'écran : une page embarquée dans l'appli (aucun accès Internet) et un lecteur vidéo natif par-dessus. */
 public class MainActivity extends Activity {
     private static final String PHOTOS = "com.google.android.apps.photos";
+    private static final String RECORDER = "com.google.android.apps.recorder";
     private static final String HOST = "appassets.androidplatform.net";
     private final ExecutorService work = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private WebView web;
     private VideoCard card;
+    private SoundPlayer sound;
     private float downX;
     private float downY;
     private boolean moved;
@@ -85,6 +87,7 @@ public class MainActivity extends Activity {
                 js("app.videoError()");
             }
         });
+        sound = new SoundPlayer(this, () -> js("app.videoError()"));
         root.addView(card, new FrameLayout.LayoutParams(1, 1));
         // À gauche je jette, à droite je garde, vers le bas je referme. Un simple toucher lance ou arrête la vidéo.
         card.setOnTouchListener((v, e) -> {
@@ -159,6 +162,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         card.pause();
+        sound.pause();
         BimWidget.refresh(getApplicationContext());
     }
 
@@ -185,7 +189,8 @@ public class MainActivity extends Activity {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
-            if (card.isOpen()) js("app.time(" + card.position() + "," + card.duration() + "," + card.isPlaying() + ")");
+            if (sound.isReady()) js("app.time(" + sound.position() + "," + sound.duration() + "," + sound.isPlaying() + ")");
+            else if (card.isOpen()) js("app.time(" + card.position() + "," + card.duration() + "," + card.isPlaying() + ")");
             ui.postDelayed(this, 250);
         }
     };
@@ -212,6 +217,7 @@ public class MainActivity extends Activity {
     private void stop() {
         ui.removeCallbacks(tick);
         card.close();
+        sound.close();
     }
 
     // --- Ce que la page peut demander
@@ -304,12 +310,34 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void toggle() {
-            ui.post(card::toggle);
+            ui.post(() -> {
+                if (sound.isOpen()) sound.toggle();
+                else card.toggle();
+                ui.removeCallbacks(tick);
+                ui.post(tick); // la page réagit tout de suite
+            });
+        }
+
+        @JavascriptInterface
+        public void sound(String id) {
+            Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+            ui.post(() -> {
+                MainActivity.this.stop();
+                if (u == null) {
+                    js("app.videoError()");
+                    return;
+                }
+                sound.open(u);
+                ui.post(tick);
+            });
         }
 
         @JavascriptInterface
         public void seek(int ms) {
-            ui.post(() -> card.seek(ms));
+            ui.post(() -> {
+                if (sound.isOpen()) sound.seek(ms);
+                else card.seek(ms);
+            });
         }
 
         /** La page confirme qu'elle laisse la place à la vidéo. */
@@ -358,6 +386,26 @@ public class MainActivity extends Activity {
             }
             if (!exists(edit) || !launch(Intent.createChooser(edit, "Modifier avec")))
                 js("app.say('Google Photos n’est pas installé sur ce téléphone.')");
+        }
+
+        /** Ouvre un son dans l'enregistreur de Google s'il l'accepte ou s'il l'a créé, sinon dans un éditeur, sinon là où il s'ouvre d'habitude. */
+        @JavascriptInterface
+        public void editSound(String id, boolean recorded) {
+            Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+            if (u == null) return;
+            String type = getContentResolver().getType(u);
+            int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+            Intent edit = new Intent(Intent.ACTION_EDIT).setDataAndType(u, type).addFlags(flags);
+            Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(u, type).addFlags(flags);
+            for (Intent i : new Intent[]{new Intent(edit).setPackage(RECORDER), new Intent(view).setPackage(RECORDER)})
+                if (exists(i) && launch(i)) return;
+            Intent app = recorded ? getPackageManager().getLaunchIntentForPackage(RECORDER) : null;
+            if (app != null && launch(app)) {
+                ui.post(() -> Toast.makeText(MainActivity.this, "Choisis cet enregistrement pour le modifier", Toast.LENGTH_LONG).show());
+                return;
+            }
+            if (exists(edit) && launch(edit) || exists(view) && launch(view)) return;
+            js("app.say('Aucune appli ne sait modifier ce son.')");
         }
 
         /** Ouvre l'appli elle-même : c'est là que se vide son espace privé. */
