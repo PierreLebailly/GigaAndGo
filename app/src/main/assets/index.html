@@ -513,7 +513,9 @@ const light = c => { const m = c.match(/[0-9a-f]{2}/gi) || ['ff', 'ff', 'ff']; r
 const hex = c => c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c;
 function bars() {
   const sp = !$('splash').hidden, c = hex(css(sp || nav.s === 'start' ? '--sp' : { view: '--v', app: '--a' }[nav.s] || '--bg')), lit = light(c);
-  N.bars(c, lit); $('brand').hidden = $('menu').hidden = nav.s === 'start' || sp;
+  // Menu ouvert : les barres du téléphone s'assombrissent comme la page
+  const dim = '#' + c.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * .7).toString(16).padStart(2, '0')).join('');
+  N.bars($('pop').hidden ? c : dim, lit); $('brand').hidden = $('menu').hidden = nav.s === 'start' || sp;
   if (nav.s === 'view') $('menu').hidden = true;
   $('menu').classList.toggle('on', nav.s === 'app'); $('brand').style.color = lit ? 'var(--k)' : '#fff';
 }
@@ -714,8 +716,8 @@ $('wclose').onclick = () => { if (nav.from === 'view' && cur && D.files.includes
 
 // --- Menu et style
 const root1 = document.documentElement;
-function shut() { $('pop').hidden = $('veil').hidden = true; $('menu').setAttribute('aria-expanded', false); }
-$('menu').onclick = () => { if (!$('pop').hidden) { shut(); return; } $('pop').hidden = $('veil').hidden = false; $('menu').setAttribute('aria-expanded', true); };
+function shut() { $('pop').hidden = $('veil').hidden = true; $('menu').setAttribute('aria-expanded', false); bars(); }
+$('menu').onclick = () => { if (!$('pop').hidden) { shut(); return; } $('pop').hidden = $('veil').hidden = false; $('menu').setAttribute('aria-expanded', true); bars(); };
 $('veil').onclick = shut; $('pin').onclick = () => { shut(); N.pin(); };
 for (const x of $('styles').querySelectorAll('input')) { x.checked = x.value === root1.dataset.style; x.onchange = () => {
   root1.dataset.style = x.value; try { localStorage.setItem('etbim-style', x.value); } catch { }
