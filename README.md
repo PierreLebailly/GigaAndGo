@@ -1,4 +1,4 @@
-# Gigando
+# Gigango
 
 L'appli s'appelait etBim1Go! ; l'identifiant `fr.lebailly.etbim1go` et les noms de stockage restent les mêmes, pour que les mises à jour gardent les pièces et le parcours. Le bonhomme s'appelle Gigo, son cri est « Gigango! ».
 

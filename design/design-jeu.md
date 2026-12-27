@@ -1,4 +1,4 @@
-# Style « Jeu » de Gigando
+# Style « Jeu » de Gigango
 
 Le style de départ. Trier est un jeu : on joue un carré, on gagne des Go, on bat son record.
 S'inspire des principes des applis ludiques (couleurs franches, relief, rebonds), sans reprendre les couleurs, les dessins ni le personnage d'une marque.

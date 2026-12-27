@@ -406,7 +406,7 @@ public class MainActivity extends Activity {
         /** Android peut couper le moteur d'affichage par manque de mémoire : on rouvre l'écran au lieu de se fermer. */
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-            Log.w("Gigando", "moteur d'affichage arrêté, plantage=" + d.didCrash());
+            Log.w("Gigango", "moteur d'affichage arrêté, plantage=" + d.didCrash());
             long now = SystemClock.elapsedRealtime();
             boolean again = now - lastGone > 10_000;
             lastGone = now;
