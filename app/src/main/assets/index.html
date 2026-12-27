@@ -675,7 +675,7 @@ function party(b, line, kind, f) {
   if (calm.matches) return;
   // Une fois le fichier avalé, pièces et carrés jaillissent de la prise puis retombent
   el.querySelectorAll('#party>i').forEach((x, i) => { const a = i * 2.4, d = 130 + i * 53 % 130, dx = Math.cos(a) * d, up = -Math.abs(Math.sin(a)) * d * .45 - 50;
-    x.animate([{ transform: 'scale(0)' }, { transform: `translate(${dx}px,${up}px) rotate(${i * 80}deg)`, easing: 'cubic-bezier(.5,0,.9,.6)', offset: .32 }, { transform: `translate(${dx * 1.5}px,${innerHeight * .7}px) rotate(${i * 200}deg)` }], { duration: 1500 + i * 37 % 400, delay: 860, easing: 'cubic-bezier(.1,.8,.4,1)', fill: 'both' }); });
+    x.animate([{ transform: 'scale(0)' }, { transform: `translate(${dx}px,${up}px) rotate(${i * 80}deg)`, easing: 'cubic-bezier(.5,0,.9,.6)', offset: .32 }, { transform: `translate(${dx * 1.5}px,${innerHeight}px) rotate(${i * 200}deg)` }], { duration: 1500 + i * 37 % 400, delay: 860, easing: 'cubic-bezier(.1,.8,.4,1)', fill: 'both' }); });
   // Le chiffre grimpe
   const t0 = performance.now(), up = t => { if (ending !== end) return; const k = Math.min(1, Math.max(0, t - t0 - 850) / 600); big.textContent = '+' + sz(b * Math.max(.02, 1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up); }; requestAnimationFrame(up);
   tm.push(setTimeout(() => {
