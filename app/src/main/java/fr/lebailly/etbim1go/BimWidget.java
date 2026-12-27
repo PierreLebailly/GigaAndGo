@@ -54,7 +54,7 @@ public class BimWidget extends AppWidgetProvider {
             long[] space = Store.space(c);
             for (int id : ids) m.updateAppWidget(id, draw(c, m.getAppWidgetOptions(id), t, space));
         } catch (Exception e) {
-            Log.w("etBim1Go", "widget", e);
+            Log.w("Gigando", "widget", e);
         }
     }
 
@@ -64,11 +64,11 @@ public class BimWidget extends AppWidgetProvider {
         v.setColorStateList(android.R.id.background, "setBackgroundTintList", ColorStateList.valueOf(look.bg), ColorStateList.valueOf(look.night));
         v.setColorInt(R.id.head, "setTextColor", look.ink, look.light);
         v.setColorInt(R.id.brand, "setTextColor", look.ink, look.light);
-        v.setTextViewText(R.id.brand, styled("etBim1Go!", look));
+        v.setTextViewText(R.id.brand, styled("Gigando", look));
         v.setOnClickPendingIntent(R.id.head, open(c, "", 0));
         v.removeAllViews(R.id.tiles);
         if (t == null) {
-            v.setTextViewText(R.id.head, styled("Ouvre etBim1Go! une première fois", look));
+            v.setTextViewText(R.id.head, styled("Ouvre Gigando une première fois", look));
             return v;
         }
         SpannableString free = new SpannableString(size(space[0]) + " libres (" + Math.round(space[0] * 100f / Math.max(1, space[1])) + "\u00a0%)");
