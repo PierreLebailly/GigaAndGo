@@ -131,8 +131,13 @@ final class Store {
             JSONObject o = a.getJSONObject(i);
             t.merge("app", o.getLong("code") + o.getLong("data") + o.getLong("cache"), Long::sum);
         }
-        t.put("free", c.getSystemService(StorageStatsManager.class).getFreeBytes(StorageManager.UUID_DEFAULT));
         return t;
+    }
+
+    /** Place libre et place totale. */
+    static long[] space(Context c) throws IOException {
+        StorageStatsManager s = c.getSystemService(StorageStatsManager.class);
+        return new long[]{s.getFreeBytes(StorageManager.UUID_DEFAULT), s.getTotalBytes(StorageManager.UUID_DEFAULT)};
     }
 
     /** Adresse exacte d'un fichier, dans sa vraie collection (vidéo, image, audio, autre). */

@@ -51,13 +51,14 @@ public class BimWidget extends AppWidgetProvider {
         if (ids.length == 0) return;
         try {
             Map<String, Long> t = Store.canFiles() ? Store.totals(c) : null;
-            for (int id : ids) m.updateAppWidget(id, draw(c, m.getAppWidgetOptions(id), t));
+            long[] space = Store.space(c);
+            for (int id : ids) m.updateAppWidget(id, draw(c, m.getAppWidgetOptions(id), t, space));
         } catch (Exception e) {
             Log.w("etBim1Go", "widget", e);
         }
     }
 
-    private static RemoteViews draw(Context c, Bundle o, Map<String, Long> t) {
+    private static RemoteViews draw(Context c, Bundle o, Map<String, Long> t, long[] space) {
         Look look = Look.of(c);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
         v.setColorStateList(android.R.id.background, "setBackgroundTintList", ColorStateList.valueOf(look.bg), ColorStateList.valueOf(look.night));
@@ -70,7 +71,11 @@ public class BimWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.head, styled("Ouvre etBim1Go! une première fois", look));
             return v;
         }
-        v.setTextViewText(R.id.head, styled(size(t.get("free")) + " libres", look));
+        SpannableString free = new SpannableString(size(space[0]) + " libres (" + Math.round(space[0] * 100f / Math.max(1, space[1])) + "\u00a0%)");
+        int cut = free.toString().indexOf(" (");
+        free.setSpan(new TypefaceSpan(look.font), 0, cut, 0);
+        free.setSpan(new AbsoluteSizeSpan(13, true), cut, free.length(), 0);
+        v.setTextViewText(R.id.head, free);
         v.setOnClickPendingIntent(R.id.brand, open(c, "", 0));
         v.setViewVisibility(R.id.brand, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) < 230 ? View.GONE : View.VISIBLE);
         // 12 dp de marge de chaque côté, 34 dp pour le titre
@@ -94,7 +99,7 @@ public class BimWidget extends AppWidgetProvider {
             b.setTextColor(R.id.label, look.darkTile(q.key) ? look.light : look.ink);
             b.setTextViewText(R.id.label, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th, look));
             b.setContentDescription(R.id.tile, name + ", " + n);
-            b.setOnClickPendingIntent(R.id.tile, open(c, q.key.equals("free") ? "" : q.key, i + 1));
+            b.setOnClickPendingIntent(R.id.tile, open(c, q.key, i + 1));
             v.addView(R.id.tiles, b);
         }
         return v;
@@ -136,8 +141,7 @@ public class BimWidget extends AppWidgetProvider {
             case "photo": return "Photos";
             case "audio": return "Audio";
             case "doc": return "Documents";
-            case "app": return "Applis";
-            default: return "Libre";
+            default: return "Applis";
         }
     }
 
@@ -147,8 +151,7 @@ public class BimWidget extends AppWidgetProvider {
             case "photo": return R.drawable.sh_photo;
             case "audio": return R.drawable.sh_audio;
             case "doc": return R.drawable.sh_doc;
-            case "app": return R.drawable.sh_app;
-            default: return R.drawable.sh_free;
+            default: return R.drawable.sh_app;
         }
     }
 }

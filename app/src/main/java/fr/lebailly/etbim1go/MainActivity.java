@@ -362,7 +362,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void appSettings(String pkg) {
-            launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)));
+            launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg.isEmpty() ? getPackageName() : pkg, null)));
         }
 
         /** Accorde les barres du téléphone à la couleur de l'écran affiché. */
