@@ -24,7 +24,10 @@ def tap(p, wait=2.0):
     say('INTROUVABLE', p, [x[0] for x in n][:40]); shot('introuvable'); raise SystemExit('étape manquante : ' + p)
 def ls(d='/sdcard/DCIM/Camera'): return adb(f'ls -A {d}').split('\n')[:-1]
 def main():
-    adb('mkdir -p /sdcard/DCIM/Camera /sdcard/Pictures /sdcard/Download')
+    for _ in range(40):
+        adb('mkdir -p /sdcard/DCIM/Camera /sdcard/Pictures /sdcard/Download')
+        if 'Camera' in adb('ls /sdcard/DCIM'): break
+        time.sleep(3)
     F = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi']
     for n, src, mb in [('Grand gala.mp4', 'testsrc2', 1200), ('Balade.mp4', 'smptebars', 300), ('Chat.mp4', 'testsrc', 90)]:
         sh(*F, '-i', src + '=s=1280x720:d=20', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', n); os.truncate(n, mb * 10**6); sh('adb', 'push', n, '/sdcard/DCIM/Camera/', t=600)
