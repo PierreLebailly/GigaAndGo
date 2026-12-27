@@ -28,38 +28,39 @@ def main():
         adb('mkdir -p /sdcard/DCIM/Camera /sdcard/Pictures /sdcard/Download')
         if 'Camera' in adb('ls /sdcard/DCIM'): break
         time.sleep(3)
-    F = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi']
-    for n, src, mb in [('Grand gala.mp4', 'testsrc2', 1200), ('Balade.mp4', 'smptebars', 300), ('Chat.mp4', 'testsrc', 90)]:
-        sh(*F, '-i', src + '=s=1280x720:d=20', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', n); os.truncate(n, mb * 10**6); sh('adb', 'push', n, '/sdcard/DCIM/Camera/', t=600)
-    for i in range(12): sh(*F, '-i', f'mandelbrot=s=1600x1200:start_scale={3-i*.2}', '-frames:v', '1', f'p{i}.jpg'); sh('adb', 'push', f'p{i}.jpg', '/sdcard/Pictures/')
-    open('a.zip', 'wb').truncate(60 * 10**6); sh('adb', 'push', 'a.zip', '/sdcard/Download/Archive.zip')
-    adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); say('avant', ls())
-    say(sh('adb', 'install', '-r', 'app/build/outputs/apk/debug/app-debug.apk'))
-    time.sleep(45)
+    F = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi']; P = 'fr.lebailly.etbim1go'
+    for i in range(6): sh(*F, '-i', f'mandelbrot=s=1600x1200:start_scale={3-i*.2}', '-frames:v', '1', f'p{i}.jpg'); sh('adb', 'push', f'p{i}.jpg', '/sdcard/Pictures/')
+    adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); time.sleep(40)
+    ids = lambda: re.findall(r'(firstInstallTime=.*|versionName=.*|apkSigningVersion=\d|signatures=.*)', adb(f'dumpsys package {P}'))
+    def text(): return [x[0] for x in nodes()]
+    def run(): adb(f'am start -W -n {P}/.MainActivity'); time.sleep(8)
+    # 1. L'ancienne version, une pièce gagnée, puis la mise à jour signée avec la nouvelle clé
+    say('ancienne', sh('adb', 'install', 'ancienne.apk'), ids()); adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow')
     if any('responding' in x[0] for x in nodes()): tap('^Wait$', 20)
-    P = 'fr.lebailly.etbim1go'; adb('logcat -c'); adb(f'am start -W -n {P}/.MainActivity'); [(time.sleep(.3), shot('ouverture')) for _ in range(3)]; time.sleep(6); shot('accueil')
-    adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
-    adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('carte-sans-applis')
-    adb(f'appops set {P} GET_USAGE_STATS allow')
-    # Sept formats de son, et un fichier abîmé
-    adb('mkdir -p /sdcard/Recordings; rm -f /sdcard/u.xml')
-    for d, (n, c) in enumerate([('voix.m4a', 'aac'), ('voix.wav', 'pcm_s16le'), ('voix.mp3', 'libmp3lame'), ('voix.ogg', 'libvorbis'), ('voix.opus', 'libopus'), ('voix.flac', 'flac'), ('voix.aac', 'aac')]):
-        r = subprocess.run([*F, '-i', f'sine=frequency=440:duration={30 - d}', '-c:a', c, '-ar', '48000', n], capture_output=True, text=True); say(n, r.stderr[-150:]); sh('adb', 'push', n, '/sdcard/Recordings/')
-    open('casse.m4a', 'wb').write(b'pas un son' * 200); sh('adb', 'push', 'casse.m4a', '/sdcard/Recordings/')
-    adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(6)
-    adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('^Audio', 3); shot('audio')
-    tap('^Trier', 3)
-    for q in range(9):
-        N = [x[0] for x in nodes()]; nom = next((x for x in N if re.search(r'^(voix|casse)\.', x)), None)
-        if not nom: say('fin de liste', N); break
-        if any(x == 'Lire' for x in N):
-            tap('^Lire$', 2.5); shot('lecture-' + str(q)); M = [x[0] for x in nodes()]; st = adb('dumpsys media.audio_flinger | grep -c "yes.*fr.lebailly" ; dumpsys audio | grep -E "fr.lebailly.*|state:started" | tail -3')
-            say(nom, 'PAUSE VISIBLE' if 'Pause' in M else 'PAS DE PAUSE', [x for x in M if re.match(r'^\d+:\d\d$', x)], st[-300:])
-        else: say(nom, 'pas de lecteur', N); shot('casse')
-        if q == 1:
-            tap('^Modifier', 5); shot('modifier'); say('après Modifier', adb('dumpsys activity activities | grep -m1 topResumedActivity'), [x[0] for x in nodes()][:12]); adb('input keyevent BACK'); time.sleep(3); shot('retour')
-        tap('Je garde', 2)
+    run(); tap('^Photos', 3); tap('^Trier', 3); tap('^Je jette', 4); adb('input keyevent BACK'); time.sleep(2); say('avant', [x for x in text() if 'parcours' in x or 'Corbeille' in x])
+    adb(f'am force-stop {P}'); r = subprocess.run(['adb', 'install', '-r', 'nouvelle.apk'], capture_output=True, text=True); say('mise à jour', r.stdout, r.stderr, ids())
+    r = subprocess.run(['adb', 'install', '-r', '-d', 'ancienne.apk'], capture_output=True, text=True); say('retour à la vieille clé, doit être refusé', (r.stdout + r.stderr)[-200:])
+    import faux_drive; faux_drive.start(); adb('logcat -c'); run(); shot('telephone'); say('après', [x for x in text() if 'parcours' in x or 'Corbeille' in x or 'Terrain' in x])
+    # 2. Le vrai écran de Google, sans compte sur ce téléphone
+    tap('^Terrain', 2); shot('liste'); tap('^Google Drive', 4); shot('connexion'); tap('^Connecter', 10); shot('google'); say('Google', adb('dumpsys activity activities | grep -m1 topResumedActivity'), text()[:14])
+    adb('input keyevent BACK'); time.sleep(3)
+    if 'etbim1go/.Main' not in adb('dumpsys activity activities | grep -m1 topResumedActivity'): adb('input keyevent BACK'); time.sleep(3)
+    shot('refus'); say('refus', text())
+    # 3. Le même jeu sur le faux Drive
+    adb('mkdir -p /sdcard/Download; touch /sdcard/Download/drive-essai'); adb(f'am force-stop {P}'); run(); shot('drive'); say('drive', text())
+    tap('^Par dossier', 2); shot('dossiers'); say(text()[:16]); tap('^Par type', 2)
+    tap('^Vidéos', 4); shot('videos'); tap('^Trier', 5); shot('video'); tap('^Lire$', 5); shot('video-lue'); say('vidéo', text(), adb('dumpsys audio | grep state:started | tail -1')[-120:])
+    tap('^Conférence', 2); adb('input text Nouveau'); time.sleep(1); tap('^Renommer$', 3); say('renommé', faux_drive.D['conference']['name'])
+    tap('^Je jette', 1); shot('fete'); time.sleep(4); say('jeté', faux_drive.D['conference']['trashed'], text()[:8]); adb('input keyevent BACK'); time.sleep(2); shot('apres')
+    if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    tap('^Audio', 3); tap('^Trier', 4); tap('^Lire$', 4); shot('son'); say('son', text()); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
+    tap('^Documents', 3); tap('^Trier', 4); shot('zip'); tap('^Je garde', 4); shot('pdf'); say('pdf', text()); tap('^Ouvrir', 6); shot('ouvrir'); say('ouvrir', adb('dumpsys activity activities | grep -m1 topResumedActivity')); run(); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
+    tap('^Photos', 5); shot('photos'); adb('input swipe 500 1800 500 600 200'); time.sleep(4); shot('photos-bas'); adb('input keyevent BACK'); time.sleep(2)
+    tap(r'^Corbeille \(', 3); shot('corbeille'); say('corbeille', text()); tap('^Récupérer', 3); say('récupérés', [k for k, v in faux_drive.D.items() if v['trashed']]); tap('^Vider', 2); shot('sur'); tap('^Sûr', 5); shot('vide'); say('vidé', [k for k, v in faux_drive.D.items() if v['trashed']], 'vieux1234' in faux_drive.D, text())
+    say('échanges', *faux_drive.LOG[:60], sep='\n')
+    adb('svc wifi disable; svc data disable'); time.sleep(3); adb(f'am force-stop {P}'); run(); shot('hors-ligne'); say('hors ligne', text()); adb('svc wifi enable; svc data enable')
+    adb('input keyevent BACK'); time.sleep(4); shot('retour-tel'); say('retour au téléphone', text()[:12])
     adb('input keyevent HOME'); time.sleep(2)
-    say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
+    say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|Gigango|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
-except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')
+except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|Gigango|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')

@@ -8,6 +8,7 @@ import android.media.MediaPlayer;
 import android.net.Uri;
 
 import java.io.IOException;
+import java.util.Map;
 
 /** Lit un son sans rien afficher : la carte et ses commandes sont dessinées par la page. */
 final class SoundPlayer {
@@ -30,7 +31,7 @@ final class SoundPlayer {
                 }).build();
     }
 
-    void open(Uri u) {
+    void open(Uri u, Map<String, String> headers) {
         close();
         MediaPlayer p = player = new MediaPlayer();
         p.setAudioAttributes(SOUND);
@@ -45,7 +46,7 @@ final class SoundPlayer {
         });
         p.setOnCompletionListener(x -> audio.abandonAudioFocusRequest(focus));
         try {
-            p.setDataSource(context, u);
+            p.setDataSource(context, u, headers);
             p.prepareAsync();
         } catch (IOException | RuntimeException e) {
             fail();

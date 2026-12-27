@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.IntentSender;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -17,6 +18,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
+import android.util.Pair;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -31,17 +33,22 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
+
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** L'écran : une page embarquée dans l'appli (aucun accès Internet) et un lecteur vidéo natif par-dessus. */
+/** L'écran : une page embarquée dans l'appli (elle-même sans accès Internet) et un lecteur vidéo natif par-dessus. */
 public class MainActivity extends Activity {
     private static final String PHOTOS = "com.google.android.apps.photos";
     private static final String RECORDER = "com.google.android.apps.recorder";
@@ -68,6 +75,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setBlockNetworkLoads(true); // seul Drive.java parle à Internet
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         if (saved == null) web.setBackgroundColor(look.splash); // même couleur que l'écran d'ouverture, sans éclair
@@ -204,13 +212,53 @@ public class MainActivity extends Activity {
         card.setLayoutParams(p);
     }
 
-    private void play(Uri u) {
+    private static final int DRIVE = 7;
+
+    private void askDrive() {
+        Identity.getAuthorizationClient(this).authorize(Drive.request()).addOnSuccessListener(this, r -> {
+            if (!r.hasResolution()) {
+                Drive.accept(r.getAccessToken());
+                js("app.cloud('')");
+                return;
+            }
+            try {
+                startIntentSenderForResult(r.getPendingIntent().getIntentSender(), DRIVE, null, 0, 0, 0);
+            } catch (IntentSender.SendIntentException e) {
+                js("app.cloud(" + JSONObject.quote(Drive.why(e)) + ")");
+            }
+        }).addOnFailureListener(this, e -> js("app.cloud(" + JSONObject.quote(Drive.why(e)) + ")"));
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != DRIVE) return;
+        try {
+            Drive.accept(this, data);
+            js("app.cloud('')");
+        } catch (ApiException e) {
+            js("app.cloud(" + JSONObject.quote(Drive.why(e)) + ")");
+        }
+    }
+
+    /** Où lire un fichier, et avec quel laissez-passer si c'est sur le Drive. Null s'il est introuvable. */
+    private Pair<Uri, Map<String, String>> source(String id) {
+        try {
+            if (Drive.is(id)) return new Pair<>(Drive.media(id), Drive.headers(getApplicationContext()));
+        } catch (IOException e) {
+            return null;
+        }
+        Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+        return u == null ? null : new Pair<>(u, null);
+    }
+
+    private void play(Pair<Uri, Map<String, String>> u) {
         stop();
         if (u == null) {
             js("app.videoError()");
             return;
         }
-        card.open(u);
+        card.open(u.first, u.second);
         ui.post(tick);
     }
 
@@ -267,7 +315,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ask(String what) {
             Uri me = Uri.parse("package:" + getPackageName());
-            if (what.equals("files")) {
+            if (what.equals("drive")) {
+                ui.post(MainActivity.this::askDrive);
+            } else if (what.equals("files")) {
                 if (!launch(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, me)))
                     launch(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
             } else if (!launch(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, me))) {
@@ -280,7 +330,8 @@ public class MainActivity extends Activity {
             work.execute(() -> {
                 String err = "", res = "";
                 try {
-                    res = Store.act(getApplicationContext(), op, Long.parseLong(id), name);
+                    res = Drive.is(id) ? Drive.act(getApplicationContext(), op, id, name)
+                            : Store.act(getApplicationContext(), op, Long.parseLong(id), name);
                 } catch (Exception e) {
                     err = e instanceof java.io.IOException && e.getMessage() != null ? e.getMessage()
                             : "Android a refusé (" + e.getClass().getSimpleName() + ").";
@@ -291,7 +342,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void video(String id, double x, double y, double w, double h) {
-            Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+            Pair<Uri, Map<String, String>> u = source(id);
             ui.post(() -> {
                 place(x, y, w, h);
                 play(u);
@@ -320,14 +371,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void sound(String id) {
-            Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+            Pair<Uri, Map<String, String>> u = source(id);
             ui.post(() -> {
                 MainActivity.this.stop();
                 if (u == null) {
                     js("app.videoError()");
                     return;
                 }
-                sound.open(u);
+                sound.open(u.first, u.second);
                 ui.post(tick);
             });
         }
@@ -363,6 +414,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void open(String id) {
+            if (Drive.is(id)) {
+                try {
+                    if (!launch(new Intent(Intent.ACTION_VIEW, Drive.page(id)))) js("app.say('Aucune appli ne sait ouvrir ce fichier.')");
+                } catch (IOException e) {
+                    js("app.say('Fichier introuvable.')");
+                }
+                return;
+            }
             Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
             if (u == null) return;
             Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, getContentResolver().getType(u))
@@ -476,6 +535,13 @@ public class MainActivity extends Activity {
             String p = u.getPath(), last = u.getLastPathSegment();
             try {
                 if (p.equals("/api/scan")) return json(Store.scan(MainActivity.this).toString());
+                if (p.equals("/api/drive")) {
+                    try {
+                        return json(Drive.scan(getApplicationContext()).toString());
+                    } catch (Drive.Ask e) {
+                        return json("{\"ask\":true}");
+                    }
+                }
                 if (p.equals("/api/apps")) return json(Store.apps(MainActivity.this).toString());
                 if (p.startsWith("/thumb/")) return image(last, 360);
                 if (p.startsWith("/photo/")) return image(last, 1600);
@@ -493,6 +559,10 @@ public class MainActivity extends Activity {
         }
 
         private WebResourceResponse image(String id, int px) throws Exception {
+            if (Drive.is(id)) {
+                byte[] b = Drive.image(getApplicationContext(), id, px);
+                return b == null ? answer(404, "text/plain", new byte[0]) : answer(200, "image/jpeg", b);
+            }
             Uri u = Store.uri(MainActivity.this, Long.parseLong(id));
             if (u == null) return answer(404, "text/plain", new byte[0]);
             Bitmap b = getContentResolver().loadThumbnail(u, new Size(px, px), null);

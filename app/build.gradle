@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 
+// Pendant l'essai automatique, un faux Drive local remplace celui de Google
+def faux = System.getenv('FAUX_DRIVE') ?: ''
 def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
 
 android {
@@ -11,9 +13,12 @@ android {
         targetSdk 34
         versionCode run
         versionName "0.1.$run"
+        buildConfigField 'String', 'DRIVE_API', "\"${faux ?: 'https://www.googleapis.com/drive/v3'}\""
+        manifestPlaceholders = [clair: faux ? 'true' : 'false']
     }
+    buildFeatures { buildConfig true }
     signingConfigs {
-        // Clé de test sans valeur, toujours la même pour que les mises à jour s'installent par-dessus
+        // Ancienne clé, publique : signer.sh pose ensuite la vraie, gardée dans les secrets du dépôt
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'
@@ -26,3 +31,5 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies { implementation 'com.google.android.gms:play-services-auth:21.4.0' }

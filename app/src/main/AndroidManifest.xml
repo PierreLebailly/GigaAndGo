@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Volontairement sans la permission INTERNET : rien ne peut sortir du téléphone. -->
+<!-- INTERNET sert au Drive et à rien d'autre : voir Drive.java. La page elle-même reste coupée du réseau. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <application android:label="Giga n’ Go" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
-        android:allowBackup="false" android:supportsRtl="false">
+        android:allowBackup="false" android:usesCleartextTraffic="${clair}" android:supportsRtl="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
             android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|fontScale">

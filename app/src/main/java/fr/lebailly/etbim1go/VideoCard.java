@@ -21,6 +21,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import java.io.IOException;
+import java.util.Map;
 
 /** La vidéo en carte à balayer : elle suit le doigt, s'incline, s'envole ou revient en place. */
 final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureListener {
@@ -41,6 +42,7 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
     private MediaPlayer player;
     private Surface surface;
     private Uri uri;
+    private Map<String, String> headers;
     private boolean ready, seen;
     private Look look = Look.JEU;
 
@@ -77,7 +79,8 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
 
     // --- Lecture
 
-    void open(Uri u) {
+    void open(Uri u, Map<String, String> h) {
+        headers = h;
         close();
         uri = u;
         view = new TextureView(getContext());
@@ -163,7 +166,7 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
             return true;
         });
         try {
-            player.setDataSource(getContext(), uri);
+            player.setDataSource(getContext(), uri, headers);
             player.prepareAsync();
         } catch (IOException | IllegalStateException | SecurityException e) {
             post(this::fail);

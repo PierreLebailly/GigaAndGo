@@ -55,7 +55,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 .ico svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #brand{position:fixed;z-index:7;top:0;left:0;right:0;height:34px;padding:6px 18px 0;display:flex;align-items:center;gap:7px;font:var(--wh) 16px/1 var(--head);font-feature-settings:"lnum";pointer-events:none}
 #brand i{width:15px;height:15px;border-radius:4px;background:linear-gradient(90deg,var(--video) 0 55%,transparent 55% 65%,var(--l2) 65%) 0 0/100% 55% no-repeat,linear-gradient(90deg,var(--photo) 0 45%,transparent 45% 55%,var(--l4) 55%) 0 100%/100% 35% no-repeat}
-#map,#view,#app,#trash,#wins,#perm,#way{padding-top:44px}
+#map,#view,#app,#trash,#wins,#perm,#way,#cloud{padding-top:44px}
 .wm{white-space:nowrap}.wm .n1{display:inline-block;font-size:.58em;margin:0 .1em 0 .12em;translate:0 -.28em;rotate:-8deg}.wm .g1{color:var(--w2)}.wm .n1{color:var(--w1,inherit)}
 #brand .n1{font-size:.74em;translate:0 -.16em}
 #splash,#start{--w2:var(--sp-job)}
@@ -177,6 +177,14 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 .lvl{position:absolute;left:16px;right:16px;height:44px;border-radius:var(--rt);display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--cta);color:var(--cta-t);font-weight:var(--wb)}.lvl.no{background:var(--soft);color:var(--mute)}
 .chip{position:fixed;z-index:8;pointer-events:none}
 
+/* Terrain de jeu */
+#place{align-self:flex-start;display:flex;align-items:center;gap:9px;background:var(--soft);padding:0 14px;min-height:44px;font-size:16px;max-width:calc(100% - 60px)}
+#place svg,#lieux svg{width:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#place svg+span+svg{width:16px;stroke-width:3}
+#lieux{position:fixed;z-index:8;left:12px;top:94px;width:min(300px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border-radius:var(--rc);padding:8px;border:2px solid var(--line);display:grid;gap:2px;transform-origin:0 0;animation:drop .2s cubic-bezier(.2,.9,.3,1.2)}
+#lieux button{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px;background:none;text-align:left}#lieux [aria-checked=true]{background:var(--soft)}#lieux [aria-checked=true]::after{content:'✓';margin-left:auto;font-weight:var(--wh)}
+#cloud{background:var(--bg);gap:14px}#cloud .art{min-height:120px;max-height:34vh}#cloud .cta{min-height:56px;font-size:17px}#cerr{color:var(--los);font-weight:var(--wb)}
+.load{padding:24px 4px;font-size:19px;font-weight:var(--wb)}
+
 /* Menu */
 #menu{position:fixed;z-index:3;right:16px;top:44px}
 #menu svg{fill:currentColor;stroke:none}
@@ -258,12 +266,13 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="art" aria-hidden="true"><i style="--c:var(--video)"></i><i style="--c:var(--app);grid-column:span 2"></i><i style="--c:var(--photo)"></i><i style="--c:var(--doc)"></i><i style="--c:var(--audio)"></i></div>
 <h1><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></h1>
 <p>Ton disque en carrés : plus c’est gros, plus ça prend de place. Regarde, garde ou jette.</p>
-<p class="mute">Pour voir, renommer et jeter tes fichiers, l’appli a besoin de l’accès à tous les fichiers. Elle n’a pas accès à Internet : rien ne sort de ton téléphone.</p>
+<p class="mute">Pour voir, renommer et jeter tes fichiers, l’appli a besoin de l’accès à tous les fichiers. Ils restent sur ton téléphone. Internet ne sert que si tu choisis de nettoyer ton Drive.</p>
 <button class="ok" id="allow">Autoriser l’accès aux fichiers</button>
 </section>
 
 <section id="map" hidden>
 <div class="topb">
+<button id="place" aria-haspopup="menu" aria-expanded="false"></button>
 <div class="row head"><button class="ico" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="title"></h1><div class="mute" id="sub"></div></div></div>
 <div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
 <button class="cta" id="sort">Trier du plus gros au plus petit</button>
@@ -273,6 +282,15 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <button id="walk" aria-label="Ton parcours"><span class="road" aria-hidden="true"><b></b><span id="dots"></span><span class="bot" id="wb"></span></span><span class="flag" id="wf"></span><span class="purse"><span class="coin" aria-hidden="true"></span><span id="wc"></span></span></button>
 <div class="row"><button class="grow" id="won" aria-describedby="gt"><span class="mute" id="gl">Gagné et perdu aujourd’hui</span><span class="big" id="gt"></span><span class="duo" id="gd" aria-hidden="true"></span></button><button class="soft" id="bin"></button></div>
 </div>
+</section>
+
+<section id="cloud" hidden>
+<div class="row head"><button class="ico" id="cclose" aria-label="Revenir au téléphone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Ton Drive en carrés</h1></div></div>
+<div class="art" aria-hidden="true"><i style="--c:var(--doc)"></i><i style="--c:var(--video);grid-column:span 2"></i><i style="--c:var(--photo)"></i><i style="--c:var(--audio)"></i><i style="--c:var(--app)"></i></div>
+<p>Le même jeu, sur tes fichiers Google Drive : regarde, garde ou jette.</p>
+<p class="mute">Google va te demander ton accord. L’appli ne parle qu’à Google, et ce que tu jettes attend 30 jours dans la corbeille du Drive.</p>
+<p id="cerr" role="status"></p>
+<button class="cta" id="connect">Connecter mon Drive</button>
 </section>
 
 <section id="view" hidden>
@@ -300,7 +318,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 <section id="trash" hidden>
 <div class="topb">
-<div class="row head"><button class="ico" id="tclose" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Corbeille</h1><div class="mute" id="tsub"></div></div></div>
+<div class="row head"><button class="ico" id="tclose" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="tt1">Corbeille</h1><div class="mute" id="tsub"></div></div></div>
 </div>
 <div id="items" class="list sc"></div>
 <div class="foot">
@@ -310,7 +328,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 <section id="wins" hidden>
 <div class="topb">
-<div class="row head"><button class="ico" id="wclose" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Vos gains</h1></div></div>
+<div class="row head"><button class="ico" id="wclose" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="wh1">Vos gains</h1></div></div>
 </div>
 <div class="sc" id="winsc">
 <div class="day0"><p>Aujourd’hui</p><div class="vs"><div><div class="big" id="w0"></div><p id="we"></p><div class="wall" id="wg" aria-hidden="true"></div></div><div><div class="big" id="l0"></div><p>perdus</p><div class="wall" id="wl" aria-hidden="true"></div></div></div><p id="wu" class="mute" style="color:inherit"></p><p id="wm"></p><button id="sortd">Trier les ajouts du jour</button></div>
@@ -336,12 +354,13 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="it step"><em>1</em><div><b>Tente l’accès</b><p class="mute">Active l’interrupteur de Giga n’ Go. S’il s’active, c’est fini. Si Android refuse, ferme son message et reviens ici.</p><button class="cta" id="p1">Ouvrir les accès</button></div></div>
 <div class="it step"><em>2</em><div><b>Lève le blocage</b><p class="mute">Touche ⋮ en haut à droite, puis « Autoriser les paramètres restreints ».</p><button class="cta" id="p2">Ouvrir la fiche de l’appli</button></div></div>
 <div class="it step"><em>3</em><div><b>Active l’accès</b><p class="mute">Active l’interrupteur de Giga n’ Go, puis reviens ici.</p><button class="cta" id="p3">Ouvrir les accès</button></div></div>
-<p class="mute">Cet accès donne le poids de chaque appli. Android y joint tes temps d’utilisation : Giga n’ Go ne les lit pas, et n’a pas accès à Internet.</p>
+<p class="mute">Cet accès donne le poids de chaque appli. Android y joint tes temps d’utilisation : Giga n’ Go ne les lit pas et ne les envoie nulle part.</p>
 </div>
 </section>
 
 <button class="ico" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="pop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="12" cy="19" r="2.3"/></svg></button>
 <div id="veil" hidden></div>
+<div id="lieux" role="menu" aria-label="Terrain de jeu" hidden></div>
 <div id="pop" hidden>
 <button id="mp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c8 0 12-1 12-4.500S6 12 6 8.500 10 4 18 4"/></svg>Ton parcours</button>
 <button id="mw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7l-5.4 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Vos gains</button>
@@ -358,6 +377,11 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 const app = {};
 {
 const $ = i => document.getElementById(i), N = window.Etbim;
+// Le terrain de jeu : le téléphone ou le Drive. Chacun a ses fichiers, sa corbeille et ses gains ; le parcours est commun.
+const LIEU = { tel: ['Téléphone', `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M11 18.500h2"/></svg>`], drive: ['Google Drive', `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 9.200 5 5 0 0 1 17.500 19z"/></svg>`] };
+let place = 'tel'; try { if (localStorage.getItem('etbim-lieu') === 'drive') place = 'drive'; } catch { }
+const cloud = () => place === 'drive';
+const LOYER = 19.99 / 100; // € par Go et par an : forfait Google One de 100 Go, France, 2026
 const PRIX = 100 / 128; // € par Go : écart 128 → 256 Go du Pixel 10, Google Store France, décembre 2026
 const KIND = { video: ['Vidéos'], photo: ['Photos'], audio: ['Audio'], doc: ['Documents'], app: ['Applis'] };
 // Les couleurs sont des variables du style choisi : --video, et --video-t pour l'encre posée dessus
@@ -370,7 +394,7 @@ const shape = (k, px, up) => px < 20 ? '' : `<svg class="sh" style="bottom:${up}
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const n1 = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 const sz = b => b >= 999.5e6 ? n1(b / 1e9) + ' Go' : b >= 1e6 ? Math.round(b / 1e6) + ' Mo' : b ? Math.max(1, Math.round(b / 1e3)) + ' Ko' : '0 Go';
-const eur = b => '(soit ' + (b / 1e9 * PRIX).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €)';
+const eur = b => '(soit ' + (b / 1e9 * (cloud() ? LOYER : PRIX)).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (cloud() ? ' € par an)' : ' €)');
 const day = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const sum = a => a.reduce((s, x) => s + x.size, 0);
@@ -379,15 +403,22 @@ let D = { files: [], trash: [], total: 0, free: 0 }, apps = null, dec = {};
 let nav = { s: 'start', by: 'type', g: null, y: 0 }, cur = null, last = null, busy = false, sure = false;
 // Gains par jour. « when » retient quel jour et combien, pour retirer juste ce qu'il faut si le fichier est récupéré.
 // « gone » : ajouts d'un jour effacés depuis pour de bon, qui restent perdus ce jour-là.
-let log = {}, when = {}, gone = {}, old = 0, nb = 0, seen = null;
-try { const o = JSON.parse(localStorage.getItem('etbim') || '{}'); dec = o.dec || {}; log = o.log || {}; when = o.when || {}; gone = o.gone || {}; nb = o.nb ?? Object.keys(when).length; seen = o.seen ?? null; old = o.log ? o.old || 0 : o.purged || 0; } catch { }
-const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ dec, log, when, gone, old, nb, seen })); } catch { } };
+let log = {}, when = {}, gone = {}, old = 0, nb = 0, seen = null, side = 0;
+const KEYS = { tel: 'etbim', drive: 'etbim-drive' }, sumv = o => Object.values(o).reduce((a, b) => a + b, 0);
+function memory() {
+  const get = k => { try { const o = JSON.parse(localStorage.getItem(KEYS[k]) || '{}'), when = o.when || {}; return { dec: o.dec || {}, log: o.log || {}, when, gone: o.gone || {}, nb: o.nb ?? Object.keys(when).length, seen: o.seen ?? null, old: o.log ? o.old || 0 : o.purged || 0 }; } catch { return { dec: {}, log: {}, when: {}, gone: {}, nb: 0, seen: null, old: 0 }; } };
+  const o = get(place), x = get(cloud() ? 'tel' : 'drive');
+  ({ dec, log, when, gone, nb, old } = o); seen = Math.max(o.seen ?? 0, x.seen ?? 0); if (o.seen === null && x.seen === null) seen = null;
+  side = x.nb + 10 * Math.floor((x.old + sumv(x.log)) / 1e9); // les pièces gagnées sur l'autre terrain
+}
+memory();
+const save = () => { try { localStorage.setItem(KEYS[place], JSON.stringify({ dec, log, when, gone, old, nb, seen })); } catch { } };
 const key = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const add = (id, size, d) => { log[d] = (log[d] || 0) + size; when[id] = [d, size]; nb++; };
 const unwin = id => { const w = when[id]; if (!w) return; nb = Math.max(0, nb - 1); log[w[0]] = (log[w[0]] || 0) - w[1]; if (log[w[0]] < 1) delete log[w[0]]; delete when[id]; };
 const today = () => log[key()] || 0;
 // Le parcours : 1 pièce par objet jeté, 10 de plus à chaque Go gagné. Une étape toutes les 10 pièces.
-const pieces = () => nb + 10 * Math.floor(gain() / 1e9);
+const pieces = () => side + nb + 10 * Math.floor(gain() / 1e9);
 const born = f => f.added ? key(new Date(f.added)) : '';
 /** Ce que le téléphone a pris jour après jour : tous les fichiers ajoutés, même s'ils ont été jetés ensuite. */
 function losses() { const m = { ...gone }; for (const f of D.files.concat(D.trash)) { const d = born(f); if (d) m[d] = (m[d] || 0) + f.size; } return m; }
@@ -400,29 +431,61 @@ app.res = (n, err, res) => { const w = wait[n]; delete wait[n]; if (w) err ? w.n
 app.say = t => say(t);
 const get = async p => { const r = await fetch(p); if (!r.ok) throw Error(await r.text()); return r.json(); };
 
+// Le Drive met quelques secondes à répondre : ce qu'on a jeté entre-temps ne doit pas revenir à l'écran
+let turn = 0, moves = 0, loading = false, fresh = 0; const mine = {};
+async function loadDrive() {
+  const me = ++turn, m0 = moves; let d;
+  apps = null; loading = true; if (nav.s === 'start') go({ s: 'map' }); else if (nav.s === 'map' && !D.files.length) map();
+  try { d = await get('/api/drive'); } catch (e) { if (me !== turn) return; loading = false; if (!fresh) { $('cerr').textContent = e.message; go({ s: 'cloud' }); } else say(e.message); return; }
+  if (me !== turn) return; loading = false;
+  if (d.ask) { if (nav.s !== 'cloud') $('cerr').textContent = ''; go({ s: 'cloud' }); return; }
+  if (moves !== m0 && fresh) return; // la liste a déjà changé sous nos doigts
+  // Google met parfois un instant à enregistrer une corbeille : pendant deux minutes, c'est notre geste qui fait foi
+  for (const [id, [op, t]] of Object.entries(mine)) if (Date.now() - t < 12e4) {
+    const all = d.files.concat(d.trash), f = all.find(x => x.id === id); d.files = d.files.filter(x => x !== f); d.trash = d.trash.filter(x => x !== f);
+    if (f && op !== 'delete') (op === 'trash' ? d.trash : d.files).push(f);
+  } else delete mine[id];
+  fresh = Date.now(); D = d; settle();
+  if (nav.s === 'cloud') go({ s: 'map', g: null, y: 0 }); else if (nav.s === 'map') map(); else if (nav.s === 'trash') bin(); else if (nav.s === 'wins') wins();
+}
+app.cloud = err => { if (!cloud()) return; $('cerr').textContent = err; $('connect').disabled = false; $('connect').textContent = 'Connecter mon Drive'; if (!err) { $('connect').textContent = 'Je mesure ton Drive…'; $('connect').disabled = true; loadDrive().finally(() => { $('connect').textContent = 'Connecter mon Drive'; $('connect').disabled = false; }); } };
+$('connect').onclick = () => { $('cerr').textContent = ''; N.ask('drive'); };
+/** Change de terrain de jeu. */
+function move(to, then = {}) {
+  if (busy) return; shut(); if (to === place) return;
+  ending?.(); place = to; try { localStorage.setItem('etbim-lieu', to); } catch { }
+  memory(); walked = null; turn++; loading = false; fresh = 0; last = editing = chore = null; $('toast').hidden = true; D = { files: [], trash: [], total: 0, free: 0 }; apps = null;
+  go({ s: 'map', by: 'type', g: null, y: 0, ...then }); load();
+}
+/** Range la liste reçue, et remet les gains d'accord avec elle. */
+function settle() {
+  D.files.forEach(f => f.dir = f.dir || folder(f.path)); D.files.sort((a, b) => b.size - a.size); D.trash.sort((a, b) => b.size - a.size);
+  // Ce qui a quitté la corbeille tout seul : revenu sur le disque, ou effacé pour de bon
+  const here = new Set(D.files.map(f => String(f.id))), inBin = new Set(D.trash.map(f => String(f.id)));
+  for (const id in dec) if (dec[id] === 'toss' && here.has(id)) { unwin(id); delete dec[id]; } else if (!here.has(id) && !inBin.has(id)) { delete dec[id]; delete when[id]; }
+  // Fichiers jetés avant le suivi par jour : la date de corbeille se déduit de l'échéance à 30 jours
+  for (const f of D.trash) if (dec[f.id] === 'toss' && !when[f.id]) add(f.id, f.size, key(new Date(f.exp ? f.exp - 30 * 864e5 : Date.now())));
+  // Le Drive ne dit pas quand un fichier a été jeté : on le sait seulement pour ceux jetés ici
+  if (cloud()) for (const f of D.trash) if (when[f.id]) { const [y, m, d] = when[f.id][0].split('-').map(Number); f.exp = +new Date(y, m - 1, d + 30); }
+  save();
+}
 async function load() {
-  const ok = JSON.parse(N.state());
+  if (cloud()) return loadDrive();
+  const me = ++turn, ok = JSON.parse(N.state());
   if (!ok.files) { go({ s: 'start' }); return; }
   $('pin').hidden = !ok.pin;
   try {
-    D = await get('/api/scan');
-    D.files.forEach(f => f.dir = folder(f.path)); D.files.sort((a, b) => b.size - a.size); D.trash.sort((a, b) => b.size - a.size);
-    // Ce qui a quitté la corbeille tout seul : revenu sur le disque, ou effacé pour de bon
-    const here = new Set(D.files.map(f => f.id)), inBin = new Set(D.trash.map(f => f.id));
-    for (const id in dec) if (dec[id] === 'toss' && here.has(+id)) { unwin(id); delete dec[id]; } else if (!here.has(+id) && !inBin.has(+id)) { delete dec[id]; delete when[id]; }
-    // Fichiers jetés avant le suivi par jour : la date de corbeille se déduit de l'échéance à 30 jours
-    for (const f of D.trash) if (dec[f.id] === 'toss' && !when[f.id]) add(f.id, f.size, key(new Date(f.exp ? f.exp - 30 * 864e5 : Date.now())));
-    save();
+    const d = await get('/api/scan'); if (me !== turn) return; D = d; settle();
   } catch (e) { say('Lecture du disque impossible : ' + e.message); }
   if (nav.s === 'start') go({ s: 'map' }); else if (nav.s === 'map') map(); else if (nav.s === 'trash') bin(); else if (nav.s === 'wins') wins();
-  if (ok.apps) { try { apps = (await get('/api/apps')).map(a => ({ ...a, size: a.code + a.data + a.cache })).sort((a, b) => b.size - a.size); } catch { apps = null; }
+  if (ok.apps) { try { const l = await get('/api/apps'); if (me !== turn) return; apps = l.map(a => ({ ...a, size: a.code + a.data + a.cache })).sort((a, b) => b.size - a.size); } catch { apps = null; }
     if (nav.s === 'perm' && apps) { go({ s: 'map' }); say('C’est bon, tes applis sont là.'); } else if (nav.s === 'map') map(); else if (nav.s === 'app') { const a = apps?.find(x => x.pkg === curA.pkg); if (a) openApp(a); else if (apps) go({ s: 'map' }); }
     if (apps && chore) tidied(); }
   else apps = null;
 }
 // Retouche dans Google Photos : au retour on remesure, et on signale la copie créée
 let editing = null;
-$('ed').onclick = () => { if (busy) return; editing = { id: cur.id, kind: cur.kind, date: cur.date, size: cur.size, seen: new Set(D.files.map(f => f.id)) }; cur.kind === 'audio' ? N.editSound(String(cur.id), /recorder$/.test(cur.own || '')) : N.edit(String(cur.id)); };
+$('ed').onclick = () => { if (busy) return; if (cloud()) { N.open(cur.id); return; } editing = { id: cur.id, kind: cur.kind, date: cur.date, size: cur.size, seen: new Set(D.files.map(f => f.id)) }; cur.kind === 'audio' ? N.editSound(String(cur.id), /recorder$/.test(cur.own || '')) : N.edit(String(cur.id)); };
 async function edited() {
   const e = editing; editing = null; busy = true;
   await load(); busy = false;
@@ -432,12 +495,14 @@ async function edited() {
   if (f.date !== e.date || f.size !== e.size) open(f); else cur = f;
   if (copy) say('Copie modifiée enregistrée (' + sz(copy.size) + '). Tu peux jeter l’original.');
 }
-app.resume = () => { if (editing && nav.s === 'view') { edited(); return; } editing = null; if (['start', 'map', 'trash', 'app', 'wins', 'perm', 'way'].includes(nav.s)) load(); };
-app.kind = k => { shut(); if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, y: 0 }); };
+app.resume = () => { if (cloud()) { if (nav.s !== 'cloud' && nav.s !== 'view' && !loading && Date.now() - fresh > 6e4) load(); return; } if (editing && nav.s === 'view') { edited(); return; } editing = null; if (['start', 'map', 'trash', 'app', 'wins', 'perm', 'way'].includes(nav.s)) load(); };
+app.kind = k => { shut(); if (cloud()) { move('tel', { g: KIND[k] ? k : null }); return; } if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, y: 0 }); };
 app.back = () => {
   if (!$('splash').hidden) { $('splash').click(); return true; }
   if (!$('pop').hidden) { shut(); return true; }
   if (!$('ren').hidden && nav.s === 'view') { endRen(); return true; }
+  if (!$('lieux').hidden) { shut(); return true; }
+  if (nav.s === 'cloud') { move('tel'); return true; }
   if (nav.s === 'way') { $('yclose').click(); return true; }
   if (nav.s === 'wins') { $('wclose').click(); return true; }
   if (nav.s === 'perm') { go({ s: 'map' }); return true; }
@@ -486,7 +551,8 @@ function root() {
     t = a.slice(0, 9).map(([n, s], i) => ({ name: n, c: 'p' + i, sh: DIR[n] || 'folder', key: n, size: s, go: () => go({ g: n, y: 0 }) }));
     if (a.length > 9) t.push({ name: 'Autres dossiers', sh: 'folder', c: 'other', size: a.slice(9).reduce((s, x) => s + x[1], 0), go: () => say('De petits dossiers : regarde plutôt « Par type ».') });
   }
-  if (apps) t.push({ name: 'Applis', sh: 'app', key: 'app', c: 'app', size: sum(apps), go: () => go({ by: 'type', g: 'app', y: 0 }) });
+  if (cloud()) { if (D.else > 1e6) t.push({ name: 'Gmail et Photos', sh: 'app', key: 'else', c: 'app', size: D.else, go: () => say('Cette place est prise par Gmail et Google Photos : le ménage se fait dans ces applis.') }); }
+  else if (apps) t.push({ name: 'Applis', sh: 'app', key: 'app', c: 'app', size: sum(apps), go: () => go({ by: 'type', g: 'app', y: 0 }) });
   else t.push({ name: 'Applis : à autoriser', sh: 'app', c: 'app', size: Math.max(1, sum(D.files) * .2), label: '?', go: () => go({ s: 'perm' }) });
   if (D.trash.length) t.push({ name: 'Corbeille', sh: 'bin', key: 'bin', c: 'bin', size: sum(D.trash), go: () => go({ s: 'trash' }) });
   return t.filter(o => o.size > 0);
@@ -496,19 +562,24 @@ function map() {
   const r = !nav.g, shown = isApp() ? apps || [] : r ? [] : group();
   $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r;
   $('bt').setAttribute('aria-pressed', nav.by === 'type'); $('bf').setAttribute('aria-pressed', nav.by !== 'type');
-  if (r) {
+  $('place').hidden = !r; $('place').innerHTML = LIEU[place][1] + `<span>${LIEU[place][0]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`; $('place').setAttribute('aria-label', 'Terrain de jeu : ' + LIEU[place][0]);
+  if (r && cloud()) {
+    $('title').innerHTML = !fresh ? 'Google Drive' : D.total ? sz(D.free) + ` libres <small>(${Math.round(D.free / D.total * 100)} %)</small>` : sz(D.used) + ' utilisés';
+    $('sub').textContent = !fresh ? 'Lecture en cours' : [D.total ? 'sur ' + sz(D.total) : '', D.mail].filter(Boolean).join(', ');
+  } else if (r) {
     $('title').innerHTML = sz(D.free) + ' libres' + (D.total ? ` <small>(${Math.round(D.free / D.total * 100)} %)</small>` : '');
     const sys = D.total - D.free - sum(D.files) - sum(D.trash) - (apps ? sum(apps) : 0);
     $('sub').textContent = 'sur ' + sz(D.total) + (apps && sys > 0 ? ', système masqué (' + sz(sys) + ')' : '');
   } else {
     $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.g;
-    $('sub').textContent = shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
+    $('sub').textContent = (cloud() ? 'Drive, ' : '') + shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
     $('sort').hidden = isApp() || !group().some(f => !dec[f.id]);
   }
   const g = today(), l = losses()[key()] || 0;
   walk(); $('gt').innerHTML = `<span class="w">+${sz(g)}</span><span class="l">−${sz(l)}</span>`; $('gd').innerHTML = g + l ? `<i style="--f:${g}"></i><i style="--f:${l}"></i>` : ''; $('bin').textContent = 'Corbeille (' + D.trash.length + ')';
   const el = $('tiles'); W = el.clientWidth - 32; H = el.clientHeight;
   acts = []; list = r ? root() : shown; at = 0; el.innerHTML = '';
+  if (cloud() && !fresh) { el.innerHTML = '<p class="load">Je mesure ton Drive…</p>'; return; }
   if (!list.length) { el.innerHTML = '<p style="padding:24px 4px;font-size:20px;font-weight:500">Plus rien ici. Bravo !</p>'; return; }
   if (!W || !H) return;
   if (r) { at = list.length; page(list, H, .05); edges(); return; }
@@ -517,7 +588,7 @@ function map() {
 // Dans une catégorie, les fichiers défilent du plus gros au plus petit, page de carrés après page de carrés
 let list = [], at = 0, W = 0, H = 0;
 const tileOf = f => f.pkg ? { name: f.name, c: 'app', size: f.size, icon: f.pkg, key: f.pkg, go: () => openApp(f) }
-  : { f, key: f.id, name: f.name, c: f.kind, size: f.size, th: f.kind === 'video' || f.kind === 'photo', sh: f.kind, go: () => open(f) };
+  : { f, key: f.id, name: f.name, c: f.kind, size: f.size, th: (f.kind === 'video' || f.kind === 'photo') && f.pic !== false, sh: f.kind, go: () => open(f) };
 function more() {
   if (at >= list.length) return false;
   const top = list[at].size; let m = at;
@@ -554,7 +625,7 @@ function page(t, height, least) {
     let fs = Math.max(o.th ? 12 : LOW, Math.min(o.th ? 14 : CAP, (w - (o.icon && w > 150 && h > 90 ? 74 : 26)) / (s.length * .6), h / 3));
     const fit = w > Math.max(56, Math.max(...name.split(/[\s_-]/).map(x => Math.min(x.length, 14))) * 8.4 + 28);
     // Le prix sous la taille, dès qu'on compte en Go ; on réduit un peu le chiffre s'il manque de la place
-    const euro = !o.label && o.size >= 999.5e6 ? eur(o.size).replace('soit ', '') : '', room = h - (fit && h >= 94 ? 78 : 36), price = euro && w > euro.length * 7.2 + 22 && room >= 14;
+    const euro = !o.label && o.size >= 999.5e6 ? eur(o.size).replace('soit ', '').replace(' par ', '/') : '', room = h - (fit && h >= 94 ? 78 : 36), price = euro && w > euro.length * 7.2 + 22 && room >= 14;
     if (price) fs = Math.min(fs, room);
     const slim = o.th && w < s.length * 9.6 + 26; if (slim) fs = 11;
     // La forme se met à côté du nom ; s'il n'y a pas la place, au-dessus
@@ -619,14 +690,14 @@ function bars() {
   const sp = !$('splash').hidden, c = hex(css(sp || nav.s === 'start' ? '--sp' : { view: '--v', app: '--a' }[nav.s] || '--bg')), lit = light(c);
   // Menu ouvert : les barres du téléphone s'assombrissent comme la page
   const dim = '#' + c.slice(1).match(/../g).map(x => Math.round(parseInt(x, 16) * .7).toString(16).padStart(2, '0')).join('');
-  N.bars($('pop').hidden ? c : dim, lit); $('brand').hidden = $('menu').hidden = nav.s === 'start' || sp;
+  N.bars($('pop').hidden && $('lieux').hidden ? c : dim, lit); $('brand').hidden = $('menu').hidden = nav.s === 'start' || sp;
   if (nav.s === 'view') $('menu').hidden = true;
   $('menu').classList.toggle('on', nav.s === 'app'); $('brand').style.color = lit ? 'var(--k)' : '#fff'; $('brand').style.setProperty('--w2', nav.s === 'app' && lit ? 'inherit' : lit ? 'var(--wm)' : 'var(--photo)');
 }
 night.onchange = bars;
 function go(p) {
   Object.assign(nav, p); sure = false;
-  shut(); for (const s of ['start', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
+  shut(); for (const s of ['start', 'cloud', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
   if (nav.s !== 'view') drop();
   if (nav.s === 'map') map();
   if (nav.s === 'trash') bin();
@@ -654,22 +725,22 @@ function sound(f) {
   d.innerHTML = `<div class="rings" aria-hidden="true"><i></i><i></i></div><svg class="note" viewBox="0 0 100 100" aria-hidden="true"><path d="${SH.audio[0]}"/><path d="${SH.audio[1]}"/></svg><span class="fmt">${esc(split(f.name)[1].slice(1, 6).toUpperCase() || 'SON')}</span>`;
   d.onclick = () => { if (!mv) N.toggle(); }; $('media').append(d);
 }
-function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.className = 'msg'; d.append(b); $('media').querySelector('.msg,img')?.remove(); $('media').append(d); }
+function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = cloud() ? 'Ouvrir dans Google Drive' : 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.className = 'msg'; d.append(b); $('media').querySelector('.msg,img')?.remove(); $('media').append(d); }
 app.videoError = () => { film = false; $('media').style.visibility = ''; $('ctl').hidden = true; if (!cur) return; $('media').querySelector('.snd')?.remove(); msg(cur.kind === 'audio' ? 'Ce son ne se lit pas ici.' : 'Cette vidéo ne se lit pas ici.'); };
 function open(f) {
-  drop(); cur = f; $('ctl').hidden = !plays(f); $('ed').hidden = f.kind === 'doc'; $('ed').setAttribute('aria-label', f.kind === 'audio' ? 'Modifier dans l’éditeur de son' : 'Modifier dans Google Photos'); $('ren').hidden = true; $('info').hidden = false; app.time(0, f.dur * 1000, false);
+  drop(); cur = f; $('ctl').hidden = !plays(f); $('ed').hidden = f.kind === 'doc' && !cloud(); $('ed').lastChild.data = cloud() ? 'Ouvrir' : 'Modifier'; $('ed').firstChild.firstChild.setAttribute('d', cloud() ? 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' : 'M4 7h9M19 7h1M4 17h2M12 17h8M16 4v6M9 14v6'); $('ed').setAttribute('aria-label', cloud() ? 'Ouvrir dans Google Drive' : f.kind === 'audio' ? 'Modifier dans l’éditeur de son' : 'Modifier dans Google Photos'); $('ren').hidden = true; $('info').hidden = false; app.time(0, f.dur * 1000, false);
   go({ s: 'view' });
   void $('media').offsetWidth; $('media').className = 'rise';
   if (f.kind === 'video') { const i = new Image(); i.alt = ''; i.draggable = false; i.onerror = () => i.remove(); i.src = '/thumb/' + f.id + '?' + f.date; $('media').append(i); }
   if (f.kind === 'video') { const r = $('deck').getBoundingClientRect(); N.video(String(f.id), r.x, r.y, r.width, r.height); }
-  else if (f.kind === 'photo') { const i = new Image(); i.alt = f.name; i.draggable = false; i.onerror = () => { if (cur === f) msg('Pas d’aperçu pour cette image.'); }; i.src = '/photo/' + f.id + '?' + f.date; $('media').append(i); }
+  else if (f.kind === 'photo' || f.kind === 'doc' && f.pic) { const i = new Image(); i.alt = f.name; i.draggable = false; i.onerror = () => { if (cur === f) msg(f.kind === 'doc' ? 'Document sans aperçu' : 'Pas d’aperçu pour cette image.'); }; i.src = '/photo/' + f.id + '?' + f.date; $('media').append(i); }
   else if (f.kind === 'audio') { sound(f); N.sound(String(f.id)); }
   else msg('Document sans aperçu');
-  const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => x.size <= f.size) || rest[0], u = $('under');
-  u.hidden = !n; if (n) { const pic = n.kind === 'video' || n.kind === 'photo'; u.style.setProperty('--c', pic ? 'var(--vup)' : `var(--${n.kind})`); u.style.backgroundImage = pic ? `url(/thumb/${n.id}?${n.date})` : 'none'; }
+  const q = todo(), i = q.findIndex(x => x.id === f.id), rest = q.filter(x => x.id !== f.id), n = rest.find(x => x.size <= f.size) || rest[0], u = $('under');
+  u.hidden = !n; if (n) { const pic = (n.kind === 'video' || n.kind === 'photo') && n.pic !== false; u.style.setProperty('--c', pic ? 'var(--vup)' : `var(--${n.kind})`); u.style.backgroundImage = pic ? `url(/thumb/${n.id}?${n.date})` : 'none'; }
   $('pos').textContent = dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? 'Le plus gros encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
   pill();
-  $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(f.date), f.dir].join(', ');
+  $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(f.date), f.dir, f.shared && 'partagé'].filter(Boolean).join(', ');
 }
 let drag = false;
 app.time = (p, d, on) => { $('deck').classList.toggle('on', on); $('t0').textContent = mmss(p / 1000); if (d > 0) $('t1').textContent = mmss(d / 1000); if (!drag) $('bar').value = d > 0 ? p / d * 1000 : 0; app.d = d; $('pp').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); $('play').setAttribute('aria-label', on ? 'Pause' : 'Lire'); };
@@ -697,9 +768,9 @@ async function toss() {
   if (nav.s !== 'view' || busy) return;
   busy = true; const f = cur; await out(-1); N.stop();
   try {
-    await act('trash', f.id);
+    await act('trash', f.id); moves++; if (cloud()) mine[f.id] = ['trash', Date.now()];
     const before = gain(), best = Math.max(0, ...Object.entries(log).filter(([d]) => d !== key()).map(([, v]) => v)), t0 = today();
-    D.files = D.files.filter(x => x !== f); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; add(f.id, f.size, key()); save(); last = f;
+    D.files = D.files.filter(x => x.id !== f.id); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; add(f.id, f.size, key()); save(); last = f;
     const after = gain(), blocks = Math.floor(after / 1e8) > Math.floor(before / 1e8), rec = best && t0 <= best && today() > best;
     busy = false; say('Bim ! ' + sz(f.size) + ' de moins', true);
     if (nav.s === 'view') next(true);
@@ -841,15 +912,15 @@ function party(before, after, line, kind) {
   if (total) big.textContent = '+' + sz(b / total); requestAnimationFrame(loop);
 }
 app.touch = () => ending?.(); // un doigt sur la vidéo : on lui rend la place tout de suite
-async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); unwin(f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
+async function restore(f) { await act('restore', f.id); moves++; if (cloud()) mine[f.id] = ['restore', Date.now()]; const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); unwin(f.id); delete dec[f.id]; save(); if (g) { g.dir = g.dir || folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
 $('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) open(g); } catch (e) { say(e.message); } busy = false; };
 let tm; function say(t, u) { $('tt').textContent = t; $('tu').hidden = !u; $('toast').classList.toggle('undo', !!u); $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, u ? 6000 : 4000); }
 
 // --- Corbeille
 function bin() {
-  const a = D.trash;
+  const a = D.trash; $('tt1').textContent = cloud() ? 'Corbeille du Drive' : 'Corbeille';
   $('tsub').textContent = a.length ? 'Occupe encore ' + sz(sum(a)) + ' tant qu’elle n’est pas vidée' : 'Vide';
-  $('items').innerHTML = a.map((f, i) => `<div class="it row"><i style="--c:var(--${f.kind});${f.kind === 'video' || f.kind === 'photo' ? `background-image:url(/thumb/${f.id})` : ''}"></i><div class="grow"><b>${esc(f.name)}</b><span class="mute">${sz(f.size)}, encore ${Math.max(0, Math.ceil((f.exp - Date.now()) / 864e5))} j</span></div><button data-r="${i}">Récupérer</button></div>`).join('') || '<p>Jette un gros carré, il attendra ici 30 jours.</p>';
+  $('items').innerHTML = a.map((f, i) => `<div class="it row"><i style="--c:var(--${f.kind});${(f.kind === 'video' || f.kind === 'photo') && f.pic !== false ? `background-image:url(/thumb/${f.id})` : ''}"></i><div class="grow"><b>${esc(f.name)}</b><span class="mute">${sz(f.size)}${f.exp ? ', encore ' + Math.max(0, Math.ceil((f.exp - Date.now()) / 864e5)) + ' j' : ''}</span></div><button data-r="${i}">Récupérer</button></div>`).join('') || '<p>Jette un gros carré, il attendra ici 30 jours.</p>';
   $('empty').hidden = !a.length; $('empty').textContent = sure ? 'Sûr ? ' + a.length + (a.length > 1 ? ' fichiers effacés' : ' fichier effacé') + ' pour toujours' : 'Vider et libérer ' + sz(sum(a));
   requestAnimationFrame(edges);
 }
@@ -858,10 +929,10 @@ $('empty').onclick = async () => {
   if (busy) return;
   if (!sure) { sure = true; bin(); return; }
   busy = true; $('empty').textContent = 'Je vide…'; let won = 0, ko = 0;
-  for (const f of [...D.trash]) try { await act('delete', f.id); won += f.size; { const d = born(f); if (d) gone[d] = (gone[d] || 0) + f.size; } delete dec[f.id]; delete when[f.id]; D.trash = D.trash.filter(x => x !== f); } catch { ko++; }
-  save(); sure = busy = false; try { D.free = (await get('/api/scan')).free; } catch { }
+  for (const f of [...D.trash]) try { await act('delete', f.id); moves++; if (cloud()) { mine[f.id] = ['delete', Date.now()]; $('empty').textContent = 'Je vide… encore ' + (D.trash.length - 1); } won += f.size; { const d = born(f); if (d) gone[d] = (gone[d] || 0) + f.size; } delete dec[f.id]; delete when[f.id]; D.trash = D.trash.filter(x => x !== f); } catch { ko++; }
+  save(); sure = busy = false; if (cloud()) { D.used -= won; D.free = Math.min(D.total, D.free + won); } else try { D.free = (await get('/api/scan')).free; } catch { }
   if (won && !ko) go({ s: 'map', g: null, y: 0 }); else bin();
-  if (won >= 1e8) party(0, won, 'Libéré pour de bon', 'audio'); else if (won) say(sz(won) + ' libérés pour de bon.'); if (ko) say(ko + ' fichier(s) refusé(s) par Android.');
+  if (won >= 1e8) party(0, won, 'Libéré pour de bon', 'audio'); else if (won) say(sz(won) + ' libérés pour de bon.'); if (ko) say(ko + ' fichier(s) refusé(s) par ' + (cloud() ? 'Google.' : 'Android.'));
 };
 
 // --- Applis
@@ -893,6 +964,7 @@ function tidied() {
 let rank = false;
 const label = d => { const n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1), [a, b, c] = d.split('-').map(Number); return d === key() ? 'Aujourd’hui' : d === key(y) ? 'Hier' : new Date(a, b - 1, c).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', ...(a !== n.getFullYear() && { year: 'numeric' }) }); };
 function wins() {
+  $('wh1').textContent = cloud() ? 'Vos gains sur le Drive' : 'Vos gains';
   const los = losses(), all = Object.entries(log), max = Math.max(0, ...all.map(x => x[1])), t = today(), l = los[key()] || 0;
   $('w0').textContent = '+' + sz(t); $('l0').textContent = '−' + sz(l); $('we').textContent = 'gagnés' + (t >= 1e7 ? ' ' + eur(t) : '');
   // Un carré vaut 100 Mo, ou 1 Go les très grosses journées
@@ -916,7 +988,7 @@ $('sortd').onclick = () => go({ s: 'map', by: 'day', g: key(), y: 0 });
 $('wd').onclick = () => { rank = false; wins(); edges(); }; $('ws').onclick = () => { rank = true; wins(); edges(); };
 const toWins = () => { if (busy) return; go({ s: 'wins', from: nav.s }); };
 $('won').onclick = toWins; $('mw').onclick = () => { nav.s === 'wins' ? shut() : toWins(); };
-$('wclose').onclick = () => { if (nav.from === 'view' && cur && D.files.includes(cur)) open(cur); else go({ s: 'map' }); };
+$('wclose').onclick = () => { if (nav.from === 'view' && cur && D.files.some(f => f.id === cur.id)) open(cur); else go({ s: 'map' }); };
 
 $('pclose').onclick = () => go({ s: 'map' }); $('p1').onclick = $('p3').onclick = () => N.ask('apps'); $('p2').onclick = () => N.appSettings('');
 
@@ -956,19 +1028,21 @@ function way() {
 }
 const toWay = () => { if (busy) return; go({ s: 'way', from: nav.s }); };
 $('walk').onclick = $('pill').onclick = toWay; $('mp').onclick = () => { nav.s === 'way' ? shut() : toWay(); };
-$('yclose').onclick = () => { if (nav.from === 'view' && cur && D.files.includes(cur)) open(cur); else go({ s: 'map' }); };
+$('yclose').onclick = () => { if (nav.from === 'view' && cur && D.files.some(f => f.id === cur.id)) open(cur); else go({ s: 'map' }); };
 
 // --- Menu et style
 const root1 = document.documentElement;
-function shut() { $('pop').hidden = $('veil').hidden = true; $('menu').setAttribute('aria-expanded', false); bars(); }
+function shut() { $('lieux').hidden = true; $('place').setAttribute('aria-expanded', false); $('pop').hidden = $('veil').hidden = true; $('menu').setAttribute('aria-expanded', false); bars(); }
 $('menu').onclick = () => { if (!$('pop').hidden) { shut(); return; } $('pop').hidden = $('veil').hidden = false; $('menu').setAttribute('aria-expanded', true); bars(); };
-$('veil').onclick = shut; $('pin').onclick = () => { shut(); N.pin(); };
+$('veil').onclick = shut; $('cclose').onclick = () => move('tel');
+$('place').onclick = () => { if (busy) return; $('lieux').innerHTML = Object.entries(LIEU).map(([k, v]) => `<button role="menuitemradio" aria-checked="${k === place}" data-l="${k}">${v[1]}${v[0]}</button>`).join(''); $('lieux').hidden = $('veil').hidden = false; $('place').setAttribute('aria-expanded', true); bars(); };
+$('lieux').onclick = e => { const b = e.target.closest('button'); if (b) move(b.dataset.l); }; $('pin').onclick = () => { shut(); N.pin(); };
 for (const x of $('styles').querySelectorAll('input')) { x.checked = x.value === root1.dataset.style; x.onchange = () => {
   root1.dataset.style = x.value; try { localStorage.setItem('etbim-style', x.value); } catch { }
   N.style(x.value); if (nav.s === 'map') map(); bars(); }; }
 N.style(root1.dataset.style);
 
-const h = location.hash.slice(1); if (KIND[h]) nav.g = h;
+const h = location.hash.slice(1); if (KIND[h]) { nav.g = h; if (cloud()) { place = 'tel'; memory(); } }
 { const v = JSON.parse(N.state()).version; $('ver').textContent = v ? 'Version ' + v : ''; }
 // Écran d'ouverture : pendant que le disque se mesure. Ni depuis le widget, ni quand Android rouvre l'écran.
 if (!KIND[h] && location.search !== '?r') {
