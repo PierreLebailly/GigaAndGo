@@ -44,18 +44,25 @@ def main():
     # Appareil photo : une vraie photo prise par l'appli ; Messages : un dossier à son identifiant ; YouTube : un dossier à son nom
     for c in sh('adb', 'shell', 'pm list packages').split():
         if 'camera' in c: adb(f'pm grant {c[8:]} android.permission.CAMERA; pm grant {c[8:]} android.permission.ACCESS_FINE_LOCATION; pm grant {c[8:]} android.permission.RECORD_AUDIO')
-    adb('am start -a android.media.action.STILL_IMAGE_CAMERA'); time.sleep(12); shot('photo'); adb('input keyevent 27'); time.sleep(4); adb('input keyevent 27'); time.sleep(6); shot('photo2'); adb('input keyevent HOME')
+    adb('am start -a android.media.action.STILL_IMAGE_CAMERA'); time.sleep(12)
+    for q in ('^NEXT$', '^(OK|Got it|GOT IT|DENY|ALLOW|While using the app)$'):
+        f = [x for x in nodes() if re.search(q, x[0])]
+        if f: adb(f'input tap {(f[0][1][0]+f[0][1][2])//2} {(f[0][1][1]+f[0][1][3])//2}'); time.sleep(4)
+    shot('photo'); adb('input keyevent 27'); time.sleep(4); adb('input keyevent 27'); time.sleep(6); shot('photo2'); adb('input keyevent HOME')
     adb('mkdir -p /sdcard/Android/media/com.google.android.apps.messaging/recus "/sdcard/Movies/YouTube exports"'); sh('adb', 'push', 'p1.jpg', '/sdcard/Android/media/com.google.android.apps.messaging/recus/'); sh('adb', 'push', 'Chat.mp4', '/sdcard/Movies/YouTube exports/export.mp4', t=300)
     adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5)
     say('créateurs', adb("content query --uri content://media/external/file --projection _display_name:owner_package_name:relative_path --where \"_size>0\"")[:2500])
     adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('^Applis', 3); shot('applis'); say([x[0] for x in nodes()])
     for a in ('Camera', 'Messages', 'YouTube,'):
+        for _ in range(4):
+            if any(re.search('^' + a, x[0]) for x in nodes()): break
+            adb('input swipe 540 1500 540 900 300'); time.sleep(2)
         if any(re.search('^' + a, x[0]) for x in nodes()):
             tap('^' + a, 3); shot('appli-' + a.strip(',')); say(a, [x[0] for x in nodes()])
             if any('Trier ses' in x[0] for x in nodes()): tap('^Trier ses', 3); shot('ses-fichiers'); say([x[0] for x in nodes()]); adb('input keyevent BACK'); time.sleep(2)
             adb('input keyevent BACK'); time.sleep(2)
         else: say('pas de carré visible', a)
-    tap('^Chrome', 3); tap('^Ouvrir', 12); shot('chrome'); adb('pm clear com.android.chrome'); time.sleep(3); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(5); shot('retour'); say('ménage', [x[0] for x in nodes()])
+    adb('input keyevent BACK'); time.sleep(2); tap('^Applis', 3); tap('^Chrome', 3); tap('^Ouvrir', 12); shot('chrome'); adb('pm clear com.android.chrome'); time.sleep(3); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(5); shot('retour'); say('ménage', [x[0] for x in nodes()])
     say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
 except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')

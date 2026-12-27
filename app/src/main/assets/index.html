@@ -103,7 +103,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #tiles .sh,#zoom .sh{position:absolute;right:8px}
 #tiles .slim .n{left:3px;top:3px;padding:3px 4px;max-width:calc(100% - 6px)}
 #tiles .kept{filter:grayscale(1)}
-#tiles img{position:absolute;right:8px;top:8px;width:40px;height:40px}#zoom img{display:none}
+#tiles img{position:absolute;right:8px;top:8px;width:40px;height:40px}#tiles img.mid{left:50%;top:50%;right:auto;width:28px;height:28px;margin:-14px}#zoom img{display:none}
 #won{background:none;text-align:left;padding:0;min-height:48px}#gt{display:flex;gap:12px;font-size:19px;white-space:nowrap}#gl{display:block;font-weight:var(--wt)}.w{color:var(--win)}.l{color:var(--los)}
 .duo{display:flex;gap:2px;height:7px;border-radius:9px;overflow:hidden;background:var(--soft);margin-top:5px}.duo i{flex:var(--f) 1 0;background:var(--audio)}.duo i+i{background:var(--video)}
 
@@ -435,7 +435,7 @@ const isApp = () => nav.g === 'app';
 /** Les fichiers d'une appli dans l'espace partagé : créés par elle, rangés dans un dossier à son identifiant, ou à son nom. */
 const COMMON = /^(google|photos?|camera|appareil|files|fichiers|android|galerie|gallery|video|vidéos?|music|musique|mobile|mail|chat|free|orange|pixel|download)$/i;
 const word = a => (a.name.split(/[^\p{L}\d]+/u).find(w => w.length > 3 && !COMMON.test(w)) || '').toLowerCase();
-const owned = a => { const w = word(a); return D.files.filter(f => f.own === a.pkg || ('/' + f.path).includes('/' + a.pkg + '/') || (!f.own && w && f.path.toLowerCase().split('/').some(p => p.split(/[^\p{L}\d]+/u).includes(w)))); };
+const owned = a => { const w = word(a), known = new Set((apps || []).map(x => x.pkg)); return D.files.filter(f => f.own === a.pkg || ('/' + f.path).includes('/' + a.pkg + '/') || (!known.has(f.own) && w && f.path.toLowerCase().split('/').some(p => p.split(/[^\p{L}\d]+/u).includes(w)))); };
 const group = (g = nav.g) => nav.by === 'own' ? owned(curA) : nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
 function root() {
   let t;
@@ -512,9 +512,10 @@ function page(t, height, least) {
     const slim = o.th && w < s.length * 9.6 + 26; if (slim) fs = 11;
     // La forme se met à côté du nom ; s'il n'y a pas la place, au-dessus
     const named = fit && h > fs + (price ? 76 : 58), lw = name.length * 7.8 + 14, beside = w - lw - 14;
+    const shown = w > (o.th ? s.length * 7.4 + 14 : s.length * 8.6 + 26) && h > 28;
     let px = Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))), up = 8;
     if (named && beside < px) { const above = h - fs * 1.1 - (price ? 44 : 27) - (lw > w ? 40 : 24); if (above > beside) { px = Math.min(px, above); up = lw > w ? 48 : 32; } else px = beside; }
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};${tone(o.c)};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(px), up) : ''}${o.icon && w > 150 && h > 90 ? `<img src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${w > (o.th ? s.length * 7.4 + 14 : s.length * 8.6 + 26) && h > 28 ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${named ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};${tone(o.c)};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(px), up) : ''}${o.icon && (w > 150 && h > 90 || !shown && w > 30 && h > 30) ? `<img ${shown ? '' : 'class="mid"'} src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${shown ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${named ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
   $('tiles').append(div);
 }
