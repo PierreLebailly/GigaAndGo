@@ -38,21 +38,21 @@ def main():
     adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
     adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('carte-sans-applis')
     adb(f'appops set {P} GET_USAGE_STATS allow'); adb('input keyevent HOME'); time.sleep(1); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(7); shot('carte'); say([x[0] for x in nodes()])
-    top = lambda: adb('dumpsys activity activities | grep -m1 topResumedActivity').strip()[-110:]
-    tap('^Vidéos'); time.sleep(3); tap('^Trier'); time.sleep(4); shot('video')
-    adb('input motionevent DOWN 540 700; for y in 760 820 900 1000 1100; do input motionevent MOVE 545 $y; done'); shot('video-tiree')
-    adb('input motionevent UP 545 1100'); time.sleep(2); shot('video-refermee'); say('refermée', [x[0] for x in nodes()][:4], ls())
-    tap('^Trier'); time.sleep(3); tap('Modifier dans', 8); say('éditeur vidéo', top()); shot('photos-video'); say([x[0] for x in nodes()][:25])
-    adb(f'am start -n {P}/.MainActivity'); time.sleep(4); say('retour', top(), [x[0] for x in nodes()][:6]); shot('retour-video')
-    for _ in range(4):
-        if any(x[0] == 'Par dossier' for x in nodes()): break
-        adb('input keyevent BACK'); time.sleep(2)
-    tap('^Photos'); time.sleep(3); shot('defile-haut'); adb('input swipe 540 1700 540 600 300'); time.sleep(2); shot('defile-bas'); tap('^Trier'); time.sleep(3)
-    tap('Modifier dans', 9); say('éditeur photo', top()); shot('photos-photo'); say([x[0] for x in nodes()][:30])
-    n = [x[0] for x in nodes()]
-    for t in ['(?i)skip|not now|use without|sans compte', '(?i)confirm|allow|ok$', '(?i)enhance', '(?i)^save']:
-        if any(re.search(t, x) for x in n): tap(t, 5); n = [x[0] for x in nodes()]; shot('etape'); say(t, n[:20])
-    say('avant retour', top()); adb(f'am start -n {P}/.MainActivity'); time.sleep(5); shot('retour-photo'); say('images', ls('/sdcard/Pictures'), ls(), [x[0] for x in nodes()][:8])
-    say(adb('logcat -d -v brief | grep -iE "AndroidRuntime|etbim.*(exception|denied)|SecurityException" | tail -15'))
+    HOME = lambda n: (adb('input keyevent HOME'), time.sleep(4), shot(n), adb(f'am start -W -n {P}/.MainActivity'), time.sleep(4))
+    tap('^Menu$', 1); shot('menu'); tap('Ajouter à l', 4); shot('pose-widget'); tap('(?i)^(add to home|add automatically|ajouter)', 10); HOME('widget-jeu')
+    say([x[0] for x in nodes()][:12])
+    tap('^Vidéos'); time.sleep(3); tap('^Trier'); time.sleep(2); shot('lecteur')
+    tap('Je jette', 0); [shot('fete') for _ in range(5)]; time.sleep(2); shot('apres-fete'); say('après jeter', ls(), [x[0] for x in nodes()])
+    tap('^Lire$', 3); shot('lecture'); adb('input swipe 800 900 150 900 300'); time.sleep(.5); shot('balaye'); say('après balayage', ls())
+    tap('^Annuler$', 3); shot('annule'); say('après annuler', ls())
+    tap('Je jette', .4); adb('input tap 540 900'); shot('touche-video'); time.sleep(3); shot('derniere'); say([x[0] for x in nodes()])
+    tap('gains du jour|^Vos gains'); time.sleep(2); shot('gains'); tap('^Meilleurs'); shot('scores'); say([x[0] for x in nodes()])
+    adb('input keyevent BACK'); time.sleep(2); shot('retour'); adb('input keyevent BACK'); time.sleep(2); adb('input keyevent BACK'); time.sleep(2); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(4)
+    for st in ('Crème', 'Origine'):
+        tap('^Menu$', 1); tap('^' + st, 1); shot('style-' + st[:2]); adb('input keyevent BACK'); time.sleep(4); HOME('widget-' + st[:2])
+        adb(f'am force-stop {P}'); time.sleep(1); subprocess.Popen(['adb', 'shell', f'am start -n {P}/.MainActivity']); [shot('ouverture-' + st[:2]) for _ in range(5)]; time.sleep(6); shot('carte-' + st[:2])
+    adb('cmd uimode night yes'); time.sleep(6); shot('sombre'); HOME('widget-sombre')
+    tap(r'^Corbeille \('); tap('^Vider'); tap('^Sûr', .5); [shot('vide') for _ in range(3)]; say('après vidage', ls())
+    say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
 except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')

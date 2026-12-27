@@ -58,14 +58,19 @@ public class BimWidget extends AppWidgetProvider {
     }
 
     private static RemoteViews draw(Context c, Bundle o, Map<String, Long> t) {
+        Look look = Look.of(c);
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        v.setColorStateList(android.R.id.background, "setBackgroundTintList", ColorStateList.valueOf(look.bg), ColorStateList.valueOf(look.night));
+        v.setColorInt(R.id.head, "setTextColor", look.ink, look.light);
+        v.setColorInt(R.id.brand, "setTextColor", look.ink, look.light);
+        v.setTextViewText(R.id.brand, styled("etBim1Go!", look));
         v.setOnClickPendingIntent(R.id.head, open(c, "", 0));
         v.removeAllViews(R.id.tiles);
         if (t == null) {
-            v.setTextViewText(R.id.head, "Ouvre etBim1Go! une première fois");
+            v.setTextViewText(R.id.head, styled("Ouvre etBim1Go! une première fois", look));
             return v;
         }
-        v.setTextViewText(R.id.head, size(t.get("free")) + " libres");
+        v.setTextViewText(R.id.head, styled(size(t.get("free")) + " libres", look));
         v.setOnClickPendingIntent(R.id.brand, open(c, "", 0));
         v.setViewVisibility(R.id.brand, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300) < 230 ? View.GONE : View.VISIBLE);
         // 12 dp de marge de chaque côté, 34 dp pour le titre
@@ -80,14 +85,14 @@ public class BimWidget extends AppWidgetProvider {
             b.setViewLayoutMargin(R.id.tile, RemoteViews.MARGIN_TOP, q.y + 2, TypedValue.COMPLEX_UNIT_DIP);
             b.setViewLayoutWidth(R.id.tile, tw, TypedValue.COMPLEX_UNIT_DIP);
             b.setViewLayoutHeight(R.id.tile, th, TypedValue.COMPLEX_UNIT_DIP);
-            b.setColorStateList(R.id.tile, "setBackgroundTintList", ColorStateList.valueOf(color(q.key)));
+            b.setColorStateList(R.id.tile, "setBackgroundTintList", ColorStateList.valueOf(look.tile(q.key)));
             String name = name(q.key), n = size(q.bytes);
             float side = Math.min(Math.min(tw, th) * .58f, Math.max(18, th - 44));
-            b.setImageViewResource(R.id.shape, shape(q.key));
+            b.setImageViewResource(R.id.shape, look.darkTile(q.key) ? R.drawable.sh_app_clair : shape(q.key));
             b.setViewLayoutWidth(R.id.shape, side, TypedValue.COMPLEX_UNIT_DIP);
             b.setViewLayoutHeight(R.id.shape, side, TypedValue.COMPLEX_UNIT_DIP);
-            b.setTextColor(R.id.label, q.key.equals("app") ? 0xFFFAF9F5 : 0xFF141413);
-            b.setTextViewText(R.id.label, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th));
+            b.setTextColor(R.id.label, look.darkTile(q.key) ? look.light : look.ink);
+            b.setTextViewText(R.id.label, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th, look));
             b.setContentDescription(R.id.tile, name + ", " + n);
             b.setOnClickPendingIntent(R.id.tile, open(c, q.key.equals("free") ? "" : q.key, i + 1));
             v.addView(R.id.tiles, b);
@@ -95,7 +100,13 @@ public class BimWidget extends AppWidgetProvider {
         return v;
     }
 
-    private static CharSequence label(String name, String n, long bytes, float w, float h) {
+    private static CharSequence styled(String t, Look look) {
+        SpannableString s = new SpannableString(t);
+        s.setSpan(new TypefaceSpan(look.font), 0, t.length(), 0);
+        return s;
+    }
+
+    private static CharSequence label(String name, String n, long bytes, float w, float h, Look look) {
         int big = (int) Math.max(12, Math.min(21, (w - 16) / (n.length() * .62f)));
         boolean two = h > big * 1.3f + 34 && w > name.length() * 7.5f + 16;
         // Prix équivalent dès qu'on compte en Go : 100 € d'écart entre un Pixel 10 de 128 et de 256 Go
@@ -103,7 +114,7 @@ public class BimWidget extends AppWidgetProvider {
         boolean price = !euro.isEmpty() && w > euro.length() * 7f + 16 && h > big * 1.3f + (two ? 52 : 34);
         SpannableString s = new SpannableString(n + (price ? "\n" + euro : "") + (two ? "\n" + name : ""));
         s.setSpan(new AbsoluteSizeSpan(big, true), 0, n.length(), 0);
-        s.setSpan(new TypefaceSpan("serif"), 0, n.length(), 0);
+        s.setSpan(new TypefaceSpan(look.font), 0, n.length(), 0);
         return s;
     }
 
@@ -138,17 +149,6 @@ public class BimWidget extends AppWidgetProvider {
             case "doc": return R.drawable.sh_doc;
             case "app": return R.drawable.sh_app;
             default: return R.drawable.sh_free;
-        }
-    }
-
-    private static int color(String k) {
-        switch (k) {
-            case "video": return 0xFFCC785C;
-            case "photo": return 0xFFE8A55A;
-            case "audio": return 0xFF5DB8A6;
-            case "doc": return 0xFFE8E0D2;
-            case "app": return 0xFF3D3D3A;
-            default: return 0xFFEFE9DE;
         }
     }
 }

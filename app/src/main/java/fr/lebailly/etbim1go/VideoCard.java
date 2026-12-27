@@ -1,7 +1,6 @@
 package fr.lebailly.etbim1go;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.SurfaceTexture;
 import android.graphics.Typeface;
@@ -43,6 +42,7 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
     private Surface surface;
     private Uri uri;
     private boolean ready, seen;
+    private Look look = Look.JEU;
 
     VideoCard(Context c, Events e) {
         super(c);
@@ -53,19 +53,26 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
                 .setOnAudioFocusChangeListener(x -> {
                     if (x < 0) pause();
                 }).build();
-        setBackgroundColor(0xFF252320);
+        setBackgroundColor(look.card);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), 16 * dp);
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), look.radius * dp);
             }
         });
         setClipToOutline(true);
         setVisibility(GONE);
         stamp = new TextView(c);
         stamp.setTextSize(22);
-        stamp.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        look(Look.of(c));
         stamp.setPadding((int) (16 * dp), (int) (8 * dp), (int) (16 * dp), (int) (8 * dp));
+    }
+
+    void look(Look l) {
+        look = l;
+        setBackgroundColor(l.card);
+        stamp.setTypeface(Typeface.create(l == Look.CREME ? "sans-serif-medium" : l.font, Typeface.NORMAL));
+        invalidateOutline();
     }
 
     // --- Lecture
@@ -228,9 +235,9 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
         boolean toss = dx < 0;
         stamp.setText(toss ? "Je jette" : "Je garde");
         GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(8 * dp);
-        g.setColor(toss ? 0xFFA9583E : 0xFFFAF9F5);
-        stamp.setTextColor(toss ? Color.WHITE : 0xFF141413);
+        g.setCornerRadius((look == Look.CREME ? 8 : 16) * dp);
+        g.setColor(toss ? look.toss : look.keep);
+        stamp.setTextColor(toss ? look.tossInk : look.ink);
         stamp.setBackground(g);
         stamp.setRotation(toss ? 10 : -10);
         LayoutParams p = (LayoutParams) stamp.getLayoutParams();

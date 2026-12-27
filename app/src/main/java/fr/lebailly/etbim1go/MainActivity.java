@@ -59,6 +59,8 @@ public class MainActivity extends Activity {
     @SuppressLint({"SetJavaScriptEnabled", "ClickableViewAccessibility"})
     @Override
     protected void onCreate(Bundle saved) {
+        Look look = Look.of(this);
+        setTheme(look.theme);
         super.onCreate(saved);
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
@@ -66,7 +68,7 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
-        if (saved == null) web.setBackgroundColor(0xFFFAF9F5); // même crème que l'écran d'ouverture, sans éclair
+        if (saved == null) web.setBackgroundColor(look.splash); // même couleur que l'écran d'ouverture, sans éclair
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "Etbim");
@@ -89,6 +91,7 @@ public class MainActivity extends Activity {
             float dx = e.getRawX() - downX, dy = e.getRawY() - downY, slop = 14 * density();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    js("app.touch()");
                     downX = e.getRawX();
                     downY = e.getRawY();
                     moved = false;
@@ -217,7 +220,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String state() {
             ready = true;
-            return "{\"version\":" + JSONObject.quote(version()) + ",\"widget\":" + (widgets().getAppWidgetIds(bim()).length > 0 || !widgets().isRequestPinAppWidgetSupported())
+            return "{\"version\":" + JSONObject.quote(version()) + ",\"pin\":" + widgets().isRequestPinAppWidgetSupported()
                     + ",\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this) + "}";
         }
 
@@ -235,6 +238,18 @@ public class MainActivity extends Activity {
 
         private ComponentName bim() {
             return new ComponentName(MainActivity.this, BimWidget.class);
+        }
+
+        /** Applique le style au lecteur vidéo, au widget et au prochain écran d'ouverture. */
+        @JavascriptInterface
+        public void style(String name) {
+            boolean changed = Look.set(MainActivity.this, name);
+            ui.post(() -> {
+                Look look = Look.of(MainActivity.this);
+                card.look(look);
+                getSplashScreen().setSplashScreenTheme(look.theme);
+            });
+            if (changed) BimWidget.refresh(getApplicationContext());
         }
 
         /** Propose de poser le widget sur l'écran d'accueil. */
