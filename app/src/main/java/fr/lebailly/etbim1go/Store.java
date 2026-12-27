@@ -70,7 +70,7 @@ final class Store {
         if (!canFiles()) return out;
         String[] cols = {MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.SIZE, MediaColumns.DATE_MODIFIED,
                 MediaColumns.MIME_TYPE, MediaColumns.RELATIVE_PATH, MediaColumns.DURATION, MediaColumns.DATE_EXPIRES,
-                MediaColumns.DATA};
+                MediaColumns.DATA, MediaColumns.DATE_ADDED};
         Bundle args = trashArg(trash ? MediaStore.MATCH_ONLY : MediaStore.MATCH_EXCLUDE);
         args.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, MediaColumns.SIZE + ">0");
         try (Cursor q = c.getContentResolver().query(FILES, cols, args, null)) {
@@ -83,7 +83,7 @@ final class Store {
                 JSONObject o = new JSONObject();
                 o.put("id", q.getLong(0)).put("name", name).put("size", q.getLong(2)).put("date", q.getLong(3) * 1000)
                         .put("kind", kind(mime, name)).put("path", path == null ? "" : path)
-                        .put("dur", q.getLong(6) / 1000);
+                        .put("dur", q.getLong(6) / 1000).put("added", q.getLong(9) * 1000);
                 if (trash) o.put("exp", q.getLong(7) * 1000);
                 out.put(o);
             }
