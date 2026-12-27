@@ -759,7 +759,7 @@ function party(before, after, line, kind) {
   if (calm.matches) { seen = Math.floor(after % 1e9 / 1e8); left = 0; draw(); setTimeout(end, 2000); return; }
   const loop = now => {
     if (ending !== end) return;
-    const dt = Math.min(.04, (now - last) / 1000 || 0); last = now; step(dt); draw();
+    let dt = last ? Math.min(.3, (now - last) / 1000) : 0; last = now; while (dt > 0) { step(Math.min(.03, dt)); dt -= .03; } draw(); // même durée si le téléphone rame
     if (idle > .5) { big.textContent = '+' + sz(b); el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-14px)' }], { duration: 200, fill: 'forwards' }).finished.then(end, end); return; }
     if (!left && !fly.length) big.textContent = '+' + sz(b);
     requestAnimationFrame(loop);
@@ -843,7 +843,7 @@ function walk() {
 /** Le grand chemin : il se dessine jusqu'à la dernière étape vue, puis s'étire sous les pas du bonhomme. */
 function way() {
   const n = pieces(), was = Math.min(n, seen ?? 0), el = $('trail'), W = el.clientWidth || innerWidth, now = Math.floor(n / STEP);
-  const from = Math.max(0, Math.floor(Math.floor(was / STEP) / 10) * 10 - 10), to = Math.ceil((now + 6) / 10) * 10, GAP = 92, TOP = 40;
+  const from = Math.max(0, Math.floor(Math.floor(was / STEP) / 10) * 10 - 10), to = Math.ceil((now + 6) / 10) * 10, GAP = 92, TOP = 74;
   const Y = i => TOP + 40 + (i - from) * GAP + (Math.floor((i - from - 1) / 10) + 1) * 64, X = i => W / 2 + Math.sin(i * .95) * Math.min(96, W * .25);
   $('ys').textContent = n + (n > 1 ? ' pièces' : ' pièce') + ', encore ' + (STEP - n % STEP) + ' avant l’étape ' + (now + 1);
   let d = `M${X(from)} ${Y(from)}`; for (let i = from + 1; i <= to; i++) { const a = Y(i - 1), b = Y(i), m = (a + b) / 2; d += `C${X(i - 1)} ${m} ${X(i)} ${m} ${X(i)} ${b}`; }
