@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
-        if (saved == null) web.setBackgroundColor(0xFF2F2A6B); // pas d'éclair blanc avant l'écran d'ouverture
+        if (saved == null) web.setBackgroundColor(0xFFFAF9F5); // même crème que l'écran d'ouverture, sans éclair
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new Client());
         web.addJavascriptInterface(new Bridge(), "Etbim");
@@ -217,8 +217,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String state() {
             ready = true;
-            return "{\"widget\":" + (widgets().getAppWidgetIds(bim()).length > 0 || !widgets().isRequestPinAppWidgetSupported())
+            return "{\"version\":" + JSONObject.quote(version()) + ",\"widget\":" + (widgets().getAppWidgetIds(bim()).length > 0 || !widgets().isRequestPinAppWidgetSupported())
                     + ",\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this) + "}";
+        }
+
+        private String version() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                return "";
+            }
         }
 
         private AppWidgetManager widgets() {

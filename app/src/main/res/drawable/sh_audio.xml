@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
-    <path android:fillColor="#1B1726" android:fillAlpha="0.15" android:pathData="M12 40H12A8 8 0 0 1 20 48V82A8 8 0 0 1 12 90H12A8 8 0 0 1 4 82V48A8 8 0 0 1 12 40ZM62 30H62A8 8 0 0 1 70 38V82A8 8 0 0 1 62 90H62A8 8 0 0 1 54 82V38A8 8 0 0 1 62 30ZM87 52H87A8 8 0 0 1 95 60V82A8 8 0 0 1 87 90H87A8 8 0 0 1 79 82V60A8 8 0 0 1 87 52Z" />
-    <path android:fillColor="#FFFFFF" android:fillAlpha="0.45" android:pathData="M37 10H37A8 8 0 0 1 45 18V82A8 8 0 0 1 37 90H37A8 8 0 0 1 29 82V18A8 8 0 0 1 37 10Z" />
+    <path android:fillColor="#141413" android:fillAlpha="0.15" android:pathData="M12 40H12A8 8 0 0 1 20 48V82A8 8 0 0 1 12 90H12A8 8 0 0 1 4 82V48A8 8 0 0 1 12 40ZM62 30H62A8 8 0 0 1 70 38V82A8 8 0 0 1 62 90H62A8 8 0 0 1 54 82V38A8 8 0 0 1 62 30ZM87 52H87A8 8 0 0 1 95 60V82A8 8 0 0 1 87 90H87A8 8 0 0 1 79 82V60A8 8 0 0 1 87 52Z" />
+    <path android:fillColor="#FAF9F5" android:fillAlpha="0.45" android:pathData="M37 10H37A8 8 0 0 1 45 18V82A8 8 0 0 1 37 90H37A8 8 0 0 1 29 82V18A8 8 0 0 1 37 10Z" />
 </vector>

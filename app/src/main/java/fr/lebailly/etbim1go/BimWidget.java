@@ -7,11 +7,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.style.AbsoluteSizeSpan;
-import android.text.style.StyleSpan;
+import android.text.style.TypefaceSpan;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
@@ -87,6 +86,7 @@ public class BimWidget extends AppWidgetProvider {
             b.setImageViewResource(R.id.shape, shape(q.key));
             b.setViewLayoutWidth(R.id.shape, side, TypedValue.COMPLEX_UNIT_DIP);
             b.setViewLayoutHeight(R.id.shape, side, TypedValue.COMPLEX_UNIT_DIP);
+            b.setTextColor(R.id.label, q.key.equals("app") ? 0xFFFAF9F5 : 0xFF141413);
             b.setTextViewText(R.id.label, tw < 52 || th < 30 ? "" : label(name, n, q.bytes, tw, th));
             b.setContentDescription(R.id.tile, name + ", " + n);
             b.setOnClickPendingIntent(R.id.tile, open(c, q.key.equals("free") ? "" : q.key, i + 1));
@@ -103,7 +103,7 @@ public class BimWidget extends AppWidgetProvider {
         boolean price = !euro.isEmpty() && w > euro.length() * 7f + 16 && h > big * 1.3f + (two ? 52 : 34);
         SpannableString s = new SpannableString(n + (price ? "\n" + euro : "") + (two ? "\n" + name : ""));
         s.setSpan(new AbsoluteSizeSpan(big, true), 0, n.length(), 0);
-        s.setSpan(new StyleSpan(Typeface.BOLD), 0, n.length(), 0);
+        s.setSpan(new TypefaceSpan("serif"), 0, n.length(), 0);
         return s;
     }
 
@@ -143,12 +143,12 @@ public class BimWidget extends AppWidgetProvider {
 
     private static int color(String k) {
         switch (k) {
-            case "video": return 0xFFFF6B4A;
-            case "photo": return 0xFFFFC531;
-            case "audio": return 0xFF7FD8C8;
-            case "doc": return 0xFF6DB4FF;
-            case "app": return 0xFFC9B6FF;
-            default: return 0xFFDDDAE6;
+            case "video": return 0xFFCC785C;
+            case "photo": return 0xFFE8A55A;
+            case "audio": return 0xFF5DB8A6;
+            case "doc": return 0xFFE8E0D2;
+            case "app": return 0xFF3D3D3A;
+            default: return 0xFFEFE9DE;
         }
     }
 }

@@ -53,19 +53,18 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
                 .setOnAudioFocusChangeListener(x -> {
                     if (x < 0) pause();
                 }).build();
-        setBackgroundColor(0xFF2F2942);
+        setBackgroundColor(0xFF252320);
         setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), 20 * dp);
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), 16 * dp);
             }
         });
         setClipToOutline(true);
         setVisibility(GONE);
         stamp = new TextView(c);
-        stamp.setTextSize(26);
-        stamp.setTypeface(Typeface.DEFAULT_BOLD);
-        stamp.setTextColor(0xFF1B1726);
+        stamp.setTextSize(22);
+        stamp.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         stamp.setPadding((int) (16 * dp), (int) (8 * dp), (int) (16 * dp), (int) (8 * dp));
     }
 
@@ -229,8 +228,9 @@ final class VideoCard extends FrameLayout implements TextureView.SurfaceTextureL
         boolean toss = dx < 0;
         stamp.setText(toss ? "Je jette" : "Je garde");
         GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(12 * dp);
-        g.setColor(toss ? 0xFFFF6B4A : Color.WHITE);
+        g.setCornerRadius(8 * dp);
+        g.setColor(toss ? 0xFFA9583E : 0xFFFAF9F5);
+        stamp.setTextColor(toss ? Color.WHITE : 0xFF141413);
         stamp.setBackground(g);
         stamp.setRotation(toss ? 10 : -10);
         LayoutParams p = (LayoutParams) stamp.getLayoutParams();
