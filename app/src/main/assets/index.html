@@ -130,9 +130,11 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #view .act{align-items:stretch;gap:10px}#view .act button{flex:1;min-height:70px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#view .act svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#view .act #ed{flex:0 0 84px;font-size:14px}#view .act #ed svg{width:20px}#keep{background:var(--keep);color:var(--k)}
 
 #app{background:var(--a);color:var(--at)}#app .ico,#menu.on{background:var(--ab);color:var(--at)}#app .row{padding-right:60px}#app h1{font-size:28px;overflow-wrap:anywhere}#app .big{font-size:36px}#app p{color:var(--am);font-size:15px}
-#parts{flex:1;max-height:340px;display:flex;flex-direction:column;gap:6px}
+#parts{flex:1;min-height:170px;max-height:260px;display:flex;flex-direction:column;gap:6px}
 #parts div{min-height:52px;border-radius:var(--rt);padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-weight:var(--wb);background:var(--c);color:var(--t)}#parts b{font:var(--wh) 20px/1 var(--head);font-feature-settings:"lnum"}
-#aset{margin-top:auto;min-height:56px;font-size:17px;background:var(--ag);color:var(--ag-t)}
+#app{overflow-y:auto}#app .big+*{margin-top:0}#app>*{flex-shrink:0}#app .row:last-child{padding:0;margin-top:auto}
+#ogo{min-height:56px;font-size:16px;padding:0 12px;background:var(--ag);color:var(--ag-t)}#aset{min-height:56px;padding:0 16px;font-size:15px;background:var(--ab);color:var(--at)}
+.own{background:var(--ab);border-radius:var(--rt);padding:12px 14px;display:grid;gap:10px}.own b{font-weight:var(--wb)}#app .own p{font-size:14px}
 
 .list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .it{flex:none;background:var(--soft);border-radius:var(--rt);padding:10px}
@@ -203,7 +205,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 /* Jeu : tout a une épaisseur et s'enfonce sous le doigt */
 [data-style=jeu]{
-& .cta,& .hot,& .ok,& .soft,& .up,& #keep,& #aset,& .ico,& #pill,& .it button,& #toast button,& .msg button{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}
+& .cta,& .hot,& .ok,& .soft,& .up,& #keep,& #aset,& #ogo,& .ico,& #pill,& .it button,& #toast button,& .msg button{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}
 & .ico,& .soft,& .it button{box-shadow:inset 0 0 0 2px var(--line),inset 0 -5px 0 var(--line)}& #view .ico,& #app .ico,& #menu.on{box-shadow:inset 0 -4px 0 #0003}
 & button:active{filter:none;transform:translateY(2px)}
 & #tiles button,& #zoom,& #parts div,& .puz i,& .art i{box-shadow:inset 0 -5px 0 #00000026}
@@ -264,8 +266,9 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <section id="app" hidden>
 <div class="row"><button class="ico" id="aclose" aria-label="Retour à la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><span class="grow"></span><img id="aicon" width="56" height="56" alt=""></div>
 <h1 id="aname"></h1><div class="big" id="asize"></div><div id="parts"></div>
-<p>Android garde le contenu des applis privé : on voit leur poids, pas leurs fichiers. Le ménage se fait dans ses réglages, à la ligne « Stockage et cache ».</p>
-<button id="aset">Ouvrir les réglages de l’appli</button>
+<div class="own" id="own"><div><b id="on"></b><p id="od"></p></div><button class="ok" id="osort">Trier ses fichiers</button></div>
+<p id="opriv"></p>
+<div class="row"><button class="grow" id="ogo"></button><button id="aset">Réglages</button></div>
 </section>
 
 <section id="trash" hidden>
@@ -373,7 +376,8 @@ async function load() {
   } catch (e) { say('Lecture du disque impossible : ' + e.message); }
   if (nav.s === 'start') go({ s: 'map' }); else if (nav.s === 'map') map(); else if (nav.s === 'trash') bin(); else if (nav.s === 'wins') wins();
   if (ok.apps) { try { apps = (await get('/api/apps')).map(a => ({ ...a, size: a.code + a.data + a.cache })).sort((a, b) => b.size - a.size); } catch { apps = null; }
-    if (nav.s === 'perm' && apps) { go({ s: 'map' }); say('C’est bon, tes applis sont là.'); } else if (nav.s === 'map') map(); }
+    if (nav.s === 'perm' && apps) { go({ s: 'map' }); say('C’est bon, tes applis sont là.'); } else if (nav.s === 'map') map(); else if (nav.s === 'app') { const a = apps?.find(x => x.pkg === curA.pkg); if (a) openApp(a); else if (apps) go({ s: 'map' }); }
+    if (apps && chore) tidied(); }
   else apps = null;
 }
 // Retouche dans Google Photos : au retour on remesure, et on signale la copie créée
@@ -398,6 +402,7 @@ app.back = () => {
   if (nav.s === 'wins') { $('wclose').click(); return true; }
   if (nav.s === 'perm') { go({ s: 'map' }); return true; }
   if (['view', 'app', 'trash'].includes(nav.s)) { leave({ s: 'map' }); return true; }
+  if (nav.s === 'map' && nav.g && nav.by === 'own') { Object.assign(nav, { by: 'type', g: 'app', y: 0 }); openApp(curA); return true; }
   if (nav.s === 'map' && nav.g && nav.by === 'day') { go({ s: 'wins', by: 'type', g: null, y: 0, from: 'map' }); return true; }
   if (nav.s === 'map' && nav.g) { leave({ g: null }); return true; }
   return false;
@@ -427,7 +432,11 @@ function layout(a, W, H) {
   return out;
 }
 const isApp = () => nav.g === 'app';
-const group = (g = nav.g) => nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
+/** Les fichiers d'une appli dans l'espace partagé : créés par elle, rangés dans un dossier à son identifiant, ou à son nom. */
+const COMMON = /^(google|photos?|camera|appareil|files|fichiers|android|galerie|gallery|video|vidéos?|music|musique|mobile|mail|chat|free|orange|pixel|download)$/i;
+const word = a => (a.name.split(/[^\p{L}\d]+/u).find(w => w.length > 3 && !COMMON.test(w)) || '').toLowerCase();
+const owned = a => { const w = word(a); return D.files.filter(f => f.own === a.pkg || ('/' + f.path).includes('/' + a.pkg + '/') || (!f.own && w && f.path.toLowerCase().split('/').some(p => p.split(/[^\p{L}\d]+/u).includes(w)))); };
+const group = (g = nav.g) => nav.by === 'own' ? owned(curA) : nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
 function root() {
   let t;
   if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: k, sh: k, key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, y: 0 }) }));
@@ -452,7 +461,7 @@ function map() {
     const sys = D.total - D.free - sum(D.files) - sum(D.trash) - (apps ? sum(apps) : 0);
     $('sub').textContent = 'sur ' + sz(D.total) + (apps && sys > 0 ? ', système masqué (' + sz(sys) + ')' : '');
   } else {
-    $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.g;
+    $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.g;
     $('sub').textContent = shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
     $('sort').hidden = isApp() || !group().some(f => !dec[f.id]);
   }
@@ -706,7 +715,7 @@ $('ren').onsubmit = async e => {
 let ending = null;
 function party(before, after, line, kind) {
   ending?.();
-  const el = $('party'), to = nav.s === 'view' ? $('pill') : $('won'), b = after - before;
+  const el = $('party'), to = nav.s === 'view' ? $('pill') : nav.s === 'map' ? $('won') : $('menu'), b = after - before;
   el.innerHTML = `<div class="stage"></div><canvas></canvas><div class="badge" style="${tone(kind)}"><div class="big">+${sz(b)}</div><p>${eur(b)}</p><p>${line}</p></div>`;
   el.hidden = false;
   const card = el.querySelector('.badge'), big = card.querySelector('.big'), cv = el.querySelector('canvas'), c = cv.getContext('2d'), k = Math.min(2, devicePixelRatio || 1);
@@ -717,7 +726,7 @@ function party(before, after, line, kind) {
   // Très gros fichier : au plus quatre piles à l'écran, le chiffre dit le vrai total
   while (left > 45) left -= 10;
   const total = left, gap = left ? Math.max(.022, Math.min(.12, 1.1 / left)) : 0, quick = left > 14;
-  const part = after % 1e8 / 1e8; let fly = [], heap = [], coins = [], next = .25, heapT = 0, sq = 0, joy = 0, own = before > 0 || kind !== 'audio', idle = 0, seen = stack, last = 0, t = 0;
+  const part = after % 1e8 / 1e8; let fly = [], heap = [], coins = [], next = .25, heapT = 0, sq = 0, joy = 0, own = kind !== 'audio' || nav.s === 'view', idle = 0, seen = stack, last = 0, t = 0;
   end = ending = () => { if (ending !== end) return; ending = null; el.hidden = true; el.innerHTML = ''; el.getAnimations().forEach(a => a.cancel()); };
   const block = (px, py, s, f, a = 0) => { c.save(); c.translate(px, py); c.rotate(a); c.fillStyle = f; c.beginPath(); c.roundRect(-s / 2, -s / 2, s, s, s * .22); c.fill(); c.fillStyle = '#00000029'; c.beginPath(); c.roundRect(-s / 2, s * .28, s, s * .22, [0, 0, s * .22, s * .22]); c.fill(); c.restore(); };
   const coin = (px, py) => { c.fillStyle = '#c98a12'; c.beginPath(); c.arc(px, py + 2, 11, 0, 7); c.fill(); c.fillStyle = '#ffc93c'; c.beginPath(); c.arc(px, py, 11, 0, 7); c.fill(); c.strokeStyle = '#7a5200'; c.lineWidth = 2; c.beginPath(); c.arc(px + 1.5, py, 5, .8, 5.5); c.moveTo(px - 6, py - 1.4); c.lineTo(px + 2, py - 1.4); c.moveTo(px - 6, py + 1.4); c.lineTo(px + 1.5, py + 1.4); c.stroke(); };
@@ -794,9 +803,25 @@ let curA;
 function openApp(a) {
   curA = a; $('aname').textContent = a.name; $('asize').textContent = sz(a.size); $('aicon').src = '/icon/' + encodeURIComponent(a.pkg);
   $('parts').innerHTML = [['Appli', a.code, 'p4'], ['Données', a.data, 'doc'], ['Cache', a.cache, 'photo']].map(p => `<div style="flex:${Math.max(p[1] / a.size, .05)} 1 0;${tone(p[2])}"><span>${p[0]}</span><b>${sz(p[1])}</b></div>`).join('');
+  const mine = owned(a), n = mine.length;
+  $('own').hidden = !n; $('on').textContent = n + (n > 1 ? ' fichiers' : ' fichier') + ' sur ton téléphone, ' + sz(sum(mine)); $('od').textContent = 'Ceux-là, tu peux les voir et les trier ici.';
+  $('osort').textContent = mine.some(f => !dec[f.id]) ? 'Trier ses fichiers' : 'Revoir ses fichiers';
+  $('opriv').textContent = (n ? 'Le reste est' : 'Ses fichiers sont') + ' dans l’espace privé de l’appli : Android interdit aux autres applis de l’ouvrir. Fais le ménage dans ' + a.name + ', puis reviens : la place libérée compte dans tes gains.';
+  $('ogo').textContent = 'Ouvrir ' + a.name;
   go({ s: 'app' });
 }
-$('aset').onclick = () => N.appSettings(curA.pkg);
+// Ménage fait dans l'appli elle-même : au retour, on compare son poids
+let chore = null;
+$('ogo').onclick = () => { chore = { pkg: curA.pkg, name: curA.name, size: curA.size }; N.launchApp(curA.pkg); };
+$('aset').onclick = () => { chore = { pkg: curA.pkg, name: curA.name, size: curA.size }; N.appSettings(curA.pkg); };
+$('osort').onclick = () => go({ s: 'map', by: 'own', g: curA.pkg, y: 0 });
+function tidied() {
+  const c = chore, a = apps.find(x => x.pkg === c.pkg), won = c.size - (a ? a.size : 0); chore = null;
+  if (won < 1e6) return;
+  const before = gain(); log[key()] = today() + won; save(); const line = a ? 'Ménage dans ' + esc(c.name) : esc(c.name) + ' désinstallée';
+  if (nav.s === 'map') map();
+  if (Math.floor(gain() / 1e8) > Math.floor(before / 1e8)) party(before, gain(), line, 'audio'); else say('Bim ! ' + sz(won) + ' de moins dans ' + c.name + '.');
+}
 
 // --- Vos gains
 let rank = false;

@@ -360,6 +360,13 @@ public class MainActivity extends Activity {
                 js("app.say('Google Photos n’est pas installé sur ce téléphone.')");
         }
 
+        /** Ouvre l'appli elle-même : c'est là que se vide son espace privé. */
+        @JavascriptInterface
+        public void launchApp(String pkg) {
+            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null || !launch(i)) appSettings(pkg);
+        }
+
         @JavascriptInterface
         public void appSettings(String pkg) {
             launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg.isEmpty() ? getPackageName() : pkg, null)));

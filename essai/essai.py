@@ -40,14 +40,22 @@ def main():
     P = 'fr.lebailly.etbim1go'; adb('logcat -c'); adb(f'am start -W -n {P}/.MainActivity'); [(time.sleep(.3), shot('ouverture')) for _ in range(3)]; time.sleep(6); shot('accueil')
     adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
     adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('carte-sans-applis')
-    adb(f'appops set {P} GET_USAGE_STATS allow'); adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); shot('accueil-applis'); say([x[0] for x in nodes()])
-    tap('^Vidéos'); time.sleep(3); tap('^Trier'); time.sleep(3); b = [x for x in nodes() if x[0] == 'Je jette'][0][1]; X = f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'
-    rec = subprocess.Popen(['adb', 'shell', 'screenrecord --time-limit 16 --size 540x1200 --bit-rate 6000000 /sdcard/f.mp4']); time.sleep(1.5)
-    adb(X); time.sleep(7); adb(X); rec.wait(); time.sleep(2); sh('adb', 'pull', '/sdcard/f.mp4', 'out/pile.mp4'); say('après jeter', ls(), [x[0] for x in nodes()])
-    sh('ffmpeg', '-v', 'error', '-y', '-ss', '1.5', '-i', 'out/pile.mp4', '-vf', 'fps=2.5', 'out/f%02d.png')
-    adb('input keyevent BACK'); time.sleep(2); adb('input keyevent BACK'); time.sleep(3); shot('zaccueil'); say([x[0] for x in nodes()])
-    tap('^Ton parcours', .8); shot('zparcours'); time.sleep(4); shot('zparcours-fin'); say([x[0] for x in nodes()][:20]); adb('input keyevent BACK'); time.sleep(2)
-    tap('^Gagné et perdu|^\\+'); time.sleep(2); shot('zgains'); say([x[0] for x in nodes()][:30]); tap('Trier les ajouts', 3); shot('zajouts')
+    adb(f'appops set {P} GET_USAGE_STATS allow')
+    # Appareil photo : une vraie photo prise par l'appli ; Messages : un dossier à son identifiant ; YouTube : un dossier à son nom
+    for c in sh('adb', 'shell', 'pm list packages').split():
+        if 'camera' in c: adb(f'pm grant {c[8:]} android.permission.CAMERA; pm grant {c[8:]} android.permission.ACCESS_FINE_LOCATION; pm grant {c[8:]} android.permission.RECORD_AUDIO')
+    adb('am start -a android.media.action.STILL_IMAGE_CAMERA'); time.sleep(12); shot('photo'); adb('input keyevent 27'); time.sleep(4); adb('input keyevent 27'); time.sleep(6); shot('photo2'); adb('input keyevent HOME')
+    adb('mkdir -p /sdcard/Android/media/com.google.android.apps.messaging/recus "/sdcard/Movies/YouTube exports"'); sh('adb', 'push', 'p1.jpg', '/sdcard/Android/media/com.google.android.apps.messaging/recus/'); sh('adb', 'push', 'Chat.mp4', '/sdcard/Movies/YouTube exports/export.mp4', t=300)
+    adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5)
+    say('créateurs', adb("content query --uri content://media/external/file --projection _display_name:owner_package_name:relative_path --where \"_size>0\"")[:2500])
+    adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('^Applis', 3); shot('applis'); say([x[0] for x in nodes()])
+    for a in ('Camera', 'Messages', 'YouTube,'):
+        if any(re.search('^' + a, x[0]) for x in nodes()):
+            tap('^' + a, 3); shot('appli-' + a.strip(',')); say(a, [x[0] for x in nodes()])
+            if any('Trier ses' in x[0] for x in nodes()): tap('^Trier ses', 3); shot('ses-fichiers'); say([x[0] for x in nodes()]); adb('input keyevent BACK'); time.sleep(2)
+            adb('input keyevent BACK'); time.sleep(2)
+        else: say('pas de carré visible', a)
+    tap('^Chrome', 3); tap('^Ouvrir', 12); shot('chrome'); adb('pm clear com.android.chrome'); time.sleep(3); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(5); shot('retour'); say('ménage', [x[0] for x in nodes()])
     say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
 except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')
