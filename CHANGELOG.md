@@ -1,0 +1,38 @@
+# Journal des versions
+
+La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
+
+## 0.1.24 - 2026-12-27
+
+- Nouveau : zoom à deux doigts sur les images et les PDF. Un doigt déplace, pincer ou toucher deux fois revient à la taille normale.
+- Nouveau : une image agrandie se recharge en plus fin.
+- Interne : ce journal, et des tests de non-régression qui bloquent la publication s'ils échouent.
+
+## 0.1.23 - 2026-12-27
+
+- Nouveau : lecteur de PDF dans l'appli.
+
+## 0.1.22 - 2026-12-27
+
+- Corrigé : le sourire manquait sur l'icône.
+
+## 0.1.21 - 2026-12-27
+
+- Nouveau : icône aux carrés arrondis avec des yeux, et sa version à thème.
+
+## 0.1.20 - 2026-12-27
+
+- Nouveau : lecteur de son, note de musique, « Modifier » ouvre l'éditeur de son.
+
+## 0.1.19 - 2026-12-27
+
+- Corrigé : défilement des catégories, plus de fichier écrasé en bande, ombres sous le haut et le bas.
+
+## 0.1.18 et avant
+
+- 0.1.18 : l'appli s'appelle Giga n’ Go.
+- 0.1.17 : fichiers d'une appli à trier.
+- 0.1.13 à 0.1.16 : trois styles, pile de carrés, parcours, pièces, gagné et perdu du jour.
+- 0.1.12 : nouveau style, version sur l'écran d'ouverture.
+- 0.1.8 à 0.1.11 : tirer vers le bas pour fermer, Modifier dans Google Photos, chiffres plus discrets.
+- 0.1.1 à 0.1.7 : première version, écran d'ouverture, prix dans les carrés, défilement vertical.

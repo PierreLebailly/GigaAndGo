@@ -55,6 +55,11 @@ def main():
         else: tap('^Je garde', 3)
     say('après les PDF', text()[:8])
     if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    # Zoom : deux appuis agrandissent là où l'on touche, puis l'image d'origine arrive en plus fin
+    tap('^Photos', 3); tap('^Trier', 4); shot('photo'); adb('logcat -c')
+    adb('input tap 700 1000 & sleep 0.12; input tap 700 1000; wait'); time.sleep(5); shot('zoom'); adb('input swipe 800 1000 300 1000 300'); time.sleep(2); shot('zoom-deplace'); say('zoom', [x for x in text() if 'garde' in x or '.jpg' in x])
+    adb('input keyevent BACK'); time.sleep(2)
+    if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(2)
     # 2. Le vrai écran de Google, sans compte sur ce téléphone
     tap('^Terrain', 2); shot('liste'); tap('^Google Drive', 4); shot('connexion'); tap('^Connecter', 10); shot('google'); say('Google', adb('dumpsys activity activities | grep -m1 topResumedActivity'), text()[:14])
     adb('input keyevent BACK'); time.sleep(3)
