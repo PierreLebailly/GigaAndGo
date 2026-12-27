@@ -128,6 +128,12 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #media.rise{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(20px) scale(.93)}}
 #media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
 #media .msg{position:relative;padding:24px;display:grid;gap:16px;overflow-wrap:anywhere}#media .msg button{background:#fff;color:var(--k);padding:0 20px}
+/* Un PDF : les pages défilent, le tri reste au doigt sur les côtés */
+.pdf{position:absolute;inset:0}.pages{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:8px 0;touch-action:pan-y;scrollbar-width:none}.pages.top{touch-action:pan-down}.pages.big{touch-action:pan-x pan-y}
+.pages p{padding:40% 24px 0}.pages div{width:calc(100% - 16px);margin:0 8px 8px;background:#fff;border-radius:4px;overflow:hidden}.pages.big div{width:230%}
+#media .pages img{position:static;display:block;width:100%;height:100%;object-fit:fill}
+.pnum{position:absolute;left:10px;bottom:10px;padding:6px 11px;border-radius:9px;background:#1a1530d9;color:#fff;font-size:14px;font-weight:var(--wb);font-variant-numeric:tabular-nums;pointer-events:none}
+#media .loupe{position:absolute;right:10px;bottom:10px;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:#1a1530d9;color:#fff}.loupe svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 /* Un son */
 .snd{position:absolute;inset:0;background:var(--audio);color:var(--k);display:grid;place-items:center;overflow:hidden}
 .note{position:relative;width:min(44%,170px);height:auto;fill:currentColor}.rings i{position:absolute;left:50%;top:50%;width:min(62vw,250px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#ffffff3d}.rings i+i{width:min(82vw,340px);background:#ffffff26}
@@ -422,7 +428,7 @@ async function load() {
 }
 // Retouche dans Google Photos : au retour on remesure, et on signale la copie créée
 let editing = null;
-$('ed').onclick = () => { if (busy) return; editing = { id: cur.id, kind: cur.kind, date: cur.date, size: cur.size, seen: new Set(D.files.map(f => f.id)) }; cur.kind === 'audio' ? N.editSound(String(cur.id), /recorder$/.test(cur.own || '')) : N.edit(String(cur.id)); };
+$('ed').onclick = () => { if (busy) return; if (isPdf(cur)) { N.open(String(cur.id)); return; } editing = { id: cur.id, kind: cur.kind, date: cur.date, size: cur.size, seen: new Set(D.files.map(f => f.id)) }; cur.kind === 'audio' ? N.editSound(String(cur.id), /recorder$/.test(cur.own || '')) : N.edit(String(cur.id)); };
 async function edited() {
   const e = editing; editing = null; busy = true;
   await load(); busy = false;
@@ -654,16 +660,39 @@ function sound(f) {
   d.innerHTML = `<div class="rings" aria-hidden="true"><i></i><i></i></div><svg class="note" viewBox="0 0 100 100" aria-hidden="true"><path d="${SH.audio[0]}"/><path d="${SH.audio[1]}"/></svg><span class="fmt">${esc(split(f.name)[1].slice(1, 6).toUpperCase() || 'SON')}</span>`;
   d.onclick = () => { if (!mv) N.toggle(); }; $('media').append(d);
 }
+const isPdf = f => f.kind === 'doc' && /\.pdf$/i.test(f.name);
+/** Lit un PDF dans la carte : pages l'une sous l'autre, dessinées quand elles approchent. */
+async function reader(f) {
+  const d = document.createElement('div'); d.className = 'pdf'; d.innerHTML = '<div class="pages top" tabindex="0"><p role="status">J’ouvre le PDF…</p></div>'; $('media').append(d);
+  let x; try { x = await get('/api/pdf/' + f.id); } catch (e) { if (d.isConnected) { d.remove(); msg(e.message || 'Ce PDF ne se lit pas ici.'); } return; }
+  if (!d.isConnected) return;
+  const box = d.firstChild, n = x.pages.length, near = new Set();
+  box.innerHTML = x.pages.map(([w, h], i) => `<div data-i="${i}" style="aspect-ratio:${w}/${h}"></div>`).join('');
+  d.insertAdjacentHTML('beforeend', '<span class="pnum"></span><button class="loupe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500M7.500 10.500h6"/><path class="v" d="M10.500 7.500v6"/></svg></button>');
+  const num = d.querySelector('.pnum'), b = d.querySelector('.loupe'), big = () => box.classList.contains('big');
+  const draw = p => { const w = Math.round(p.clientWidth * devicePixelRatio), i = new Image(); i.alt = 'Page ' + (+p.dataset.i + 1); i.draggable = false; i.onload = () => { if (near.has(p)) p.replaceChildren(i); }; i.onerror = () => { if (near.has(p) && !p.firstChild) p.textContent = 'Page illisible'; }; i.src = `/page/${f.id}/${p.dataset.i}/${w}`; };
+  const io = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { near.add(e.target); draw(e.target); } else { near.delete(e.target); e.target.replaceChildren(); } }, { root: box, rootMargin: '80% 0px' });
+  const seen = () => { box.classList.toggle('top', box.scrollTop < 2 && !big()); const m = box.scrollTop + box.clientHeight / 2; let a = 0, z = n - 1; while (a < z) { const c = a + z + 1 >> 1; if (box.children[c].offsetTop <= m) a = c; else z = c - 1; } num.textContent = (a + 1) + ' / ' + n; };
+  const scale = (px = box.clientWidth / 2, py = box.clientHeight / 2) => {
+    const fx = (box.scrollLeft + px) / box.scrollWidth, fy = (box.scrollTop + py) / box.scrollHeight; box.classList.toggle('big');
+    box.scrollLeft = fx * box.scrollWidth - px; box.scrollTop = fy * box.scrollHeight - py; tag(); seen(); near.forEach(draw);
+  };
+  const tag = () => { b.setAttribute('aria-label', big() ? 'Page entière' : 'Agrandir'); b.querySelector('.v').style.display = big() ? 'none' : ''; };
+  let last = 0; b.onclick = () => scale(0);
+  box.onclick = e => { if (mv) return; if (e.timeStamp - last < 320) { last = 0; const r = box.getBoundingClientRect(); scale(e.clientX - r.x, e.clientY - r.y); } else last = e.timeStamp; };
+  box.onscroll = seen; tag(); seen(); for (const p of box.children) io.observe(p);
+}
 function msg(t) { const d = document.createElement('div'), b = document.createElement('button'); d.textContent = t; b.textContent = 'Ouvrir avec une autre appli'; b.onclick = () => N.open(String(cur.id)); d.className = 'msg'; d.append(b); $('media').querySelector('.msg,img')?.remove(); $('media').append(d); }
 app.videoError = () => { film = false; $('media').style.visibility = ''; $('ctl').hidden = true; if (!cur) return; $('media').querySelector('.snd')?.remove(); msg(cur.kind === 'audio' ? 'Ce son ne se lit pas ici.' : 'Cette vidéo ne se lit pas ici.'); };
 function open(f) {
-  drop(); cur = f; $('ctl').hidden = !plays(f); $('ed').hidden = f.kind === 'doc'; $('ed').setAttribute('aria-label', f.kind === 'audio' ? 'Modifier dans l’éditeur de son' : 'Modifier dans Google Photos'); $('ren').hidden = true; $('info').hidden = false; app.time(0, f.dur * 1000, false);
+  drop(); cur = f; $('ctl').hidden = !plays(f); const ext = isPdf(f); $('ed').hidden = f.kind === 'doc' && !ext; $('ed').lastChild.data = ext ? 'Ouvrir' : 'Modifier'; $('ed').firstChild.firstChild.setAttribute('d', ext ? 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6' : 'M4 7h9M19 7h1M4 17h2M12 17h8M16 4v6M9 14v6'); $('ed').setAttribute('aria-label', ext ? 'Ouvrir avec une autre appli' : f.kind === 'audio' ? 'Modifier dans l’éditeur de son' : 'Modifier dans Google Photos'); $('ren').hidden = true; $('info').hidden = false; app.time(0, f.dur * 1000, false);
   go({ s: 'view' });
   void $('media').offsetWidth; $('media').className = 'rise';
   if (f.kind === 'video') { const i = new Image(); i.alt = ''; i.draggable = false; i.onerror = () => i.remove(); i.src = '/thumb/' + f.id + '?' + f.date; $('media').append(i); }
   if (f.kind === 'video') { const r = $('deck').getBoundingClientRect(); N.video(String(f.id), r.x, r.y, r.width, r.height); }
   else if (f.kind === 'photo') { const i = new Image(); i.alt = f.name; i.draggable = false; i.onerror = () => { if (cur === f) msg('Pas d’aperçu pour cette image.'); }; i.src = '/photo/' + f.id + '?' + f.date; $('media').append(i); }
   else if (f.kind === 'audio') { sound(f); N.sound(String(f.id)); }
+  else if (isPdf(f)) reader(f);
   else msg('Document sans aperçu');
   const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => x.size <= f.size) || rest[0], u = $('under');
   u.hidden = !n; if (n) { const pic = n.kind === 'video' || n.kind === 'photo'; u.style.setProperty('--c', pic ? 'var(--vup)' : `var(--${n.kind})`); u.style.backgroundImage = pic ? `url(/thumb/${n.id}?${n.date})` : 'none'; }
@@ -739,7 +768,7 @@ app.close = dy => {
   leave({ s: 'map' }, { left: q.x + (q.width - w) / 2 + 'px', top: q.bottom + dy - h + 'px', width: w + 'px', height: h + 'px' });
 };
 let sy = 0, t0 = 0, axis = '';
-$('view').onpointerdown = e => { sy = e.clientY; t0 = e.timeStamp; axis = ''; sx = busy || e.target.closest('button:not(#nom),#ctl,#ren') ? null : e.clientX; mv = false; };
+$('view').onpointerdown = e => { sy = e.clientY; t0 = e.timeStamp; axis = ''; sx = busy || e.target.closest('button:not(#nom),#ctl,#ren,.pages.big') ? null : e.clientX; mv = false; };
 addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx, v = e.clientY - sy;
   if (!axis && Math.max(Math.abs(d), Math.abs(v)) > 14) { mv = true; axis = Math.abs(v) > Math.abs(d) ? 'y' : 'x'; }
   if (axis === 'x' && d) app.drag(d); else if (axis === 'y') app.pull(Math.max(0, v)); });
