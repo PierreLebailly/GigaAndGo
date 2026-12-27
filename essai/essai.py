@@ -50,14 +50,14 @@ def main():
     adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('^Audio', 3); shot('audio')
     tap('^Trier', 3)
     for q in range(9):
-        N = [x[0] for x in nodes()]; nom = next((x for x in N if re.search(r'(voix|casse)\.', x)), None)
+        N = [x[0] for x in nodes()]; nom = next((x for x in N if re.search(r'^(voix|casse)\.', x)), None)
         if not nom: say('fin de liste', N); break
         if any(x == 'Lire' for x in N):
             tap('^Lire$', 2.5); shot('lecture-' + str(q)); M = [x[0] for x in nodes()]; st = adb('dumpsys media.audio_flinger | grep -c "yes.*fr.lebailly" ; dumpsys audio | grep -E "fr.lebailly.*|state:started" | tail -3')
-            say(nom, 'Pause' in M, [x for x in M if re.match(r'^\d+:\d\d$', x)], st[-300:])
+            say(nom, 'PAUSE VISIBLE' if 'Pause' in M else 'PAS DE PAUSE', [x for x in M if re.match(r'^\d+:\d\d$', x)], st[-300:])
         else: say(nom, 'pas de lecteur', N); shot('casse')
         if q == 1:
-            tap('^Modifier', 5); shot('modifier'); say('après Modifier', adb('dumpsys activity activities | grep -m1 topResumedActivity'), [x[0] for x in nodes()][:12]); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(4); shot('retour')
+            tap('^Modifier', 5); shot('modifier'); say('après Modifier', adb('dumpsys activity activities | grep -m1 topResumedActivity'), [x[0] for x in nodes()][:12]); adb('input keyevent BACK'); time.sleep(3); shot('retour')
         tap('Je garde', 2)
     adb('input keyevent HOME'); time.sleep(2)
     say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
