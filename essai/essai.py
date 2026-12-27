@@ -57,7 +57,7 @@ def main():
     tap('^Documents', 3); tap('^Trier', 4); shot('zip'); tap('^Je garde', 4); shot('pdf'); say('pdf', text()); tap('^Ouvrir', 6); shot('ouvrir'); say('ouvrir', adb('dumpsys activity activities | grep -m1 topResumedActivity')); run(); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 5); shot('photos'); adb('input swipe 500 1800 500 600 200'); time.sleep(4); shot('photos-bas'); adb('input keyevent BACK'); time.sleep(2)
     tap(r'^Corbeille \(', 3); shot('corbeille'); say('corbeille', text()); tap('^Récupérer', 3); say('récupérés', [k for k, v in faux_drive.D.items() if v['trashed']]); tap('^Vider', 2); shot('sur'); tap('^Sûr', 5); shot('vide'); say('vidé', [k for k, v in faux_drive.D.items() if v['trashed']], 'vieux1234' in faux_drive.D, text())
-    say('échanges', *faux_drive.LOG[:60], sep='\n')
+    say('échanges', '\n'.join(faux_drive.LOG[:60]))
     adb('svc wifi disable; svc data disable'); time.sleep(3); adb(f'am force-stop {P}'); run(); shot('hors-ligne'); say('hors ligne', text()); adb('svc wifi enable; svc data enable')
     adb('input keyevent BACK'); time.sleep(4); shot('retour-tel'); say('retour au téléphone', text()[:12])
     adb('input keyevent HOME'); time.sleep(2)
