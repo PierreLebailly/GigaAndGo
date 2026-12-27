@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ImageDecoder;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -485,6 +486,7 @@ public class MainActivity extends Activity {
                     String[] a = p.split("/"); // /page/fichier/numéro/largeur
                     return answer(200, "image/jpeg", Pdf.page(getApplicationContext(), a[2], Integer.parseInt(a[3]), Integer.parseInt(a[4])));
                 }
+                if (p.startsWith("/big/")) return big(last);
                 if (p.startsWith("/icon/")) return icon(last);
                 if (p.equals("/index.html")) return asset("index.html", "text/html");
                 if (p.matches("/fonts/[a-z0-9-]+\\.woff2")) return asset(p.substring(1), "font/woff2");
@@ -504,6 +506,21 @@ public class MainActivity extends Activity {
             Bitmap b = getContentResolver().loadThumbnail(u, new Size(px, px), null);
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             b.compress(Bitmap.CompressFormat.JPEG, 82, o);
+            b.recycle();
+            return answer(200, "image/jpeg", o.toByteArray());
+        }
+
+        /** Le détail pour le zoom : on relit l'image d'origine, l'aperçu d'Android s'arrête à la taille de l'écran. */
+        private WebResourceResponse big(String id) throws Exception {
+            Uri u = Store.uri(getApplicationContext(), Long.parseLong(id));
+            if (u == null) return answer(404, "text/plain", new byte[0]);
+            Bitmap b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), u), (d, i, s) -> {
+                d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                double r = Math.min(1, 3600.0 / Math.max(i.getSize().getWidth(), i.getSize().getHeight()));
+                d.setTargetSize(Math.max(1, (int) (i.getSize().getWidth() * r)), Math.max(1, (int) (i.getSize().getHeight() * r)));
+            });
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 88, o);
             b.recycle();
             return answer(200, "image/jpeg", o.toByteArray());
         }

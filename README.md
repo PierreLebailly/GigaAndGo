@@ -9,6 +9,8 @@ Le disque du téléphone en carrés : plus c’est gros, plus ça prend de place
 - `MainActivity.java` : l’écran et le lecteur vidéo.
 - `BimWidget.java`, `Refresh.java`, `Squares.java` : le widget.
 
-Chaque envoi sur `main` fabrique l’appli et la range dans **Releases**. L’appli n’a pas la permission Internet.
+À chaque changement : une entrée en tête de `CHANGELOG.md` (elle fixe la version) et un test dans `tests/non_regression.py`.
+
+Chaque envoi sur `main` passe les tests, fabrique l’appli et la range dans **Releases**. L’appli n’a pas la permission Internet.
 
 La clé `app/debug.keystore` est une clé de test : elle sert seulement à installer les mises à jour par-dessus. À remplacer avant toute publication sur le Play Store.

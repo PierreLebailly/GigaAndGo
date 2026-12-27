@@ -10,7 +10,7 @@ android {
         minSdk 31      // Android 12
         targetSdk 34
         versionCode run
-        versionName "0.1.$run"
+        versionName((file('../CHANGELOG.md').text =~ /(?m)^## (\d+\.\d+\.\d+) /)[0][1])
     }
     signingConfigs {
         // Clé de test sans valeur, toujours la même pour que les mises à jour s'installent par-dessus
