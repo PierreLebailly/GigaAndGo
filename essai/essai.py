@@ -41,14 +41,18 @@ def main():
     adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow'); adb('input keyevent HOME'); time.sleep(1)
     adb(f'am start -W -n {P}/.MainActivity'); time.sleep(6); shot('carte-sans-applis')
     adb(f'appops set {P} GET_USAGE_STATS allow')
-    # Réinstaller par-dessus : les pièces doivent rester
-    tap('^Vidéos'); time.sleep(3); tap('^Trier'); time.sleep(3); b = [x for x in nodes() if x[0] == 'Je jette'][0][1]
-    rec = subprocess.Popen(['adb', 'shell', 'screenrecord --time-limit 10 --size 540x1200 --bit-rate 6000000 /sdcard/f.mp4']); time.sleep(1.5)
-    adb(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); rec.wait(); time.sleep(2); sh('adb', 'pull', '/sdcard/f.mp4', 'out/cri.mp4')
-    sh('ffmpeg', '-v', 'error', '-y', '-ss', '2', '-i', 'out/cri.mp4', '-vf', 'fps=3', 'out/f%02d.png')
-    adb('input keyevent BACK'); time.sleep(2); adb('input keyevent BACK'); time.sleep(2); say([x[0] for x in nodes()])
-    say(sh('adb', 'install', '-r', 'app/build/outputs/apk/debug/app-debug.apk')); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(9); shot('apres-maj'); say('après réinstallation', [x[0] for x in nodes()])
-    tap('^Menu$', 1); tap('Ajouter à l', 4); shot('pose'); tap('(?i)^(add to home|add automatically|ajouter)', 10); adb('input keyevent HOME'); time.sleep(4); shot('widget'); say([x[0] for x in nodes()])
+    # Le cas de Pierre : deux fichiers très différents à la racine du téléphone ; puis un dossier de 60 photos
+    open('gros.pdf', 'wb').truncate(5 * 10**6); sh('adb', 'push', 'gros.pdf', '/sdcard/BD-2023-02-Site-Web.pdf'); sh('adb', 'push', 'p1.jpg', '/sdcard/dessin.jpg'); adb('rm -f /sdcard/u.xml; mkdir -p /sdcard/Pictures/Lot')
+    for i in range(60): adb(f'cp /sdcard/Pictures/p{i % 12}.jpg /sdcard/Pictures/Lot/l{i}.jpg')
+    adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(6)
+    adb(f'am force-stop {P}'); adb(f'am start -W -n {P}/.MainActivity'); time.sleep(10); tap('Par dossier'); shot('dossiers'); say([x[0] for x in nodes()])
+    tap('^Racine', 3); shot('racine'); say([x for x in nodes()]); adb('input keyevent BACK'); time.sleep(2)
+    tap('^Images', 3); shot('images-haut'); a = [x[0] for x in nodes()]
+    adb('input swipe 540 1500 540 800 400'); time.sleep(2); shot('images-milieu'); b = [x[0] for x in nodes()]
+    for _ in range(25): adb('input swipe 540 1500 540 700 150')
+    time.sleep(2); shot('images-bas'); c = [x[0] for x in nodes()]; adb('input swipe 540 900 540 1500 400'); time.sleep(2); shot('images-remonte')
+    say('haut', a); say('milieu', b); say('bas', c); adb('input keyevent BACK'); time.sleep(2)
+    tap('Gagné et perdu|^\\+', 3); shot('gains'); adb('input swipe 540 1700 540 900 400'); time.sleep(2); shot('gains-bas')
     say('FIN'); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:])
 try: main()
 except (Exception, SystemExit) as e: say('ARRÊT', repr(e)); say(adb('logcat -d -b main,system,crash,events | grep -iE "etbim|lowmemorykiller|FATAL|SIGABRT|SIGSEGV|am_kill|am_proc_died|am_crash|render process" | grep -v "E chromium" | tail -60')[-9000:]); shot('arret')
