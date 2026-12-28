@@ -100,6 +100,42 @@ def _(s):
 def _(s): s.p.emulate_media(reduced_motion='reduce'); s.sort('Vidéos'); s.p.click('#toss'); s.w(3500); assert parc(s) and s.t('.say') == '8 Go'; s.p.evaluate('app.back()'); s.w(500); assert s.p.locator('#view').is_visible()
 @test('0.1.25', 'ouvert à la main, le parcours reste ouvert et garde son titre')
 def _(s): jour(s, 1.5); s.p.click('#walk'); s.w(4500); assert parc(s) and s.t('#way h1') == 'Ton parcours' and s.p.locator('#ynext').is_hidden(); s.p.click('#yclose'); s.w(400); assert s.p.locator('#map').is_visible()
+import contextlib
+def neuf(i, n, g, k='video'): return {**f(i, n, g, k, 'Download/', 60), 'added': int(time.time() * 1000) + i}
+@contextlib.contextmanager
+def recus(s, *l): # le téléphone vient de recevoir ces fichiers
+    FILES.extend(l)
+    try: s.p.reload(); s.p.wait_for_function("document.querySelectorAll('#tiles button').length>2"); s.w(300); yield
+    finally: del FILES[-len(l):]
+sacs = lambda s: [x.get_attribute('aria-label') for x in s.p.locator('.bag').all()]
+dernier = lambda s, k: s.js(f"JSON.parse(LOG.filter(x=>x[0]=='{k}').at(-1)[1])")
+@test('0.1.26', 'sans fichier neuf, aucune valise : les vieux fichiers ne comptent pas')
+def _(s): assert s.p.locator('#bagn').is_hidden(); s.p.click('#walk'); s.w(); assert sacs(s) == []
+@test('0.1.26', 'chaque Go reçu fait une valise, un gros film n’en fait qu’une, moins d’un Go attend')
+def _(s):
+    with recus(s, neuf(501, 'a.mp4', .6), neuf(502, 'b.mp4', .6), neuf(503, 'Long film.mp4', 2.5), neuf(504, 'c.jpg', .3, 'photo')):
+        assert s.t('#bagn').strip() == '2'; s.p.click('#walk'); s.w(1400); assert sacs(s) == ['Valise, 1,2 Go, 2 fichiers à trier', 'Valise, 2,5 Go, 1 fichier à trier'], sacs(s); assert '2 valises à trier' in s.t('#ys'); r = dernier(s, 'recap'); assert r['bags'] == 2 and r['files'] == 3 and r['looseN'] == 1, r
+@test('0.1.26', 'trois valises au plus, la dernière prend la suite')
+def _(s):
+    with recus(s, *[neuf(510 + i, f'v{i}.mp4', 1.1) for i in range(5)]): s.p.click('#walk'); s.w(1400); assert len(sacs(s)) == 3 and '3 fichiers' in sacs(s)[2]
+@test('0.1.26', 'on trie une valise du plus lourd au plus léger, on s’arrête, on reprend, et le bilan dit ce qui part et ce qui reste')
+def _(s):
+    with recus(s, neuf(520, 'petit.jpg', .4, 'photo'), neuf(521, 'grand.jpg', .7, 'photo')):
+        s.p.click('#walk'); s.w(1400); s.p.click('.bag'); s.w(700); assert s.t('#name') == 'grand.jpg' and s.t('#pos') == 'Valise : 1 sur 2, encore 1,1 Go', s.t('#pos'); s.p.click('#keep'); s.w(800); assert s.t('#name') == 'petit.jpg' and '2 sur 2' in s.t('#pos')
+        s.js('app.back()'); s.w(700); assert s.t('#title') == 'Ta valise'; s.js('app.back()'); s.w(1300); assert sacs(s) == ['Valise, 400 Mo, 1 fichier à trier'], sacs(s); s.p.click('.bag'); s.w(700); s.p.click('#toss'); s.w(900)
+        assert parc(s) and s.t('#tt') == 'Valise triée : 400 Mo libérés, 700 Mo gardés' and sacs(s) == []; s.p.click('#tu'); s.w(800); assert s.t('#name') == 'petit.jpg'; s.js('app.back();app.back()'); s.w(1200); assert len(sacs(s)) == 1
+@test('0.1.26', '« Tout garder » trie la valise sans rien jeter')
+def _(s):
+    with recus(s, neuf(530, 'a.jpg', .6, 'photo'), neuf(531, 'b.jpg', .6, 'photo')):
+        s.p.click('#walk'); s.w(1400); s.p.click('.bag'); s.w(700); s.js('app.back()'); s.w(700); s.p.click('#all'); s.w(700); assert parc(s) and s.t('#tt') == 'Valise triée : 1,2 Go gardés' and s.acts() == [] and sacs(s) == []
+        assert s.p.locator('#ask').is_visible(); s.p.click('#eno'); s.w(300); assert s.js("LOG.filter(x=>x[0]=='evening').at(-1)[1]") == '' and s.p.locator('#ask').is_hidden()
+@test('0.1.26', 'le menu allume l’alerte du soir et règle son heure')
+def _(s):
+    s.p.click('#menu'); assert s.p.locator('#eat').is_hidden(); s.p.click('#eon'); s.w(200); assert s.js("LOG.filter(x=>x[0]=='evening').at(-1)[1]") == '20:00'; s.p.fill('#eat', '21:15'); s.p.dispatch_event('#eat', 'change'); s.w(200); assert s.js("LOG.filter(x=>x[0]=='evening').at(-1)[1]") == '21:15'
+    s.js('app.eve(false)'); s.w(200); assert not s.p.is_checked('#eon') and 'bloque' in s.t('#tt')
+@test('0.1.26', 'l’alerte ouvre le parcours, devant les valises')
+def _(s):
+    with recus(s, neuf(540, 'a.mp4', 1.2)): s.js("app.kind('valise')"); s.w(1300); assert parc(s) and len(sacs(s)) == 1; s.js('app.back()'); s.w(400); assert s.p.locator('#map').is_visible()
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 
