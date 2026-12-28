@@ -235,12 +235,12 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 .bit{position:absolute;width:15px;height:15px;margin:-7px;border-radius:4px;box-shadow:inset 0 -3px 0 #00000026;pointer-events:none}
 /* La corbeille est une promesse, en pointillés verts ; le broyeur la rend réelle */
 #bin.due{border:2px dashed var(--audio);background:none;box-shadow:none;color:var(--ink);display:grid;justify-items:center;line-height:1.15;padding:6px 14px;min-height:56px}#bin small{font-size:13px;font-weight:var(--wb);color:var(--mute)}
-#trash [hidden]{display:none}.grn{background:var(--audio);color:var(--audio-t,var(--k));padding:0 14px}[data-style=jeu] .grn{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}#empty{min-height:56px;font-size:17px}#tt1{white-space:normal;font-size:23px;line-height:1.15}#cut{position:relative;padding:0;margin:0 -16px}#cut svg.lane{position:absolute;left:0;top:0;fill:none;stroke-width:12;stroke-linecap:round}#cut .lane path{stroke:var(--audio);stroke-dasharray:1 20}#cut .lane path+path{stroke:var(--photo);stroke-width:16;stroke-dasharray:0 99999}
+#trash [hidden]{display:none}.grn{background:var(--audio);color:var(--audio-t,var(--k));padding:0 14px}[data-style=jeu] .grn{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}#empty{min-height:56px;font-size:17px}#tt1{white-space:normal;font-size:23px;line-height:1.15}#cut{position:relative;padding:0;margin:0 -16px}#cut svg.lane{position:absolute;left:0;top:0;fill:none;stroke-width:12;stroke-linecap:round}#cut .lane path{stroke:var(--audio);stroke-dasharray:1 20}#cut .lane path+path{stroke:var(--photo);stroke-width:16;stroke-dasharray:0 99999;visibility:hidden}
 .junk{position:absolute;width:76px;height:76px;margin:-38px;padding:0;border-radius:50%;background:var(--c) center/cover;color:var(--k);display:grid;place-items:center;border:4px solid var(--bg);box-shadow:0 0 0 3px var(--audio);transition:transform .2s}
 .junk[aria-pressed=true]{box-shadow:0 0 0 6px var(--cta);transform:scale(1.08)}.junk .sh{position:static;width:34px;height:34px}.junk b{position:absolute;left:50%;bottom:-12px;translate:-50% 0;white-space:nowrap;padding:3px 9px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:var(--wb)}.junk.more1{background:var(--soft);color:var(--ink);font-weight:var(--wh);font-size:19px}
 .junk.cutd{visibility:hidden}.strip1{position:absolute;width:9px;height:62px;border-radius:2px;background:var(--c);pointer-events:none}
 #cut .bot,.cutbot{pointer-events:none;width:66px;height:60px;margin:-60px 0 0 -33px;transition:none;z-index:2}
-.bot .snip{position:absolute;left:44px;top:-70px;width:82px;height:123px;overflow:visible;transform-origin:40% 92%;animation:brandish 1.1s ease-in-out infinite}.snip g{transform-box:view-box;transform-origin:40px 62px;animation:snipA .55s ease-in-out infinite}.snip g+g{animation-name:snipB}.bot.fast .snip{animation-duration:.5s}.fast .snip g{animation-duration:.2s}
+.bot .snip{position:absolute;left:44px;top:-70px;width:82px;height:123px;overflow:visible;transform-origin:40% 92%;animation:brandish 1.1s ease-in-out 6}.snip g{transform-box:view-box;transform-origin:40px 62px;animation:snipA .55s ease-in-out 12}.snip g+g{animation-name:snipB}.bot.fast .snip{animation-duration:.5s}.fast .snip g{animation-duration:.2s}
 #cut .say{left:auto;right:16px;top:-40px}
 @keyframes brandish{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(15deg)}}@keyframes snipA{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-17deg)}}@keyframes snipB{0%,100%{transform:rotate(5deg)}50%{transform:rotate(17deg)}}
 .frown,.tears{display:none}.sad .smile{display:none}.sad .frown,.sad .tears{display:inline}.bot.sad .snip{animation:none;transform:rotate(64deg)}.sad .snip g{animation:none}.tears circle{animation:tear .6s ease-in infinite}.tears circle+circle{animation-delay:.3s}@keyframes tear{from{transform:translateY(0)}to{transform:translateY(34px);opacity:0}}
@@ -1019,7 +1019,7 @@ const nf = n => n + (n > 1 ? ' fichiers' : ' fichier');
 function bin(back) {
   const a = D.trash.sort((x, y) => y.size - x.size), n = a.length, path = mode === 'path';
   if (pick && !a.includes(pick)) pick = null; if (!n) sure = false;
-  $('tt1').innerHTML = n ? 'Tu pourras gagner<br>' + sz(sum(a)) + ' ' + eur(sum(a)) : 'Corbeille vide'; $('tsub').textContent = n ? nf(n) + ', encore sur ton téléphone' : 'Rien à broyer. Ce que tu jettes attend ici 30 jours.';
+  $('tt1').innerHTML = n ? 'Tu pourras gagner<br>' + sz(sum(a)) + ' ' + eur(sum(a)).replace(' par ', '/') : 'Corbeille vide'; $('tsub').textContent = n ? nf(n) + ', encore sur ton téléphone' : 'Rien à broyer. Ce que tu jettes attend ici 30 jours.';
   $('bseg').hidden = !n; $('bp').setAttribute('aria-pressed', path); $('bl').setAttribute('aria-pressed', !path); $('cut').hidden = !path && n > 0; $('items').hidden = path || !n;
   $('items').innerHTML = path ? '' : a.map((f, i) => `<div class="it row"><i style="${esc(face(f))}"></i><div class="grow"><b>${esc(f.name)}</b><span class="mute">${rest1(f)}</span></div><button data-r="${i}" aria-label="Récupérer ${esc(f.name)}">Récupérer</button></div>`).join('');
   if (path || !n) cutway(back);
@@ -1072,7 +1072,7 @@ $('shred').onclick = async () => {
 function snipAll(q, won) {
   return new Promise(done => {
     const el = $('cut'), { m, bot } = q, lane = el.querySelectorAll('.lane path')[1], L = lane.getTotalLength(), T = Math.min(3200, 700 + m * 260), junk = [...el.querySelectorAll('.junk')], len = junk.map((_, i) => { const y = q.Y(i + 1); let a = 0, z = L; while (z - a > 1) { const c = (a + z) / 2; if (lane.getPointAtLength(c).y < y) a = c; else z = c; } return a; });
-    const bub = document.createElement('div'); bub.className = 'say l'; bot.append(bub); bot.classList.add('fast'); $('tfoot').style.visibility = 'hidden'; $('tt1').textContent = 'Giga n’ Go !'; $('tsub').textContent = 'Gigo découpe tout.';
+    const bub = document.createElement('div'); bub.className = 'say l'; bot.append(bub); bot.classList.add('fast'); lane.style.visibility = 'visible'; $('tfoot').style.visibility = 'hidden'; $('tt1').textContent = 'Giga n’ Go !'; $('tsub').textContent = 'Gigo découpe tout.';
     let i = 0, got = 0, t0 = 0, over = false; const tot = q.sizes.reduce((a, b) => a + b, 0) || 1;
     const end = skip => { if (over) return; over = true; cutting = null; $('tfoot').style.visibility = ''; done(skip); }; cutting = end;
     const tick = t => {
