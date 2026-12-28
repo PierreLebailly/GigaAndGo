@@ -72,6 +72,34 @@ def _(s):
     s.two(120, 30); assert s.zoom() == 1; s.one(90, 350, 320, 355); assert s.t('#name') != n and s.zoom() == 1
 @test('0.1.24', 'deux doigts agrandissent un PDF, puis le réduisent')
 def _(s): s.sort('Documents'); n = s.t('#name'); s.two(40, 100); assert 2 < s.z() < 3; s.one(300, 350, 100, 350); assert s.t('#name') == n; s.two(120, 20); assert s.z() == 1
+def jour(s, go, **x): # une journée déjà commencée, puis on relance la page
+    s.p.evaluate("([g,x])=>{const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');localStorage.etbim=JSON.stringify({log:{[k]:g*1e9},nb:3,seen:3+10*Math.floor(g),...x})}", [go, x])
+    s.p.reload(); s.p.wait_for_function("document.querySelectorAll('#tiles button').length>2"); s.w(300)
+parc = lambda s: s.p.locator('#way').is_visible()
+@test('0.1.25', 'passer un Go ouvre le parcours, Gigo compte chaque Go, puis le tri revient tout seul')
+def _(s):
+    s.sort('Vidéos'); s.js("window.SEEN=[];new MutationObserver(()=>{const b=document.querySelector('.say');b&&SEEN.at(-1)!==b.textContent&&SEEN.push(b.textContent)}).observe(document.body,{subtree:true,childList:true,characterData:true})")
+    s.p.click('#toss'); s.w(700); assert parc(s) and '8 Go' in s.t('#way h1'); s.p.wait_for_selector('#view:visible', timeout=9000); assert s.js('SEEN') == [f'{i} Go' for i in range(9)], s.js('SEEN'); assert s.t('#name') == 'Balade.mp4'
+@test('0.1.25', 'sans passer de Go, le parcours ne s’ouvre pas')
+def _(s): s.sort('Photos'); s.p.click('#toss'); s.w(900); assert not parc(s); s.p.click('#toss'); s.w(900); assert not parc(s)
+@test('0.1.25', 'un petit fichier qui fait passer le Go suffit, et Gigo part du dernier Go')
+def _(s): jour(s, 2.97); s.sort('Photos'); s.p.click('#toss'); s.w(500); assert parc(s) and s.t('.say') == '2 Go'; s.w(1100); assert s.t('.say') == '3 Go'
+@test('0.1.25', 'un très gros ménage reste court')
+def _(s):
+    FILES[0]['size'] = 60 * G
+    try: s.p.reload(); s.w(1500); s.sort('Vidéos'); t = time.time(); s.p.click('#toss'); s.w(500); assert parc(s); s.p.wait_for_selector('#view:visible', timeout=12000); assert time.time() - t < 7.5, time.time() - t
+    finally: FILES[0]['size'] = 8 * G
+@test('0.1.25', 'un seul appui ramène au tri, et le suivant trop rapide ne jette rien')
+def _(s):
+    s.sort('Vidéos'); s.p.click('#toss'); s.w(900); s.p.click('#ynext'); s.js("document.getElementById('toss').click()"); s.w(300); assert len(s.acts()) == 1 and s.t('#name') == 'Balade.mp4'; s.w(500); s.p.click('#toss'); s.w(600); assert len(s.acts()) == 2
+@test('0.1.25', 'Annuler marche pendant le parcours et après, et le Go annulé n’est pas refêté')
+def _(s):
+    s.sort('Vidéos'); s.p.click('#toss'); s.w(900); s.p.click('#tu'); s.w(800); assert not parc(s) and s.t('#name') == 'Film.mp4' and s.js("LOG.filter(x=>x[0]=='restore').length") == 1
+    s.w(600); s.p.click('#toss'); s.w(900); assert not parc(s); s.w(300); s.p.click('#toss'); s.w(900); assert parc(s); s.p.click('#trail', position=dict(x=30, y=300)); s.w(400); assert 'Balade' in s.t('#tt'); s.p.click('#tu'); s.w(800); assert s.t('#name') == 'Balade.mp4'
+@test('0.1.25', 'animations réduites : page fixe, retour par le bouton')
+def _(s): s.p.emulate_media(reduced_motion='reduce'); s.sort('Vidéos'); s.p.click('#toss'); s.w(3500); assert parc(s) and s.t('.say') == '8 Go'; s.p.evaluate('app.back()'); s.w(500); assert s.p.locator('#view').is_visible()
+@test('0.1.25', 'ouvert à la main, le parcours reste ouvert et garde son titre')
+def _(s): jour(s, 1.5); s.p.click('#walk'); s.w(4500); assert parc(s) and s.t('#way h1') == 'Ton parcours' and s.p.locator('#ynext').is_hidden(); s.p.click('#yclose'); s.w(400); assert s.p.locator('#map').is_visible()
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

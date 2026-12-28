@@ -70,7 +70,7 @@ def main():
     tap('^Par dossier', 2); shot('dossiers'); say(text()[:16]); tap('^Par type', 2)
     tap('^Vidéos', 4); shot('videos'); tap('^Trier', 5); shot('video'); tap('^Lire$', 5); shot('video-lue'); say('vidéo', text(), adb('dumpsys audio | grep state:started | tail -1')[-120:])
     tap('^Conférence', 2); adb('input text Nouveau'); time.sleep(1); tap('^Renommer$', 3); say('renommé', faux_drive.D['conference']['name'])
-    tap('^Je jette', 1); shot('fete'); time.sleep(4); say('jeté', faux_drive.D['conference']['trashed'], text()[:8]); adb('input keyevent BACK'); time.sleep(2); shot('apres')
+    tap('^Je jette', 1); shot('fete'); say('parcours', [x for x in text() if 'aujourd' in x or 'Continuer' in x or 'Annuler' in x]); shot('fete2'); time.sleep(6); say('retour', text()[:12]); say('jeté', faux_drive.D['conference']['trashed'], text()[:8]); adb('input keyevent BACK'); time.sleep(2); shot('apres')
     if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Audio', 3); tap('^Trier', 4); tap('^Lire$', 4); shot('son'); say('son', text()); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
     tap('^Documents', 3); tap('^Trier', 4); shot('zip'); tap('^Je garde', 4); time.sleep(3); shot('pdf'); say('pdf', text(), 'copies', adb('run-as '+P+' ls cache')); tap('^Ouvrir', 6); shot('ouvrir'); say('ouvrir', adb('dumpsys activity activities | grep -m1 topResumedActivity')); run(); adb('input keyevent BACK'); time.sleep(1); adb('input keyevent BACK'); time.sleep(2)
