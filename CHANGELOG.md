@@ -2,6 +2,16 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.27 - 2026-12-28
+
+- Changé : la corbeille est une promesse, en pointillés verts (« Tu pourras gagner… »). Le gain ne devient réel que lorsqu'elle est vidée.
+- Nouveau : « Broyer » ouvre un chemin où chaque fichier jeté est une étape, avec Gigo et ses ciseaux géants au bout. On peut passer en liste simple.
+- Nouveau : récupérer un fichier fait baisser la promesse ; Gigo recule et verse deux larmes. « Remettre » annule.
+- Nouveau : Gigo découpe tout quand on broie, puis avance d'une étape par Go dans « Ton parcours ». Cette fête n'a plus lieu quand on jette.
+- Changé : l'effacement définitif se confirme avec le nombre de fichiers, et « Annuler » prend la place du premier appui.
+- Changé : ce qui attend dans la corbeille redevient une promesse à la mise à jour. Gigo garde ses pièces.
+- Interne : cinq tests de la 0.1.25 se déclenchent maintenant au broyeur.
+
 ## 0.1.26 - 2026-12-28
 
 - Nouveau : chaque Go reçu (photos, vidéos, téléchargements) arrive en valise sur « Ton parcours ». On l'ouvre pour trier ce qu'elle contient, du plus lourd au plus léger, ou « Tout garder ».

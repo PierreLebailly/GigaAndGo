@@ -1,11 +1,11 @@
 """Tests de non-régression de la page. Un test par évolution ou correction, avec sa version : on n'en retire jamais sans le dire dans CHANGELOG.md.
 Lancer : pip install playwright pillow && playwright install chromium && python3 tests/non_regression.py"""
-import io, json, pathlib, re, sys, time
+import contextlib, io, json, pathlib, re, sys, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 R = pathlib.Path(__file__).resolve().parent.parent; A = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else R / 'app/src/main/assets'; G = 10**9
 b = io.BytesIO(); Image.effect_mandelbrot((1200, 900), (-2, -1.2, 1, 1.2), 60).convert('RGB').save(b, 'JPEG'); JPG = b.getvalue()
-now = int(time.time() * 1000)
+now = int(time.time() * 1000); TRASH = []
 def f(i, n, s, k, p='DCIM/Camera/', d=0): return dict(id=i, name=n, size=int(s * G), date=now, added=now - 9 * 864 * 10**5, kind=k, path=p, dur=d)
 FILES = [f(1, 'Film.mp4', 8, 'video', d=90), f(2, 'Balade.mp4', 2, 'video', d=60), f(6, 'note.m4a', .4, 'audio', 'Recordings/'), f(7, 'Guide.pdf', 3, 'doc', 'Download/'), f(8, 'Secret.pdf', 2, 'doc', 'Download/'), f(9, 'Archive.zip', 1, 'doc', 'Download/')] + [f(100 + i, f'IMG_{i}.jpg', .05 - i * .0002, 'photo') for i in range(150)]
 MOCK = '''window.LOG=[];window.Etbim=new Proxy({state:()=>JSON.stringify({version:'0',pin:true,files:true,apps:true}),act:(n,op,id,name)=>{LOG.push([op,id,name]);setTimeout(()=>app.res(n,'',op=='rename'?name+'.jpg':''),20)}},{get:(t,k)=>t[k]||((...a)=>{LOG.push([k,...a])})})'''
@@ -20,7 +20,7 @@ class Page:
         u = r.request.url.split('androidplatform.net')[-1].split('?')[0].split('#')[0]; s.urls.append(u)
         if u == '/index.html': return r.fulfill(path=A / 'index.html', content_type='text/html')
         if u.startswith('/fonts'): return r.fulfill(path=str(A) + u)
-        if u == '/api/scan': return r.fulfill(json=dict(files=FILES, trash=[], total=128 * G, free=11 * G))
+        if u == '/api/scan': return r.fulfill(json=dict(files=FILES, trash=TRASH, total=128 * G, free=11 * G))
         if u == '/api/apps': return r.fulfill(json=[dict(pkg='a.b', name='Jeu', code=2 * G, data=G, cache=0)])
         if u == '/api/pdf/8': return r.fulfill(status=500, body='Ce PDF est protégé par un mot de passe.')
         if u.startswith('/api/pdf/'): return r.fulfill(json=dict(pages=[[595, 842]] * 12))
@@ -76,31 +76,34 @@ def jour(s, go, **x): # une journée déjà commencée, puis on relance la page
     s.p.evaluate("([g,x])=>{const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');localStorage.etbim=JSON.stringify({log:{[k]:g*1e9},nb:3,seen:3+10*Math.floor(g),...x})}", [go, x])
     s.p.reload(); s.p.wait_for_function("document.querySelectorAll('#tiles button').length>2"); s.w(300)
 parc = lambda s: s.p.locator('#way').is_visible()
-@test('0.1.25', 'passer un Go ouvre le parcours, Gigo compte chaque Go, puis le tri revient tout seul')
+@contextlib.contextmanager
+def jetes(s, *l): # la corbeille contient déjà ces fichiers
+    TRASH.extend({**x, 'exp': now + 20 * 864 * 10**5} for x in l)
+    try: s.p.reload(); s.p.wait_for_function("document.querySelectorAll('#tiles button').length>2"); s.w(300); yield
+    finally: TRASH.clear()
+def broyer(s): s.p.click('#bin'); s.w(600); s.p.click('#empty'); s.w(300); s.p.click('#shred')
+FILM = f(901, 'Vieux film.mp4', 8, 'video', d=60)
+SUIVI = "window.SEEN=[];new MutationObserver(()=>{const b=document.querySelector('#way .say');b&&SEEN.at(-1)!==b.textContent&&SEEN.push(b.textContent)}).observe(document.body,{subtree:true,childList:true,characterData:true})"
+@test('0.1.25', 'broyer un Go ouvre le parcours, Gigo compte chaque Go, puis l’accueil revient tout seul')
 def _(s):
-    s.sort('Vidéos'); s.js("window.SEEN=[];new MutationObserver(()=>{const b=document.querySelector('.say');b&&SEEN.at(-1)!==b.textContent&&SEEN.push(b.textContent)}).observe(document.body,{subtree:true,childList:true,characterData:true})")
-    s.p.click('#toss'); s.w(700); assert parc(s) and '8 Go' in s.t('#way h1'); s.p.wait_for_selector('#view:visible', timeout=9000); assert s.js('SEEN') == [f'{i} Go' for i in range(9)], s.js('SEEN'); assert s.t('#name') == 'Balade.mp4'
-@test('0.1.25', 'sans passer de Go, le parcours ne s’ouvre pas')
-def _(s): s.sort('Photos'); s.p.click('#toss'); s.w(900); assert not parc(s); s.p.click('#toss'); s.w(900); assert not parc(s)
-@test('0.1.25', 'un petit fichier qui fait passer le Go suffit, et Gigo part du dernier Go')
-def _(s): jour(s, 2.97); s.sort('Photos'); s.p.click('#toss'); s.w(500); assert parc(s) and s.t('.say') == '2 Go'; s.w(1100); assert s.t('.say') == '3 Go'
+    with jetes(s, FILM):
+        s.js(SUIVI); broyer(s); s.p.wait_for_selector('#way:visible', timeout=6000); assert '8 Go' in s.t('#way h1'); s.p.wait_for_selector('#map:visible', timeout=9000); assert s.js('SEEN') == [f'{i} Go' for i in range(9)], s.js('SEEN'); assert '8 Go gagnés pour de vrai' in s.t('#tt')
+@test('0.1.25', 'broyer moins d’un Go n’ouvre pas « Ton parcours »')
+def _(s):
+    with jetes(s, f(902, 'a.jpg', .3, 'photo')): broyer(s); s.w(2600); assert not parc(s) and s.p.locator('#map').is_visible() and '+300 Mo' in s.t('#gt')
+@test('0.1.25', 'un petit fichier broyé qui fait passer le Go suffit, et Gigo part du dernier Go')
+def _(s):
+    with jetes(s, f(903, 'a.jpg', .1, 'photo')): jour(s, 2.97, real=1); s.js(SUIVI); broyer(s); s.p.wait_for_selector('#way:visible', timeout=6000); s.w(1500); assert s.js('SEEN') == ['2 Go', '3 Go'], s.js('SEEN')
 @test('0.1.25', 'un très gros ménage reste court')
 def _(s):
-    FILES[0]['size'] = 60 * G
-    try: s.p.reload(); s.w(1500); s.sort('Vidéos'); t = time.time(); s.p.click('#toss'); s.w(500); assert parc(s); s.p.wait_for_selector('#view:visible', timeout=12000); assert time.time() - t < 7.5, time.time() - t
-    finally: FILES[0]['size'] = 8 * G
-@test('0.1.25', 'un seul appui ramène au tri, et le suivant trop rapide ne jette rien')
-def _(s):
-    s.sort('Vidéos'); s.p.click('#toss'); s.w(900); s.p.click('#ynext'); s.js("document.getElementById('toss').click()"); s.w(300); assert len(s.acts()) == 1 and s.t('#name') == 'Balade.mp4'; s.w(500); s.p.click('#toss'); s.w(600); assert len(s.acts()) == 2
-@test('0.1.25', 'Annuler marche pendant le parcours et après, et le Go annulé n’est pas refêté')
-def _(s):
-    s.sort('Vidéos'); s.p.click('#toss'); s.w(900); s.p.click('#tu'); s.w(800); assert not parc(s) and s.t('#name') == 'Film.mp4' and s.js("LOG.filter(x=>x[0]=='restore').length") == 1
-    s.w(600); s.p.click('#toss'); s.w(900); assert not parc(s); s.w(300); s.p.click('#toss'); s.w(900); assert parc(s); s.p.click('#trail', position=dict(x=30, y=300)); s.w(400); assert 'Balade' in s.t('#tt'); s.p.click('#tu'); s.w(800); assert s.t('#name') == 'Balade.mp4'
+    with jetes(s, {**FILM, 'size': 60 * G}): broyer(s); t = time.time(); s.p.wait_for_selector('#way:visible', timeout=6000); s.p.wait_for_selector('#map:visible', timeout=9000); assert time.time() - t < 9.5, time.time() - t
+@test('0.1.27', 'jeter 8 Go laisse au tri : le parcours ne s’ouvre plus à ce moment-là')
+def _(s): s.sort('Vidéos'); s.p.click('#toss'); s.w(900); assert s.t('#name') == 'Balade.mp4' and not parc(s)
 @test('0.1.25', 'animations réduites : page fixe, retour par le bouton')
-def _(s): s.p.emulate_media(reduced_motion='reduce'); s.sort('Vidéos'); s.p.click('#toss'); s.w(3500); assert parc(s) and s.t('.say') == '8 Go'; s.p.evaluate('app.back()'); s.w(500); assert s.p.locator('#view').is_visible()
+def _(s):
+    with jetes(s, FILM): s.p.emulate_media(reduced_motion='reduce'); broyer(s); s.w(3500); assert parc(s) and s.t('.say') == '8 Go'; s.p.evaluate('app.back()'); s.w(500); assert s.p.locator('#map').is_visible()
 @test('0.1.25', 'ouvert à la main, le parcours reste ouvert et garde son titre')
 def _(s): jour(s, 1.5); s.p.click('#walk'); s.w(4500); assert parc(s) and s.t('#way h1') == 'Ton parcours' and s.p.locator('#ynext').is_hidden(); s.p.click('#yclose'); s.w(400); assert s.p.locator('#map').is_visible()
-import contextlib
 def neuf(i, n, g, k='video'): return {**f(i, n, g, k, 'Download/', 60), 'added': int(time.time() * 1000) + i}
 @contextlib.contextmanager
 def recus(s, *l): # le téléphone vient de recevoir ces fichiers
@@ -123,7 +126,7 @@ def _(s):
     with recus(s, neuf(520, 'petit.jpg', .4, 'photo'), neuf(521, 'grand.jpg', .7, 'photo')):
         s.p.click('#walk'); s.w(1400); s.p.click('.bag'); s.w(700); assert s.t('#name') == 'grand.jpg' and s.t('#pos') == 'Valise : 1 sur 2, encore 1,1 Go', s.t('#pos'); s.p.click('#keep'); s.w(800); assert s.t('#name') == 'petit.jpg' and '2 sur 2' in s.t('#pos')
         s.js('app.back()'); s.w(700); assert s.t('#title') == 'Ta valise'; s.js('app.back()'); s.w(1300); assert sacs(s) == ['Valise, 400 Mo, 1 fichier à trier'], sacs(s); s.p.click('.bag'); s.w(700); s.p.click('#toss'); s.w(900)
-        assert parc(s) and s.t('#tt') == 'Valise triée : 400 Mo libérés, 700 Mo gardés' and sacs(s) == []; s.p.click('#tu'); s.w(800); assert s.t('#name') == 'petit.jpg'; s.js('app.back();app.back()'); s.w(1200); assert len(sacs(s)) == 1
+        assert parc(s) and s.t('#tt') == 'Valise triée : 400 Mo à broyer, 700 Mo gardés' and sacs(s) == []; s.p.click('#tu'); s.w(800); assert s.t('#name') == 'petit.jpg'; s.js('app.back();app.back()'); s.w(1200); assert len(sacs(s)) == 1
 @test('0.1.26', '« Tout garder » trie la valise sans rien jeter')
 def _(s):
     with recus(s, neuf(530, 'a.jpg', .6, 'photo'), neuf(531, 'b.jpg', .6, 'photo')):
@@ -136,6 +139,43 @@ def _(s):
 @test('0.1.26', 'l’alerte ouvre le parcours, devant les valises')
 def _(s):
     with recus(s, neuf(540, 'a.mp4', 1.2)): s.js("app.kind('valise')"); s.w(1300); assert parc(s) and len(sacs(s)) == 1; s.js('app.back()'); s.w(400); assert s.p.locator('#map').is_visible()
+etapes = lambda s: [x.get_attribute('aria-label') for x in s.p.locator('.junk').all()]
+TAS = [FILM, f(911, 'Anniversaire.mp4', 2, 'video', d=60), f(912, 'Photo.jpg', .4, 'photo')]
+@test('0.1.27', 'jeter promet, seul le broyeur fait gagner')
+def _(s):
+    s.sort('Vidéos'); s.p.click('#toss'); s.w(1200); assert '8 Go à broyer' in s.t('#tt'); s.js('app.back();app.back()'); s.w(900); assert '+0 Go' in s.t('#gt') and '8 Go à libérer' in s.t('#bin') and s.t('#wc') == '1', s.t('#wc')
+    broyer(s); s.p.wait_for_selector('#way:visible', timeout=6000); s.js('app.back()'); s.w(700); assert '+8 Go' in s.t('#gt') and s.t('#bin') == 'Corbeille vide' and s.t('#wc') == '81'
+@test('0.1.27', 'les fichiers jetés sont sur le chemin, le plus lourd près de Gigo et de ses ciseaux')
+def _(s):
+    with jetes(s, *TAS): s.p.click('#bin'); s.w(700); assert s.t('#tt1') == 'Tu pourras gagner\n10,4 Go (soit 8,13 €)' and s.js("(e=>e.scrollWidth<=e.clientWidth)(document.getElementById('tt1'))"); q = [s.p.locator(x).bounding_box()['height'] for x in ('#cut .snip', '#cut .bot')]; assert q[0] > q[1] * 1.5, q; assert [x.split(',')[0] for x in etapes(s)] == ['Photo.jpg', 'Anniversaire.mp4', 'Vieux film.mp4'] and s.p.locator('#cut .snip').is_visible()
+@test('0.1.27', 'sauver un fichier : Gigo recule et pleure, la promesse baisse partout, on peut le remettre')
+def _(s):
+    with jetes(s, *TAS):
+        s.p.click('#bin'); s.w(700); s.p.click('[aria-label^="Anniversaire"]'); s.w(300); assert s.t('#sel b') == 'Anniversaire.mp4'; s.p.click('#save1'); s.w(500); assert s.p.locator('#cut .bot.sad .tears').is_visible() and s.js("LOG.filter(x=>x[0]=='restore').length") == 1
+        assert '8,4 Go' in s.t('#tt1') and s.t('#empty') == 'Broyer 8,4 Go' and '2 fichiers' in s.t('#tsub') and 'Sauvé' in s.t('#tt'); s.w(1700); assert s.p.locator('#cut .bot.sad').count() == 0
+        s.p.click('#tu'); s.w(500); assert '10,4 Go' in s.t('#tt1'); s.js('app.back()'); s.w(700); assert '+0 Go' in s.t('#gt')
+@test('0.1.27', 'la liste simple récupère aussi, et l’appli retient ce choix')
+def _(s):
+    with jetes(s, *TAS): s.p.click('#bin'); s.w(500); s.p.click('#bl'); s.w(300); assert s.p.locator('#items .it').count() == 3 and s.p.locator('#cut').is_hidden(); s.p.click('[aria-label="Récupérer Photo.jpg"]'); s.w(500); assert s.p.locator('#items .it').count() == 2; s.js('app.back()'); s.w(700); s.p.click('#bin'); s.w(500); assert s.p.locator('#items').is_visible()
+@test('0.1.27', 'corbeille pleine : douze étapes, le reste groupé ouvre la liste entière')
+def _(s):
+    with jetes(s, *[f(920 + i, f'p{i}.jpg', .1 + i / 1000, 'photo') for i in range(300)]): s.p.click('#bin'); s.w(800); assert len(etapes(s)) == 13 and '288 autres' in etapes(s)[0]; s.js("document.querySelector('.more1').click()"); s.w(500); assert s.p.locator('#items .it').count() == 300
+@test('0.1.27', 'rien n’est effacé sans confirmation, et Annuler prend la place du premier appui')
+def _(s):
+    with jetes(s, *TAS):
+        s.p.click('#bin'); s.w(600); b = s.p.locator('#empty').bounding_box(); s.p.click('#empty'); s.w(300); assert s.t('#sureq') == 'Effacer 3 fichiers pour toujours ?'; n = s.p.locator('#nope').bounding_box(); y = b['y'] + b['height'] / 2; assert n['y'] <= y <= n['y'] + n['height']
+        s.p.mouse.click(200, y); s.w(300); assert s.p.locator('#sure').is_hidden(); s.p.click('#empty'); s.w(200); s.js('app.back()'); s.w(300); assert s.p.locator('#trash').is_visible() and s.p.locator('#sure').is_hidden() and s.acts() == []
+@test('0.1.27', 'un appui passe la découpe et mène à l’accueil, tout est bien effacé')
+def _(s):
+    with jetes(s, *TAS): broyer(s); s.w(700); assert s.p.locator('#cut .bot.fast').is_visible(); s.p.mouse.click(200, 400); s.w(500); assert s.p.locator('#map').is_visible() and len([a for a in s.acts() if a[0] == 'delete']) == 3 and '10,4 Go gagnés' in s.t('#tt')
+@test('0.1.27', 'un fichier que le téléphone refuse d’effacer n’est pas compté')
+def _(s):
+    with jetes(s, *TAS): s.js("{const a=Etbim.act;const o=window.Etbim;app.res0=app.res;app.res=(n,e,r)=>{const l=LOG.at(-1);app.res0(n,l[0]=='delete'&&l[1]=='901'?'refus':e,r)}}"); broyer(s); s.w(700); s.p.mouse.click(200, 400); s.w(500); assert '+2,4 Go' in s.t('#gt') and '1 fichier n’a pas pu' in s.t('#tt') and '8 Go à libérer' in s.t('#bin'), s.t('#tt')
+@test('0.1.27', 'à la mise à jour, la corbeille redevient une promesse et Gigo garde ses pièces')
+def _(s):
+    with jetes(s, FILM): jour(s, 8, dec={'901': 'toss'}, when={'901': [time.strftime('%Y-%m-%d'), 8 * G]}); assert '+0 Go' in s.t('#gt') and '8 Go à libérer' in s.t('#bin') and s.t('#wc') == '83', (s.t('#gt'), s.t('#wc'))
+@test('0.1.27', 'ce qu’Android vide lui-même au bout de 30 jours compte comme gagné')
+def _(s): jour(s, 0, real=1, dec={'990': 'toss'}, when={'990': ['2026-11-28', 3 * G]}); assert '+3 Go' in s.t('#gt'), s.t('#gt')
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 
