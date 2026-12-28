@@ -12,6 +12,7 @@ import android.graphics.ImageDecoder;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -153,9 +154,22 @@ public class MainActivity extends Activity {
         if (!h.isEmpty()) js("app.kind('" + h.substring(1) + "')");
     }
 
+    private boolean asking;
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] what, int[] res) {
+        super.onRequestPermissionsResult(code, what, res);
+        if (code == 9) js("app.eve(" + Evening.allowed(this) + ")");
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        Evening.schedule(this);
+        if (asking) {
+            asking = false;
+            js("app.eve(" + Evening.allowed(this) + ")");
+        }
         if (ready) js("app.resume()");
     }
 
@@ -229,7 +243,8 @@ public class MainActivity extends Activity {
             ready = true;
             return "{\"version\":" + JSONObject.quote(version()) + ",\"pin\":" + widgets().isRequestPinAppWidgetSupported()
                     + ",\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this)
-                    + ",\"talk\":" + getSystemService(android.view.accessibility.AccessibilityManager.class).isTouchExplorationEnabled() + "}";
+                    + ",\"talk\":" + getSystemService(android.view.accessibility.AccessibilityManager.class).isTouchExplorationEnabled()
+                    + ",\"notif\":" + Evening.allowed(MainActivity.this) + "}";
         }
 
         private String version() {
@@ -261,6 +276,28 @@ public class MainActivity extends Activity {
         }
 
         /** Propose de poser le widget sur l'écran d'accueil. */
+        @JavascriptInterface
+        public void recap(String json) {
+            Evening.prefs(MainActivity.this).edit().putString("jour", json).apply();
+        }
+
+        /** L'heure de l'alerte du soir, ou rien pour l'éteindre. */
+        @JavascriptInterface
+        public void evening(String at) {
+            Evening.set(MainActivity.this, at);
+            if (at.isEmpty()) return;
+            ui.post(() -> {
+                if (Evening.allowed(MainActivity.this)) js("app.eve(true)");
+                else if (Build.VERSION.SDK_INT >= 33 && !Evening.prefs(MainActivity.this).getBoolean("demande", false)) {
+                    Evening.prefs(MainActivity.this).edit().putBoolean("demande", true).apply();
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9);
+                } else { // déjà refusé : seul le réglage d'Android peut changer ça
+                    asking = launch(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                    if (!asking) js("app.eve(false)");
+                }
+            });
+        }
+
         @JavascriptInterface
         public void pin() {
             ui.post(() -> widgets().requestPinAppWidget(bim(), null, null));

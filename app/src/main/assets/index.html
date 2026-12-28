@@ -233,6 +233,17 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #way.fete:not([hidden])~#toast{top:auto;bottom:84px;right:16px}
 .say{position:absolute;left:calc(100% + 10px);top:12px;white-space:nowrap;padding:5px 13px 6px;border-radius:12px;background:var(--ink);color:var(--bg);font-family:var(--head);font-weight:var(--wh);font-size:19px;font-variant-numeric:tabular-nums}.say.l{left:auto;right:calc(100% + 10px)}
 .bit{position:absolute;width:15px;height:15px;margin:-7px;border-radius:4px;box-shadow:inset 0 -3px 0 #00000026;pointer-events:none}
+/* Les valises : ce que le téléphone a reçu */
+.bag{position:absolute;width:88px;height:74px;margin:-40px 0 0 -44px;padding:0;background:none;color:#fff}
+.bag svg,#bagn svg{display:block;width:100%;height:100%;overflow:visible}
+.bag span{position:absolute;left:0;right:0;top:27px;text-align:center;font-family:var(--head);font-weight:var(--wh);font-size:19px;line-height:1;color:var(--k);font-variant-numeric:tabular-nums}.bag small{display:block;margin-top:4px;font-size:12px;font-weight:var(--wb)}
+#way.fete .bag{display:none}
+#bagn{display:flex;align-items:center;gap:4px;font-weight:var(--wh);font-size:16px;flex:none}#bagn svg{width:26px;height:22px}#bagn[hidden]{display:none}
+#ask{flex:none;padding:16px 0;display:grid;gap:10px;border-top:2px solid var(--line);position:relative;z-index:2;background:var(--bg)}#ask b{font-size:18px}#ask .row{gap:10px}#ask .row button{flex:1;min-height:52px}#ask[hidden]{display:none}
+#way:not([hidden])~#toast{top:auto;bottom:16px;right:16px}#way:has(#ask:not([hidden]))~#toast{bottom:176px}
+#pop .eve{display:flex;flex-wrap:wrap;align-items:center;min-height:52px;padding:0 12px;gap:12px;font-weight:var(--wb)}#pop .eve label{padding:0;min-height:48px;flex:1;background:none!important}#pop .eve svg{width:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#pop #eon{border-radius:14px;width:44px;height:26px;border:0;background:var(--mute);position:relative}#pop #eon::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}#pop #eon:checked{border:0;background:var(--cta)}#pop #eon:checked::after{left:21px}
+#pop #eat{order:3;border-radius:10px;width:calc(100% - 34px);margin:0 0 6px 34px!important;height:44px;margin:0;padding:0 8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 /* Jeu : tout a une épaisseur et s'enfonce sous le doigt */
 [data-style=jeu]{
 & .cta,& .hot,& .ok,& .soft,& .up,& #keep,& #aset,& #ogo,& .ico,& #pill,& .it button,& #toast button,& .msg button{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}
@@ -279,11 +290,12 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="topb">
 <div class="row head"><button class="ico" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="title"></h1><div class="mute" id="sub"></div></div></div>
 <div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
+<button class="soft" id="all" hidden>Tout garder</button>
 <button class="cta" id="sort">Trier du plus gros au plus petit</button>
 </div>
 <div id="tiles" class="sc"></div>
 <div class="foot">
-<button id="walk" aria-label="Ton parcours"><span class="road" aria-hidden="true"><b></b><span id="dots"></span><span class="bot" id="wb"></span></span><span class="flag" id="wf"></span><span class="purse"><span class="coin" aria-hidden="true"></span><span id="wc"></span></span></button>
+<button id="walk" aria-label="Ton parcours"><span class="road" aria-hidden="true"><b></b><span id="dots"></span><span class="bot" id="wb"></span></span><span id="bagn" hidden></span><span class="flag" id="wf"></span><span class="purse"><span class="coin" aria-hidden="true"></span><span id="wc"></span></span></button>
 <div class="row"><button class="grow" id="won" aria-describedby="gt"><span class="mute" id="gl">Gagné et perdu aujourd’hui</span><span class="big" id="gt"></span><span class="duo" id="gd" aria-hidden="true"></span></button><button class="soft" id="bin"></button></div>
 </div>
 </section>
@@ -338,6 +350,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="row head"><button class="ico" id="yclose" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Ton parcours</h1><div class="mute" id="ys"></div></div></div>
 </div>
 <div id="trail" class="sc"></div>
+<div id="ask" hidden><b>Gigo te prévient le soir ?</b><span class="mute">Une seule alerte par jour, vers 20 h, et seulement s’il s’est passé quelque chose.</span><div class="row"><button class="soft" id="eno">Non merci</button><button class="cta" id="eyes">Oui</button></div></div>
 <p id="ylive" class="vh" role="status"></p>
 <button class="cta" id="ynext" hidden>Continuer</button>
 </section>
@@ -361,6 +374,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <button id="mp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c8 0 12-1 12-4.500S6 12 6 8.500 10 4 18 4"/></svg>Ton parcours</button>
 <button id="mw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7l-5.4 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Vos gains</button>
 <button id="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM17 14v6M14 17h6"/></svg>Ajouter à l’accueil</button>
+<div class="eve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><label for="eon">Alerte du soir</label><input type="time" id="eat" aria-label="Heure de l’alerte" hidden><input type="checkbox" role="switch" id="eon"></div>
 <fieldset id="styles"><legend class="mute">Style</legend>
 <label><svg class="sw" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#fff" stroke="#a49fbb" stroke-width="1"/><rect x="6" y="6" width="14" height="13" rx="2" fill="#ff6f61"/><rect x="21.5" y="6" width="8.500" height="13" rx="2" fill="#b79cff"/><rect x="6" y="20.500" width="9" height="9.500" rx="2" fill="#ffc93c"/><rect x="16.500" y="20.500" width="13.500" height="9.500" rx="2" fill="#3ddc97"/></svg>Jeu<input type="radio" name="st" value="jeu"></label>
 <label><svg class="sw" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#faf9f5" stroke="#a49fbb" stroke-width="1"/><rect x="6" y="6" width="14" height="13" rx="2" fill="#cc785c"/><rect x="21.5" y="6" width="8.500" height="13" rx="2" fill="#181715"/><rect x="6" y="20.500" width="9" height="9.500" rx="2" fill="#e8a55a"/><rect x="16.500" y="20.500" width="13.500" height="9.500" rx="2" fill="#5db8a6"/></svg>Crème<input type="radio" name="st" value="creme"></label>
@@ -396,7 +410,8 @@ let nav = { s: 'start', by: 'type', g: null, y: 0 }, cur = null, last = null, bu
 // « gone » : ajouts d'un jour effacés depuis pour de bon, qui restent perdus ce jour-là.
 let fest = ['', 0], log = {}, when = {}, gone = {}, old = 0, nb = 0, seen = null;
 try { const o = JSON.parse(localStorage.getItem('etbim') || '{}'); dec = o.dec || {}; log = o.log || {}; fest = o.fest || fest; when = o.when || {}; gone = o.gone || {}; nb = o.nb ?? Object.keys(when).length; seen = o.seen ?? null; old = o.log ? o.old || 0 : o.purged || 0; } catch { }
-const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ fest, dec, log, when, gone, old, nb, seen })); } catch { } };
+let bagTap = false;
+const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ fest, dec, log, when, gone, old, nb, seen })); } catch { } recap(); };
 const key = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const add = (id, size, d) => { log[d] = (log[d] || 0) + size; when[id] = [d, size]; nb++; };
 const unwin = id => { const w = when[id]; if (!w) return; nb = Math.max(0, nb - 1); log[w[0]] = (log[w[0]] || 0) - w[1]; if (log[w[0]] < 1) delete log[w[0]]; delete when[id]; };
@@ -409,6 +424,40 @@ const born = f => f.added ? key(new Date(f.added)) : '';
 /** Ce que le téléphone a pris jour après jour : tous les fichiers ajoutés, même s'ils ont été jetés ensuite. */
 function losses() { const m = { ...gone }; for (const f of D.files.concat(D.trash)) { const d = born(f); if (d) m[d] = (m[d] || 0) + f.size; } return m; }
 const gain = () => old + Object.values(log).reduce((a, b) => a + b, 0);
+
+// --- Les valises : chaque Go reçu (photo, vidéo, téléchargement) attend d'être trié. Un fichier n'est jamais coupé en deux.
+const dawn = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+let V = { since: dawn(), bags: [], eve: null };
+try { V = { ...V, ...JSON.parse(localStorage.getItem('etbim-valises') || '{}') }; } catch { }
+const keepV = () => { try { localStorage.setItem('etbim-valises', JSON.stringify(V)); } catch { } };
+const inBag = b => { const s = new Set(b.ids); return D.files.filter(f => s.has(f.id)); }, left = b => inBag(b).filter(f => !dec[f.id]);
+const bags = () => (V.bags).map(b => ({ b, f: left(b) })).filter(x => x.f.length);
+const loose = () => { const got = new Set(V.bags.flatMap(b => b.ids)); return D.files.filter(f => f.added >= V.since && !dec[f.id] && !got.has(f.id)); };
+/** Range les nouveaux fichiers : une valise dès qu'il y en a pour 1 Go, trois au plus, la dernière prend la suite. */
+function pack() {
+  V.bags = V.bags.filter(b => left(b).length); let box = [];
+  for (const f of loose().sort((a, b) => a.added - b.added)) {
+    box.push(f); if (sum(box) < 999.5e6) continue;
+    const ids = box.map(x => x.id), e = V.bags[2]; box = [];
+    if (e) { e.ids.push(...ids); e.d = key(); e.seen = false; } else V.bags.push({ id: Date.now() + '-' + ids[0], d: key(), ids });
+  }
+  keepV(); recap();
+}
+/** Ce qu'il faut à Android pour composer l'alerte du soir sans ouvrir l'appli. */
+function recap() { const n = bags().filter(x => x.b.d === key()), a = n.flatMap(x => x.f), l = loose(); N.recap(JSON.stringify({ day: key(), gain: Math.round(today()), bags: n.length, size: sum(a), files: a.length, loose: sum(l), looseN: l.length, at: Date.now(), since: V.since })); }
+const CASE = '<svg viewBox="0 0 88 74" aria-hidden="true"><path d="M30 18V10a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8" fill="none" stroke="var(--mt)" stroke-width="6"/><rect x="4" y="16" width="80" height="56" rx="13" fill="var(--doc)"/><path d="M4 62v-3a13 13 0 0 0 13 6h54a13 13 0 0 0 13-6v0a13 13 0 0 1-13 13H17A13 13 0 0 1 4 62z" opacity=".16"/><path d="M13 16h6v56h-6zM69 16h6v56h-6z" opacity=".08"/></svg>';
+const files = n => n + (n > 1 ? ' fichiers' : ' fichier'), cases = n => n + (n > 1 ? ' valises' : ' valise') + ' à trier';
+function openBag(b) { const f = left(b)[0]; if (!f || busy) return; b.n ||= b.ids.length; Object.assign(nav, { by: 'bag', g: b.id, y: 0 }); open(f); }
+/** Plus rien à décider dans la valise : on dit ce qui est parti et ce qui reste, sans juger. */
+function closeBag(u) {
+  const b = V.bags.find(x => x.id === nav.g), k = b ? sum(inBag(b).filter(f => dec[f.id] === 'keep')) : 0, g = b ? b.ids.reduce((t, i) => t + (dec[i] === 'toss' && when[i] ? when[i][1] : 0), 0) : 0;
+  recap(); go({ s: 'way', by: 'type', g: null, from: 'bag', y: 0 });
+  say('Valise triée : ' + [g && sz(g) + ' libérés', k && sz(k) + ' gardés'].filter(Boolean).join(', '), u); if (V.eve === null) $('ask').hidden = false;
+}
+// L'alerte du soir : éteinte tant qu'on n'a pas dit oui
+const evening = on => { V.eve = on ? V.at || '20:00' : ''; keepV(); $('ask').hidden = true; N.evening(V.eve); eve(); };
+const eve = () => { const on = !!V.eve && JSON.parse(N.state()).notif !== false; $('eon').checked = on; $('eat').hidden = !on; $('eat').value = V.eve || V.at || '20:00'; };
+app.eve = ok => { if (ok) { say('C’est noté : une alerte par jour, vers ' + V.eve.replace(':', ' h ').replace(' 00', '') + '.'); recap(); } else { V.eve = ''; keepV(); N.evening(''); say('Android bloque les alertes de Giga n’ Go. Tu peux les autoriser dans les réglages du téléphone.'); } eve(); };
 
 // --- Dialogue avec Android
 const wait = {}; let nn = 0;
@@ -429,9 +478,9 @@ async function load() {
     for (const id in dec) if (dec[id] === 'toss' && here.has(+id)) { unwin(id); delete dec[id]; } else if (!here.has(+id) && !inBin.has(+id)) { delete dec[id]; delete when[id]; }
     // Fichiers jetés avant le suivi par jour : la date de corbeille se déduit de l'échéance à 30 jours
     for (const f of D.trash) if (dec[f.id] === 'toss' && !when[f.id]) add(f.id, f.size, key(new Date(f.exp ? f.exp - 30 * 864e5 : Date.now())));
-    save();
+    save(); pack();
   } catch (e) { say('Lecture du disque impossible : ' + e.message); }
-  if (nav.s === 'start') go({ s: 'map' }); else if (nav.s === 'map') map(); else if (nav.s === 'trash') bin(); else if (nav.s === 'wins') wins();
+  if (nav.s === 'start') { go({ s: 'map' }); if (bagTap) { bagTap = false; go({ s: 'way', from: 'map' }); } } else if (nav.s === 'way' && !party1 && $('ask').hidden) way(); else if (nav.s === 'map') map(); else if (nav.s === 'trash') bin(); else if (nav.s === 'wins') wins();
   if (ok.apps) { try { apps = (await get('/api/apps')).map(a => ({ ...a, size: a.code + a.data + a.cache })).sort((a, b) => b.size - a.size); } catch { apps = null; }
     if (nav.s === 'perm' && apps) { go({ s: 'map' }); say('C’est bon, tes applis sont là.'); } else if (nav.s === 'map') map(); else if (nav.s === 'app') { const a = apps?.find(x => x.pkg === curA.pkg); if (a) openApp(a); else if (apps) go({ s: 'map' }); }
     if (apps && chore) tidied(); }
@@ -450,7 +499,7 @@ async function edited() {
   if (copy) say('Copie modifiée enregistrée (' + sz(copy.size) + '). Tu peux jeter l’original.');
 }
 app.resume = () => { if (editing && nav.s === 'view') { edited(); return; } editing = null; if (['start', 'map', 'trash', 'app', 'wins', 'perm', 'way'].includes(nav.s)) load(); };
-app.kind = k => { shut(); if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, y: 0 }); };
+app.kind = k => { shut(); if (k === 'valise') { if (!$('splash').hidden) $('splash').click(); if (nav.s === 'start') { bagTap = true; return; } if (!busy) go({ s: 'way', by: 'type', g: null, y: 0, from: 'map' }); load(); return; } if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, y: 0 }); };
 app.back = () => {
   if (!$('splash').hidden) { $('splash').click(); return true; }
   if (!$('pop').hidden) { shut(); return true; }
@@ -460,6 +509,7 @@ app.back = () => {
   if (nav.s === 'perm') { go({ s: 'map' }); return true; }
   if (['view', 'app', 'trash'].includes(nav.s)) { leave({ s: 'map' }); return true; }
   if (nav.s === 'map' && nav.g && nav.by === 'own') { Object.assign(nav, { by: 'type', g: 'app', y: 0 }); openApp(curA); return true; }
+  if (nav.s === 'map' && nav.g && nav.by === 'bag') { go({ s: 'way', by: 'type', g: null, y: 0, from: 'map' }); return true; }
   if (nav.s === 'map' && nav.g && nav.by === 'day') { go({ s: 'wins', by: 'type', g: null, y: 0, from: 'map' }); return true; }
   if (nav.s === 'map' && nav.g) { leave({ g: null }); return true; }
   return false;
@@ -493,7 +543,7 @@ const isApp = () => nav.g === 'app';
 const COMMON = /^(google|photos?|camera|appareil|files|fichiers|android|galerie|gallery|video|vidéos?|music|musique|mobile|mail|chat|free|orange|pixel|download)$/i;
 const word = a => (a.name.split(/[^\p{L}\d]+/u).find(w => w.length > 3 && !COMMON.test(w)) || '').toLowerCase();
 const owned = a => { const w = word(a), known = new Set((apps || []).map(x => x.pkg)); return D.files.filter(f => f.own === a.pkg || ('/' + f.path).includes('/' + a.pkg + '/') || (!known.has(f.own) && w && f.path.toLowerCase().split('/').some(p => p.split(/[^\p{L}\d]+/u).includes(w)))); };
-const group = (g = nav.g) => nav.by === 'own' ? owned(curA) : nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
+const group = (g = nav.g) => nav.by === 'bag' ? inBag(V.bags.find(b => b.id === g) || { ids: [] }) : nav.by === 'own' ? owned(curA) : nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
 function root() {
   let t;
   if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: k, sh: k, key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, y: 0 }) }));
@@ -511,14 +561,14 @@ function root() {
 let acts = [];
 function map() {
   const r = !nav.g, shown = isApp() ? apps || [] : r ? [] : group();
-  $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r;
+  $('all').hidden = r || nav.by !== 'bag' || !group().some(f => !dec[f.id]); $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r;
   $('bt').setAttribute('aria-pressed', nav.by === 'type'); $('bf').setAttribute('aria-pressed', nav.by !== 'type');
   if (r) {
     $('title').innerHTML = sz(D.free) + ' libres' + (D.total ? ` <small>(${Math.round(D.free / D.total * 100)} %)</small>` : '');
     const sys = D.total - D.free - sum(D.files) - sum(D.trash) - (apps ? sum(apps) : 0);
     $('sub').textContent = 'sur ' + sz(D.total) + (apps && sys > 0 ? ', système masqué (' + sz(sys) + ')' : '');
   } else {
-    $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.g;
+    $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.by === 'bag' ? 'Ta valise' : nav.g;
     $('sub').textContent = shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
     $('sort').hidden = isApp() || !group().some(f => !dec[f.id]);
   }
@@ -645,7 +695,7 @@ function go(p) {
   Object.assign(nav, p); sure = false;
   shut(); for (const s of ['start', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
   if (nav.s !== 'view') drop();
-  if (nav.s !== 'way') unfete();
+  if (nav.s !== 'way') { unfete(); $('ask').hidden = true; }
   if (nav.s === 'map') map();
   if (nav.s === 'trash') bin();
   if (nav.s === 'wins') wins();
@@ -656,6 +706,7 @@ function go(p) {
 $('allow').onclick = () => N.ask('files');
 $('back').onclick = app.back; $('bin').onclick = () => go({ s: 'trash' });
 $('bt').onclick = () => go({ by: 'type', g: null }); $('bf').onclick = () => go({ by: 'folder', g: null });
+$('all').onclick = () => { if (busy) return; for (const f of group()) dec[f.id] ||= 'keep'; save(); closeBag(); };
 $('sort').onclick = () => { const f = group().find(f => !dec[f.id]); if (f) open(f); };
 $('close').onclick = $('aclose').onclick = $('tclose').onclick = () => leave({ s: 'map' });
 
@@ -753,7 +804,7 @@ function open(f) {
   else msg('Document sans aperçu');
   const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => x.size <= f.size) || rest[0], u = $('under');
   u.hidden = !n; if (n) { const pic = n.kind === 'video' || n.kind === 'photo'; u.style.setProperty('--c', pic ? 'var(--vup)' : `var(--${n.kind})`); u.style.backgroundImage = pic ? `url(/thumb/${n.id}?${n.date})` : 'none'; }
-  $('pos').textContent = dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? 'Le plus gros encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
+  $('pos').textContent = nav.by === 'bag' && !dec[f.id] ? 'Valise : ' + (group().length - q.length + 1) + ' sur ' + group().length + ', encore ' + sz(sum(q)) : dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? 'Le plus gros encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
   pill();
   $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(f.date), f.dir].join(', ');
 }
@@ -771,7 +822,7 @@ function toCoin() {
   e.animate([{ transform: 'scale(.4)' }, { transform: 'translate(30px,-60px) scale(2)', offset: .35, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: `translate(${dx}px,${dy}px) scale(.9)` }], { duration: 650, fill: 'forwards' }).finished.then(() => { e.remove(); bump1(); }, () => e.remove());
 }
 const bump1 = () => { const p = $('pill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); };
-function next(u) { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else { go({ s: 'map', y: 0 }); say('Tout est trié ici. Bravo !', u); } }
+function next(u) { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else if (nav.by === 'bag') closeBag(u); else { go({ s: 'map', y: 0 }); say('Tout est trié ici. Bravo !', u); } }
 // La carte s'envole du côté choisi
 function out(d) {
   if (film) N.fly(d);
@@ -932,7 +983,7 @@ function party(before, after, line, kind) {
 }
 app.touch = () => ending?.(); // un doigt sur la vidéo : on lui rend la place tout de suite
 async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); unwin(f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
-$('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) open(g); } catch (e) { say(e.message); } busy = false; };
+$('tu').onclick = async () => { if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) { const b = nav.s === 'way' && !party1 && V.bags.find(b => b.ids.includes(g.id)); if (b) Object.assign(nav, { by: 'bag', g: b.id, y: 0 }); open(g); } } catch (e) { say(e.message); } busy = false; };
 let tm; function say(t, u) { $('tt').textContent = t; $('tu').hidden = !u; $('toast').classList.toggle('undo', !!u); $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, u ? 6000 : 4000); }
 
 // --- Corbeille
@@ -1019,7 +1070,7 @@ function walk() {
   const n = pieces(), q = n % STEP / STEP, e = $('walk').querySelector('.road'), put = v => { e.style.setProperty('--q', v); e.style.setProperty('--p', v * 100 + '%'); };
   $('wc').textContent = n.toLocaleString('fr-FR'); $('wf').textContent = Math.floor(n / STEP) + 1; $('walk').setAttribute('aria-label', 'Ton parcours : ' + n + (n > 1 ? ' pièces' : ' pièce') + ', prochaine étape ' + (Math.floor(n / STEP) + 1));
   if (walked !== null && n > walked) { put(Math.floor(n / STEP) > Math.floor(walked / STEP) ? 0 : walked % STEP / STEP); void $('wb').offsetWidth; $('wb').classList.remove('go'); void $('wb').offsetWidth; $('wb').classList.add('go'); requestAnimationFrame(() => put(q)); } else put(q);
-  walked = n;
+  walked = n; const v = bags().length; $('bagn').hidden = !v; $('bagn').innerHTML = v ? CASE + v : ''; if (v) $('walk').setAttribute('aria-label', $('walk').getAttribute('aria-label') + ', ' + cases(v));
 }
 /** Le grand chemin : il se dessine jusqu'à la dernière étape vue, puis s'étire sous les pas du bonhomme. */
 let party1 = null;
@@ -1038,11 +1089,20 @@ function way() {
   const from = Math.max(0, Math.floor(Math.floor(was / STEP) / 10) * 10 - 10), to = Math.ceil((now + 6) / 10) * 10, GAP = 92, TOP = 74;
   const Y = i => TOP + 40 + (i - from) * GAP + (Math.floor((i - from - 1) / 10) + 1) * 64, X = i => W / 2 + Math.sin(i * .95) * Math.min(96, W * .25);
   $('ys').textContent = 'Gigo a ' + n + (n > 1 ? ' pièces' : ' pièce') + ', encore ' + (STEP - n % STEP) + ' avant l’étape ' + (now + 1);
+  { const v = bags().length; if (!f && v) $('ys').textContent = cases(v) + ', ' + n + (n > 1 ? ' pièces' : ' pièce'); }
   let d = `M${X(from)} ${Y(from)}`; for (let i = from + 1; i <= to; i++) { const a = Y(i - 1), b = Y(i), m = (a + b) / 2; d += `C${X(i - 1)} ${m} ${X(i)} ${m} ${X(i)} ${b}`; }
   const H = Y(to) + 70; let h = `<svg class="lane" width="${W}" height="${H}" aria-hidden="true"><path d="${d}"/><path d="${d}"/></svg>`;
   for (let i = from; i < to; i += 10) h += `<div class="lvl ${i / 10 > now / 10 ? 'no' : ''}" style="top:${i === from ? 0 : Y(i) + 46}px"><span>Niveau ${i / 10 + 1}</span><span>${(i + 10) * STEP} pièces</span></div>`;
   for (let i = from; i <= to; i++) h += `<div class="stop ${i && i % 5 === 0 ? 'big1' : ''}" style="left:${X(i)}px;top:${Y(i)}px">${i || '★'}</div>`;
   el.innerHTML = `<div style="position:relative;height:${H}px">${h}<div class="bot" style="width:66px;height:60px;margin:-88px 0 0 -33px;transition:none">${BOT}</div></div>`;
+  // Les valises attendent à côté du chemin, devant Gigo, sans le barrer
+  if (!f) bags().forEach(({ b, f: l }, j) => {
+    const i = now + 1 + j, e = document.createElement('button'); e.className = 'bag'; e.style.left = X(i) + (X(i) > W / 2 ? -90 : 90) + 'px'; e.style.top = Y(i) + 'px';
+    e.innerHTML = CASE + `<span>${sz(sum(l))}<small>${files(l.length)}</small></span>`; e.setAttribute('aria-label', 'Valise, ' + sz(sum(l)) + ', ' + files(l.length) + ' à trier'); e.onclick = () => openBag(b);
+    el.firstChild.append(e); if (!b.seen && !calm.matches) e.animate([{ transform: 'translateY(-240px) rotate(-12deg)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .55, easing: 'ease-out' }, { transform: 'translateY(-26px) rotate(5deg)', offset: .75, easing: 'ease-in' }, { transform: 'none' }], { duration: 800, delay: 250 + j * 160, fill: 'backwards', easing: 'ease-in' });
+    b.seen = true;
+  });
+  if (!f) keepV();
   const lane = el.querySelectorAll('.lane path')[1], bot = el.querySelector('.bot'), L = lane.getTotalLength(), len = [0];
   // Longueur du chemin jusqu'à chaque étape
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path'); for (let i = from + 1; i <= to; i++) { const a = Y(i - 1), b = Y(i), m = (a + b) / 2; probe.setAttribute('d', `M${X(i - 1)} ${a}C${X(i - 1)} ${m} ${X(i)} ${m} ${X(i)} ${b}`); len.push(len[i - from - 1] + probe.getTotalLength()); }
@@ -1072,6 +1132,7 @@ function way() {
     };
     requestAnimationFrame(run); return;
   }
+  if (!calm.matches && nav.from === 'bag') { nav.from = ''; bot.querySelector('svg').animate(LEAPS[0], { duration: 800, easing: 'ease-in-out' }); }
   if (calm.matches || b === a) return;
   bot.classList.add('go'); bot.querySelector('svg').style.animationIterationCount = 'infinite';
   const t0 = performance.now(), T = Math.min(3500, 900 + (b - a) * 3), tick = t => { if (!bot.isConnected || nav.s !== 'way') return; const k = Math.min(1, Math.max(0, t - t0 - 350) / T), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; q = put(a + (b - a) * e); light2(k < 1 ? was + (n - was) * e : n); el.scrollTop = q.y - el.clientHeight * .5; if (k < 1) requestAnimationFrame(tick); else bot.classList.remove('go'); };
@@ -1085,17 +1146,19 @@ $('yclose').onclick = () => { if (party1) { resume1(); return; } if (nav.from ==
 // --- Menu et style
 const root1 = document.documentElement;
 function shut() { $('pop').hidden = $('veil').hidden = true; $('menu').setAttribute('aria-expanded', false); bars(); }
-$('menu').onclick = () => { if (!$('pop').hidden) { shut(); return; } $('pop').hidden = $('veil').hidden = false; $('menu').setAttribute('aria-expanded', true); bars(); };
+$('menu').onclick = () => { if (!$('pop').hidden) { shut(); return; } $('pop').hidden = $('veil').hidden = false; $('menu').setAttribute('aria-expanded', true); eve(); bars(); };
+$('eyes').onclick = () => evening(true); $('eno').onclick = () => { evening(false); say('D’accord. Tu peux changer d’avis dans le menu.'); };
+$('eon').onchange = () => evening($('eon').checked); $('eat').onchange = () => { if (!$('eat').value) return; V.at = $('eat').value; evening(true); };
 $('veil').onclick = shut; $('pin').onclick = () => { shut(); N.pin(); };
 for (const x of $('styles').querySelectorAll('input')) { x.checked = x.value === root1.dataset.style; x.onchange = () => {
   root1.dataset.style = x.value; try { localStorage.setItem('etbim-style', x.value); } catch { }
   N.style(x.value); if (nav.s === 'map') map(); bars(); }; }
 N.style(root1.dataset.style);
 
-const h = location.hash.slice(1); if (KIND[h]) nav.g = h;
+const h = location.hash.slice(1); bagTap = h === 'valise'; if (KIND[h]) nav.g = h;
 { const v = JSON.parse(N.state()).version; $('ver').textContent = v ? 'Version ' + v : ''; }
 // Écran d'ouverture : pendant que le disque se mesure. Ni depuis le widget, ni quand Android rouvre l'écran.
-if (!KIND[h] && location.search !== '?r') {
+if (!KIND[h] && !bagTap && location.search !== '?r') {
   const p = $('splash'), bye = () => { if (p.classList.contains('bye')) return; p.classList.add('bye'); setTimeout(() => { p.hidden = true; bars(); }, 260); };
   p.hidden = false; p.onclick = bye; setTimeout(bye, 4000);
 }

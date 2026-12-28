@@ -65,7 +65,7 @@ final class Store {
 
     /** Liste les fichiers personnels, ou ceux de la corbeille du téléphone. */
     @SuppressWarnings("deprecation")
-    private static JSONArray list(Context c, boolean trash) throws JSONException {
+    static JSONArray list(Context c, boolean trash) throws JSONException {
         JSONArray out = new JSONArray();
         if (!canFiles()) return out;
         String[] cols = {MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.SIZE, MediaColumns.DATE_MODIFIED,

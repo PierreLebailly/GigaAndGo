@@ -30,5 +30,6 @@ Rayons : boutons 16, carrés 14, cartes 20, fête 28. Tout a une épaisseur : bo
 - À chaque Go de plus dans la journée, « Ton parcours » s'ouvre : une étape et un saut par Go (cinq sauts différents, à tour de rôle), 5 s au plus, puis le tri revient seul. Un appui suffit pour revenir. La pile de carrés reste la fête des gains plus petits.
 - La fête des petits gains passe par-dessus la page et ne prend aucune touche.
 - Mascotte : Gigo, un carré violet. Il crie « Giga n’ Go! » quand la pile de 10 carrés s'écroule. Pas de bras ni de jambes : deux mains rondes qui flottent et tiennent la pile, deux pieds en demi-cercle posés au sol.
+- Valises : bleu documents, posées à côté du chemin devant Gigo, jamais sur un numéro ni en travers. Une par Go reçu, trois au plus. Elles tombent du ciel une seule fois. Vide, on dit « triée », avec ce qui part et ce qui reste : garder n'est pas une faute.
 - Bilan du jour : gagné en vert, perdu en rouge, toujours avec un signe et un mot.
 - Si le téléphone réduit les animations : carte fixe, sans confettis.

@@ -134,7 +134,7 @@ public class BimWidget extends AppWidgetProvider {
         return s;
     }
 
-    private static PendingIntent open(Context c, String kind, int code) {
+    static PendingIntent open(Context c, String kind, int code) {
         Intent i = new Intent(c, MainActivity.class).putExtra("kind", kind)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

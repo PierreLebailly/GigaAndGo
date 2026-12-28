@@ -2,6 +2,12 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.26 - 2026-12-28
+
+- Nouveau : chaque Go reçu (photos, vidéos, téléchargements) arrive en valise sur « Ton parcours ». On l'ouvre pour trier ce qu'elle contient, du plus lourd au plus léger, ou « Tout garder ».
+- Nouveau : le nombre de valises à trier s'affiche sur l'accueil.
+- Nouveau : une alerte par jour au plus, le soir, s'il y a une nouvelle valise ou 1 Go gagné. Éteinte au départ, heure réglable dans le menu.
+
 ## 0.1.25 - 2026-12-28
 
 - Nouveau : à chaque Go de plus dans la journée, « Ton parcours » s'ouvre et Gigo avance de Go en Go jusqu'au total du jour, avec une animation par Go.
