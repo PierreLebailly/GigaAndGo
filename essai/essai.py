@@ -66,7 +66,9 @@ def main():
     if 'etbim1go/.Main' not in adb('dumpsys activity activities | grep -m1 topResumedActivity'): adb('input keyevent BACK'); time.sleep(3)
     shot('refus'); say('refus', text())
     # 3. Le même jeu sur le faux Drive
-    adb('mkdir -p /sdcard/Download; touch /sdcard/Download/drive-essai'); adb(f'am force-stop {P}'); run(); shot('drive'); say('drive', text())
+    adb('mkdir -p /sdcard/Download; touch /sdcard/Download/drive-essai'); adb(f'am force-stop {P}'); run()
+    if any('jeu : Téléphone' in x for x in text()): tap('^Terrain', 2); tap('^Google Drive', 6)
+    shot('drive'); say('drive', text())
     tap('^Par dossier', 2); shot('dossiers'); say(text()[:16]); tap('^Par type', 2)
     tap('^Vidéos', 4); shot('videos'); tap('^Trier', 5); shot('video'); tap('^Lire$', 5); shot('video-lue'); say('vidéo', text(), adb('dumpsys audio | grep state:started | tail -1')[-120:])
     tap('^Conférence', 2); adb('input text Nouveau'); time.sleep(1); tap('^Renommer$', 3); say('renommé', faux_drive.D['conference']['name'])
