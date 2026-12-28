@@ -226,6 +226,13 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #view:not([hidden])~#toast{background:#fff;color:var(--k)}#view:not([hidden])~#toast button{background:var(--v);color:var(--vt)}
 #view:not([hidden])~#toast.undo{right:150px}
 
+/* Le parcours qui s'ouvre à chaque Go du jour */
+/* lu par TalkBack seulement */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#ynext{position:fixed;left:16px;right:16px;bottom:16px;z-index:7;min-height:56px;font-size:17px}
+#way.fete #yclose{visibility:hidden;width:0;margin-right:-12px;padding:0}#way.fete h1{font-size:30px}#way.fete #trail{padding-bottom:0}
+#way.fete:not([hidden])~#toast{top:auto;bottom:84px;right:16px}
+.say{position:absolute;left:calc(100% + 10px);top:12px;white-space:nowrap;padding:5px 13px 6px;border-radius:12px;background:var(--ink);color:var(--bg);font-family:var(--head);font-weight:var(--wh);font-size:19px;font-variant-numeric:tabular-nums}.say.l{left:auto;right:calc(100% + 10px)}
+.bit{position:absolute;width:15px;height:15px;margin:-7px;border-radius:4px;box-shadow:inset 0 -3px 0 #00000026;pointer-events:none}
 /* Jeu : tout a une épaisseur et s'enfonce sous le doigt */
 [data-style=jeu]{
 & .cta,& .hot,& .ok,& .soft,& .up,& #keep,& #aset,& #ogo,& .ico,& #pill,& .it button,& #toast button,& .msg button{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}
@@ -331,6 +338,8 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="row head"><button class="ico" id="yclose" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1>Ton parcours</h1><div class="mute" id="ys"></div></div></div>
 </div>
 <div id="trail" class="sc"></div>
+<p id="ylive" class="vh" role="status"></p>
+<button class="cta" id="ynext" hidden>Continuer</button>
 </section>
 
 <section id="perm" hidden>
@@ -385,13 +394,15 @@ let D = { files: [], trash: [], total: 0, free: 0 }, apps = null, dec = {};
 let nav = { s: 'start', by: 'type', g: null, y: 0 }, cur = null, last = null, busy = false, sure = false;
 // Gains par jour. « when » retient quel jour et combien, pour retirer juste ce qu'il faut si le fichier est récupéré.
 // « gone » : ajouts d'un jour effacés depuis pour de bon, qui restent perdus ce jour-là.
-let log = {}, when = {}, gone = {}, old = 0, nb = 0, seen = null;
-try { const o = JSON.parse(localStorage.getItem('etbim') || '{}'); dec = o.dec || {}; log = o.log || {}; when = o.when || {}; gone = o.gone || {}; nb = o.nb ?? Object.keys(when).length; seen = o.seen ?? null; old = o.log ? o.old || 0 : o.purged || 0; } catch { }
-const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ dec, log, when, gone, old, nb, seen })); } catch { } };
+let fest = ['', 0], log = {}, when = {}, gone = {}, old = 0, nb = 0, seen = null;
+try { const o = JSON.parse(localStorage.getItem('etbim') || '{}'); dec = o.dec || {}; log = o.log || {}; fest = o.fest || fest; when = o.when || {}; gone = o.gone || {}; nb = o.nb ?? Object.keys(when).length; seen = o.seen ?? null; old = o.log ? o.old || 0 : o.purged || 0; } catch { }
+const save = () => { try { localStorage.setItem('etbim', JSON.stringify({ fest, dec, log, when, gone, old, nb, seen })); } catch { } };
 const key = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const add = (id, size, d) => { log[d] = (log[d] || 0) + size; when[id] = [d, size]; nb++; };
 const unwin = id => { const w = when[id]; if (!w) return; nb = Math.max(0, nb - 1); log[w[0]] = (log[w[0]] || 0) - w[1]; if (log[w[0]] < 1) delete log[w[0]]; delete when[id]; };
 const today = () => log[key()] || 0;
+/** Les Go du jour pas encore fêtés. Un Go annulé puis regagné ne l'est pas deux fois. */
+const fresh1 = t0 => { const d = key(), base = Math.max(fest[0] === d ? fest[1] : 0, Math.floor(t0 / 1e9)), n = Math.floor(today() / 1e9); if (n <= base) return null; const first = base === 0; fest = [d, n]; save(); return { base, k: n - base, first }; };
 // Le parcours : 1 pièce par objet jeté, 10 de plus à chaque Go gagné. Une étape toutes les 10 pièces.
 const pieces = () => nb + 10 * Math.floor(gain() / 1e9);
 const born = f => f.added ? key(new Date(f.added)) : '';
@@ -634,6 +645,7 @@ function go(p) {
   Object.assign(nav, p); sure = false;
   shut(); for (const s of ['start', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
   if (nav.s !== 'view') drop();
+  if (nav.s !== 'way') unfete();
   if (nav.s === 'map') map();
   if (nav.s === 'trash') bin();
   if (nav.s === 'wins') wins();
@@ -766,9 +778,11 @@ function out(d) {
   else { const m = $('media'); if (!m.style.transform) app.drag(d * 81); void m.offsetWidth; m.style.transition = 'transform .22s ease-in'; m.style.transform = `translateX(${d * 150}%) rotate(${d * 20}deg)`; }
   return new Promise(r => setTimeout(r, 230));
 }
-async function keep() { if (nav.s !== 'view' || busy) return; busy = true; const f = cur; await out(1); busy = false; if (nav.s !== 'view' || cur !== f) return; dec[f.id] = 'keep'; save(); next(); }
+// Au retour du parcours, le pouce est encore au-dessus de « Je jette » : on laisse passer un instant
+let quiet = 0; const early = () => performance.now() < quiet;
+async function keep() { if (nav.s !== 'view' || busy || early()) return; busy = true; const f = cur; await out(1); busy = false; if (nav.s !== 'view' || cur !== f) return; dec[f.id] = 'keep'; save(); next(); }
 async function toss() {
-  if (nav.s !== 'view' || busy) return;
+  if (nav.s !== 'view' || busy || early()) return;
   busy = true; const f = cur; await out(-1); N.stop();
   try {
     await act('trash', f.id);
@@ -776,6 +790,8 @@ async function toss() {
     D.files = D.files.filter(x => x !== f); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; add(f.id, f.size, key()); save(); last = f;
     const after = gain(), blocks = Math.floor(after / 1e8) > Math.floor(before / 1e8), rec = best && t0 <= best && today() > best;
     busy = false; say('Bim ! ' + sz(f.size) + ' de moins', true);
+    const go1 = nav.s === 'view' && fresh1(t0);
+    if (go1) { const l = losses()[key()] || 0; fete({ ...go1, line: rec ? 'Nouveau record du jour !' : l && today() > l && t0 <= l ? 'Tu repasses devant !' : '', back: () => { next(true); if (last === f) say('Jeté : ' + f.name, true); } }); return; }
     if (nav.s === 'view') next(true);
     // La fête passe par-dessus le fichier suivant, déjà en place
     const l = losses()[key()] || 0, up = l && today() > l && t0 <= l;
@@ -813,7 +829,7 @@ app.close = dy => {
   leave({ s: 'map' }, { left: q.x + (q.width - w) / 2 + 'px', top: q.bottom + dy - h + 'px', width: w + 'px', height: h + 'px' });
 };
 let sy = 0, t0 = 0, axis = '';
-$('view').onpointerdown = e => { if (!e.isPrimary) return; sy = e.clientY; t0 = e.timeStamp; axis = ''; sx = busy || e.target.closest('button:not(#nom),#ctl,#ren,.pages.big') || lens.k > 1 && e.target.closest('#deck') ? null : e.clientX; mv = false; };
+$('view').onpointerdown = e => { if (!e.isPrimary || early()) return; sy = e.clientY; t0 = e.timeStamp; axis = ''; sx = busy || e.target.closest('button:not(#nom),#ctl,#ren,.pages.big') || lens.k > 1 && e.target.closest('#deck') ? null : e.clientX; mv = false; };
 addEventListener('pointermove', e => { if (sx === null) return; const d = e.clientX - sx, v = e.clientY - sy;
   if (!axis && Math.max(Math.abs(d), Math.abs(v)) > 14) { mv = true; axis = Math.abs(v) > Math.abs(d) ? 'y' : 'x'; }
   if (axis === 'x' && d) app.drag(d); else if (axis === 'y') app.pull(Math.max(0, v)); });
@@ -958,7 +974,7 @@ $('osort').onclick = () => go({ s: 'map', by: 'own', g: curA.pkg, y: 0 });
 function tidied() {
   const c = chore, a = apps.find(x => x.pkg === c.pkg), won = c.size - (a ? a.size : 0); chore = null;
   if (won < 1e6) return;
-  const before = gain(); log[key()] = today() + won; save(); const line = a ? 'Ménage dans ' + esc(c.name) : esc(c.name) + ' désinstallée';
+  const before = gain(), t0 = today(); log[key()] = t0 + won; save(); const go1 = nav.s === 'map' && fresh1(t0); if (go1) { fete({ ...go1, line: 'Ménage dans ' + c.name, back: () => go({ s: 'map' }) }); return; } const line = a ? 'Ménage dans ' + esc(c.name) : esc(c.name) + ' désinstallée';
   if (nav.s === 'map') map();
   if (Math.floor(gain() / 1e8) > Math.floor(before / 1e8)) party(before, gain(), line, 'audio'); else say('Bim ! ' + sz(won) + ' de moins dans ' + c.name + '.');
 }
@@ -1006,8 +1022,19 @@ function walk() {
   walked = n;
 }
 /** Le grand chemin : il se dessine jusqu'à la dernière étape vue, puis s'étire sous les pas du bonhomme. */
+let party1 = null;
+/** Un Go de plus aujourd'hui : le parcours s'ouvre, et Gigo avance d'une étape par Go. */
+function fete(f) { ending?.(); party1 = f; f.t = 0; go({ s: 'way', from: 'fete' }); }
+function unfete() { if (!party1) return; clearTimeout(party1.t); party1 = null; $('way').classList.remove('fete'); $('ynext').hidden = true; $('ylive').textContent = ''; }
+function resume1() { const f = party1; if (!f || busy) return; const undo = !$('toast').hidden && !$('tu').hidden; unfete(); quiet = performance.now() + 500; f.back(undo); }
+const LEAPS = [
+  [{ transform: 'none' }, { transform: 'scale(1.15,.8)', offset: .12 }, { transform: 'translateY(-46px) scale(.92,1.1)', offset: .5 }, { transform: 'scale(1.18,.8)', offset: .86 }, { transform: 'none' }],
+  [{ transform: 'none' }, { transform: 'translateY(-54px) rotate(200deg)', offset: .5 }, { transform: 'rotate(360deg)', offset: .86 }, { transform: 'rotate(360deg)' }],
+  [{ transform: 'none' }, { transform: 'translateY(-26px) rotate(-14deg)', offset: .25 }, { transform: 'none', offset: .45 }, { transform: 'translateY(-34px) rotate(14deg)', offset: .68 }, { transform: 'none' }],
+  [{ transform: 'none' }, { transform: 'scale(1.3,.6)', offset: .2 }, { transform: 'translateY(-66px) scale(.8,1.25)', offset: .55 }, { transform: 'scale(1.25,.72)', offset: .88 }, { transform: 'none' }],
+  [{ transform: 'none' }, { transform: 'translateY(-40px) scaleX(-1)', offset: .4 }, { transform: 'translateY(-40px) scaleX(1)', offset: .65 }, { transform: 'none' }]];
 function way() {
-  const n = pieces(), was = Math.min(n, seen ?? 0), el = $('trail'), W = el.clientWidth || innerWidth, now = Math.floor(n / STEP);
+  const f = party1, n = pieces(), low = f && Math.max(0, n - 10 * f.k), was = f ? (seen >= low - 9 && seen < low ? seen : low) : Math.min(n, seen ?? 0), el = $('trail'), W = el.clientWidth || innerWidth, now = Math.floor(n / STEP);
   const from = Math.max(0, Math.floor(Math.floor(was / STEP) / 10) * 10 - 10), to = Math.ceil((now + 6) / 10) * 10, GAP = 92, TOP = 74;
   const Y = i => TOP + 40 + (i - from) * GAP + (Math.floor((i - from - 1) / 10) + 1) * 64, X = i => W / 2 + Math.sin(i * .95) * Math.min(96, W * .25);
   $('ys').textContent = 'Gigo a ' + n + (n > 1 ? ' pièces' : ' pièce') + ', encore ' + (STEP - n % STEP) + ' avant l’étape ' + (now + 1);
@@ -1015,22 +1042,45 @@ function way() {
   const H = Y(to) + 70; let h = `<svg class="lane" width="${W}" height="${H}" aria-hidden="true"><path d="${d}"/><path d="${d}"/></svg>`;
   for (let i = from; i < to; i += 10) h += `<div class="lvl ${i / 10 > now / 10 ? 'no' : ''}" style="top:${i === from ? 0 : Y(i) + 46}px"><span>Niveau ${i / 10 + 1}</span><span>${(i + 10) * STEP} pièces</span></div>`;
   for (let i = from; i <= to; i++) h += `<div class="stop ${i && i % 5 === 0 ? 'big1' : ''}" style="left:${X(i)}px;top:${Y(i)}px">${i || '★'}</div>`;
-  el.innerHTML = `<div style="position:relative;height:${H}px">${h}<div class="bot" style="width:66px;height:60px;margin:-78px 0 0 -33px;transition:none">${BOT}</div></div>`;
+  el.innerHTML = `<div style="position:relative;height:${H}px">${h}<div class="bot" style="width:66px;height:60px;margin:-88px 0 0 -33px;transition:none">${BOT}</div></div>`;
   const lane = el.querySelectorAll('.lane path')[1], bot = el.querySelector('.bot'), L = lane.getTotalLength(), len = [0];
   // Longueur du chemin jusqu'à chaque étape
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path'); for (let i = from + 1; i <= to; i++) { const a = Y(i - 1), b = Y(i), m = (a + b) / 2; probe.setAttribute('d', `M${X(i - 1)} ${a}C${X(i - 1)} ${m} ${X(i)} ${m} ${X(i)} ${b}`); len.push(len[i - from - 1] + probe.getTotalLength()); }
   const at = c => { const v = Math.max(0, c / STEP - from), i = Math.floor(v); return len[i] + ((len[i + 1] ?? len[i]) - len[i]) * (v - i); };
   const stops = [...el.querySelectorAll('.stop')], light2 = c => stops.forEach((x, j) => { const v = Math.floor(c / STEP + 1e-6) - from - j; x.classList.toggle('ok', v >= 0); x.classList.toggle('now', v === 0); });
-  const put = l => { lane.style.strokeDasharray = l + ' ' + (L + 20); const q = lane.getPointAtLength(l); bot.style.left = q.x + 'px'; bot.style.top = q.y + 'px'; return q; };
+  const put = l => { lane.style.strokeDasharray = l + ' ' + (L + 20); const q = lane.getPointAtLength(l); bot.style.left = q.x + 'px'; bot.style.top = q.y + 'px'; bot.querySelector('.say')?.classList.toggle('l', q.x > W / 2 + 20); return q; };
   const a = at(was), b = at(n); let q = put(calm.matches ? b : a); light2(calm.matches ? n : was); el.scrollTop = q.y - el.clientHeight * .5;
-  seen = n; save(); if (calm.matches || b === a) return;
+  seen = n; save(); $('way').classList.toggle('fete', !!f); $('ynext').hidden = !f; $('way').querySelector('h1').textContent = f ? sz(today()) + ' aujourd’hui' : 'Ton parcours';
+  if (f) {
+    if (f.line) $('ys').textContent = f.line;
+    const talk = JSON.parse(N.state()).talk, bub = document.createElement('div'); bub.className = 'say'; bub.setAttribute('aria-hidden', true); bot.append(bub); bub.textContent = f.base + ' Go'; put(calm.matches ? b : a);
+    $('ylive').textContent = sz(today()) + ' aujourd’hui, Gigo arrive à l’étape ' + now + '. ' + $('ys').textContent;
+    if (calm.matches) { bub.textContent = f.base + f.k + ' Go'; return; } // rien ne bouge : on repart avec le bouton
+    const K = f.k, svg = bot.querySelector('svg'), sz1 = i => K === 1 ? 950 : K <= 5 ? 720 : i < 3 || i >= K - 2 ? 640 : 1200 / (K - 5), T1 = [0]; for (let i = 0; i < K; i++) T1.push(T1[i] + sz1(i));
+    const spot = i => i ? at(n - 10 * (K - i)) : a, cols = ['video', 'photo', 'audio', 'doc', 'p4'];
+    const burst = q => { for (let j = 0; j < 10; j++) { const e = document.createElement('i'), g = Math.PI * (1 + (j + .5) / 10), v = 70 + j % 3 * 26; e.className = 'bit'; e.style.cssText = `left:${q.x}px;top:${q.y - 40}px;background:var(--${cols[j % 5]})`; bot.parentNode.append(e); e.animate([{ transform: 'scale(.3)' }, { transform: `translate(${Math.cos(g) * v}px,${Math.sin(g) * v}px) rotate(${j * 50}deg)`, offset: .45, easing: 'ease-in' }, { transform: `translate(${Math.cos(g) * v * 1.4}px,60px) rotate(${j * 110}deg)`, opacity: 0 }], { duration: 760, easing: 'ease-out' }).finished.then(() => e.remove(), () => e.remove()); } };
+    let i = -1, t0 = 0;
+    const home = () => { if (party1 !== f || talk) return; clearTimeout(f.t); f.t = setTimeout(() => { if (party1 !== f || f.hold) return; if (!$('pop').hidden) home(); else resume1(); }, f.first ? 1500 : 1000); };
+    const run = t => {
+      if (party1 !== f || !bot.isConnected) return; t0 ||= t + (f.first ? 380 : 220); const u = Math.max(0, t - t0); let j = 0; while (j < K && u >= T1[j + 1]) j++;
+      while (i < j && t >= t0) { // départ d'un Go, arrivée du précédent
+        i++; const slow = sz1(Math.min(i, K - 1)) > 500; if (i) { bub.textContent = f.base + i + ' Go'; bub.animate([{ scale: 1.45 }, { scale: 1 }], 220); light2(n - 10 * (K - i)); if (sz1(i - 1) > 500) { q = put(spot(i)); burst(q); } }
+        if (i < K && slow) svg.animate(LEAPS[(f.base + i) % LEAPS.length], { duration: sz1(i) * .92, easing: 'ease-in-out' });
+      }
+      if (j >= K) { q = put(spot(K)); light2(n); el.scrollTop = q.y - el.clientHeight * .5; home(); return; }
+      const x = (u - T1[j]) / sz1(j), e = sz1(j) > 500 ? Math.min(1, Math.max(0, (x - .1) / .76)) : x; q = put(spot(j) + (spot(j + 1) - spot(j)) * (sz1(j) > 500 ? e * e * (3 - 2 * e) : e)); if (!f.hold) el.scrollTop = q.y - el.clientHeight * .5; requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run); return;
+  }
+  if (calm.matches || b === a) return;
   bot.classList.add('go'); bot.querySelector('svg').style.animationIterationCount = 'infinite';
   const t0 = performance.now(), T = Math.min(3500, 900 + (b - a) * 3), tick = t => { if (!bot.isConnected || nav.s !== 'way') return; const k = Math.min(1, Math.max(0, t - t0 - 350) / T), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; q = put(a + (b - a) * e); light2(k < 1 ? was + (n - was) * e : n); el.scrollTop = q.y - el.clientHeight * .5; if (k < 1) requestAnimationFrame(tick); else bot.classList.remove('go'); };
   requestAnimationFrame(tick);
 }
 const toWay = () => { if (busy) return; go({ s: 'way', from: nav.s }); };
 $('walk').onclick = $('pill').onclick = toWay; $('mp').onclick = () => { nav.s === 'way' ? shut() : toWay(); };
-$('yclose').onclick = () => { if (nav.from === 'view' && cur && D.files.includes(cur)) open(cur); else go({ s: 'map' }); };
+$('ynext').onclick = resume1; $('trail').addEventListener('click', resume1); $('trail').addEventListener('touchmove', () => { if (party1) party1.hold = true; }, { passive: true });
+$('yclose').onclick = () => { if (party1) { resume1(); return; } if (nav.from === 'view' && cur && D.files.includes(cur)) open(cur); else go({ s: 'map' }); };
 
 // --- Menu et style
 const root1 = document.documentElement;

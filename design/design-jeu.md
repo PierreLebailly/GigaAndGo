@@ -27,7 +27,8 @@ Rayons : boutons 16, carrés 14, cartes 20, fête 28. Tout a une épaisseur : bo
 ## Mouvement
 - 1 carré = 100 Mo. Chaque fichier jeté envoie ses carrés s'empiler sur la mascotte ; au dixième (1 Go), la pile s'écroule, rebondit et devient des pièces qui filent dans le compteur. Un fichier de moins de 100 Mo remplit le carré en cours, visible dans la pastille du lecteur.
 - Parcours : 1 pièce par objet jeté, 10 de plus à chaque Go. Une étape toutes les 10 pièces, un niveau toutes les 10 étapes. Sur l'accueil, le bonhomme avance jusqu'à la prochaine étape ; dans « Ton parcours », le chemin jaune s'étire sous ses pas et les étapes s'allument à son passage.
-- Tout passe par-dessus la page et ne prend aucune touche.
+- À chaque Go de plus dans la journée, « Ton parcours » s'ouvre : une étape et un saut par Go (cinq sauts différents, à tour de rôle), 5 s au plus, puis le tri revient seul. Un appui suffit pour revenir. La pile de carrés reste la fête des gains plus petits.
+- La fête des petits gains passe par-dessus la page et ne prend aucune touche.
 - Mascotte : Gigo, un carré violet. Il crie « Giga n’ Go! » quand la pile de 10 carrés s'écroule. Pas de bras ni de jambes : deux mains rondes qui flottent et tiennent la pile, deux pieds en demi-cercle posés au sol.
 - Bilan du jour : gagné en vert, perdu en rouge, toujours avec un signe et un mot.
 - Si le téléphone réduit les animations : carte fixe, sans confettis.

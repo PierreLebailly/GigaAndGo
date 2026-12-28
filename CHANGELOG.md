@@ -2,6 +2,13 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.25 - 2026-12-28
+
+- Nouveau : à chaque Go de plus dans la journée, « Ton parcours » s'ouvre et Gigo avance de Go en Go jusqu'au total du jour, avec une animation par Go.
+- Nouveau : le tri revient tout seul ensuite, ou d'un appui. « Annuler » reste possible pendant et après.
+- Changé : quand un Go est passé, cette page remplace la fête par-dessus le fichier suivant.
+- Changé : Gigo se pose au-dessus de l'étape, sans cacher son numéro.
+
 ## 0.1.24 - 2026-12-27
 
 - Nouveau : zoom à deux doigts sur les images et les PDF. Un doigt déplace, pincer ou toucher deux fois revient à la taille normale.

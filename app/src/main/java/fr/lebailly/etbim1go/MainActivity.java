@@ -228,7 +228,8 @@ public class MainActivity extends Activity {
         public String state() {
             ready = true;
             return "{\"version\":" + JSONObject.quote(version()) + ",\"pin\":" + widgets().isRequestPinAppWidgetSupported()
-                    + ",\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this) + "}";
+                    + ",\"files\":" + Store.canFiles() + ",\"apps\":" + Store.canUsage(MainActivity.this)
+                    + ",\"talk\":" + getSystemService(android.view.accessibility.AccessibilityManager.class).isTouchExplorationEnabled() + "}";
         }
 
         private String version() {
