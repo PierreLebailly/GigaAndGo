@@ -233,6 +233,13 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #way.fete:not([hidden])~#toast{top:auto;bottom:84px;right:16px}
 .say{position:absolute;left:calc(100% + 10px);top:12px;white-space:nowrap;padding:5px 13px 6px;border-radius:12px;background:var(--ink);color:var(--bg);font-family:var(--head);font-weight:var(--wh);font-size:19px;font-variant-numeric:tabular-nums}.say.l{left:auto;right:calc(100% + 10px)}
 .bit{position:absolute;width:15px;height:15px;margin:-7px;border-radius:4px;box-shadow:inset 0 -3px 0 #00000026;pointer-events:none}
+/* Choisir plusieurs fichiers */
+#sortr{display:flex;gap:10px}#sortr .cta{flex:1}#sortr .soft{padding:0 14px}
+#tiles.mk button::after{content:'';position:absolute;right:8px;bottom:10px;width:28px;height:28px;border-radius:9px;background:#1a1530cc;border:2.500px solid #fff;color:#fff;display:grid;place-items:center;font:900 17px/1 var(--font)}
+#tiles.mk button.on::after{content:'✓';background:var(--cta);transform:scale(1.12)}#tiles.mk button.on{box-shadow:inset 0 0 0 5px var(--cta),inset 0 0 0 8px #fff!important;filter:none}
+#tiles.mk .t{max-width:calc(100% - 50px)}
+#map .foot{box-sizing:border-box}#map.mk .foot{align-content:center;display:grid}#mbar{display:flex;gap:10px;align-items:stretch}#mbar[hidden],#map.mk .foot>:not(#mbar){display:none}#mbar button{flex:1.4;min-height:60px;padding:0 8px;font-size:16px;line-height:1.15}#mbar .soft{flex:1}#mbar button:disabled{opacity:.45;filter:grayscale(1)}
+#peek{position:fixed;inset:0;z-index:9;background:#0d0a1ef2;color:#fff;display:grid;grid-template-rows:1fr auto;border-radius:0;padding:0}#peek[hidden]{display:none}#peek img{width:100%;height:100%;min-height:0;object-fit:contain;grid-row:1;position:absolute;inset:0 0 72px;height:calc(100% - 72px)}#peek span{grid-row:2;padding:16px;font-weight:var(--wb);overflow-wrap:anywhere}
 /* La corbeille est une promesse, en pointillés verts ; le broyeur la rend réelle */
 #bin.due{border:2px dashed var(--audio);background:none;box-shadow:none;color:var(--ink);display:grid;justify-items:center;line-height:1.15;padding:6px 14px;min-height:56px}#bin small{font-size:13px;font-weight:var(--wb);color:var(--mute)}
 #trash [hidden]{display:none}.grn{background:var(--audio);color:var(--audio-t,var(--k));padding:0 14px}[data-style=jeu] .grn{box-shadow:inset 0 -4px 0 #0003;padding-bottom:4px}#empty{min-height:56px;font-size:17px}#tt1{white-space:normal;font-size:23px;line-height:1.15}#cut{position:relative;padding:0;margin:0 -16px}#cut svg.lane{position:absolute;left:0;top:0;fill:none;stroke-width:12;stroke-linecap:round}#cut .lane path{stroke:var(--audio);stroke-dasharray:1 20}#cut .lane path+path{stroke:var(--photo);stroke-width:16;stroke-dasharray:0 99999;visibility:hidden}
@@ -304,10 +311,11 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="row head"><button class="ico" id="back" aria-label="Retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button><div class="grow"><h1 id="title"></h1><div class="mute" id="sub"></div></div></div>
 <div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
 <button class="soft" id="all" hidden>Tout garder</button>
-<button class="cta" id="sort">Trier du plus gros au plus petit</button>
+<div id="sortr"><button class="cta" id="sort">Trier du plus gros au plus petit</button><button class="soft" id="pickm">Choisir</button></div>
 </div>
 <div id="tiles" class="sc"></div>
 <div class="foot">
+<div id="mbar" hidden><button class="hot" id="mt"></button><button class="soft" id="mx">Annuler</button><button class="ok" id="mk"></button></div>
 <button id="walk" aria-label="Ton parcours"><span class="road" aria-hidden="true"><b></b><span id="dots"></span><span class="bot" id="wb"></span></span><span id="bagn" hidden></span><span class="flag" id="wf"></span><span class="purse"><span class="coin" aria-hidden="true"></span><span id="wc"></span></span></button>
 <div class="row"><button class="grow" id="won" aria-describedby="gt"><span class="mute" id="gl">Gagné et perdu aujourd’hui</span><span class="big" id="gt"></span><span class="duo" id="gd" aria-hidden="true"></span></button><button class="soft" id="bin"></button></div>
 </div>
@@ -387,6 +395,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 
 <button class="ico" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="pop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="12" cy="19" r="2.3"/></svg></button>
 <div id="veil" hidden></div>
+<button id="peek" aria-label="Fermer l’aperçu" hidden><img alt=""><span></span></button>
 <div id="pop" hidden>
 <button id="mp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c8 0 12-1 12-4.500S6 12 6 8.500 10 4 18 4"/></svg>Ton parcours</button>
 <button id="mw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7l-5.4 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Vos gains</button>
@@ -528,6 +537,8 @@ app.kind = k => { shut(); if (k === 'valise') { if (!$('splash').hidden) $('spla
 app.back = () => {
   if (!$('splash').hidden) { $('splash').click(); return true; }
   if (!$('pop').hidden) { shut(); return true; }
+  if (!$('peek').hidden) { $('peek').hidden = true; return true; }
+  if (marks) { if (!busy) unmark(); return true; }
   if (!$('ren').hidden && nav.s === 'view') { endRen(); return true; }
   if (nav.s === 'way') { $('yclose').click(); return true; }
   if (nav.s === 'wins') { $('wclose').click(); return true; }
@@ -589,7 +600,7 @@ function root() {
 let acts = [];
 function map() {
   const r = !nav.g, shown = isApp() ? apps || [] : r ? [] : group();
-  $('all').hidden = r || nav.by !== 'bag' || !group().some(f => !dec[f.id]); $('back').hidden = $('sort').hidden = r; $('seg').hidden = !r;
+  $('all').hidden = r || nav.by !== 'bag' || !group().some(f => !dec[f.id]); $('back').hidden = $('sort').hidden = $('pickm').hidden = r; $('seg').hidden = !r;
   $('bt').setAttribute('aria-pressed', nav.by === 'type'); $('bf').setAttribute('aria-pressed', nav.by !== 'type');
   if (r) {
     $('title').innerHTML = sz(D.free) + ' libres' + (D.total ? ` <small>(${Math.round(D.free / D.total * 100)} %)</small>` : '');
@@ -598,7 +609,7 @@ function map() {
   } else {
     $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.by === 'bag' ? 'Ta valise' : nav.g;
     $('sub').textContent = shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
-    $('sort').hidden = isApp() || !group().some(f => !dec[f.id]);
+    $('sort').hidden = isApp() || !group().some(f => !dec[f.id]); $('pickm').hidden = isApp() || !shown.length;
   }
   const g = today(), l = losses()[key()] || 0;
   walk(); $('gt').innerHTML = `<span class="w">+${sz(g)}</span><span class="l">−${sz(l)}</span>`; $('gd').innerHTML = g + l ? `<i style="--f:${g}"></i><i style="--f:${l}"></i>` : ''; { const n = D.trash.length, b = $('bin'); b.className = 'soft' + (n ? ' due' : ''); b.innerHTML = n ? `<small>${sz(due())} à libérer</small>Broyer` : 'Corbeille vide'; }
@@ -607,7 +618,7 @@ function map() {
   if (!list.length) { el.innerHTML = '<p style="padding:24px 4px;font-size:20px;font-weight:500">Plus rien ici. Bravo !</p>'; return; }
   if (!W || !H) return;
   if (r) { at = list.length; page(list, H, .05); edges(); return; }
-  const y = nav.y; fill(y); el.scrollTop = y; edges();
+  const y = nav.y; fill(y); el.scrollTop = y; marked(); edges();
 }
 // Dans une catégorie, les fichiers défilent du plus gros au plus petit, page de carrés après page de carrés
 let list = [], at = 0, W = 0, H = 0;
@@ -657,7 +668,7 @@ function page(t, height, least) {
     const shown = w > (o.th ? s.length * 7.4 + 14 : s.length * 8.6 + 26) && h > 28;
     let px = Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))), up = 8;
     if (named && beside < px) { const above = h - fs * 1.1 - (price ? 44 : 27) - (lw > w ? 40 : 24); if (above > beside) { px = Math.min(px, above); up = lw > w ? 48 : 32; } else px = beside; }
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};${tone(o.c)};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(px), up) : ''}${o.icon && (w > 150 && h > 90 || !shown && w > 30 && h > 30) ? `<img ${shown ? '' : 'class="mid"'} src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${shown ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${named ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''} ${marks && o.f && marks.has(String(o.f.id)) ? 'on' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};${tone(o.c)};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(px), up) : ''}${o.icon && (w > 150 && h > 90 || !shown && w > 30 && h > 30) ? `<img ${shown ? '' : 'class="mid"'} src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${shown ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${named ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
   $('tiles').append(div);
 }
@@ -687,8 +698,61 @@ async function zoom(from, to, look, radius, back, hide) {
 }
 const lookOf = b => ({ html: b.innerHTML, cls: b.classList.contains('pic') ? 'pic' : '', bg: getComputedStyle(b).background, ink: getComputedStyle(b).color });
 let casc; const cascade = () => { $('tiles').classList.add('in'); clearTimeout(casc); casc = setTimeout(() => $('tiles').classList.remove('in'), 1100); };
+// Choisir plusieurs fichiers : un appui long, ou « Choisir ». Ensuite un appui coche, un appui long montre l'image entière.
+let marks = null, held = false, press = 0, px0 = 0, py0 = 0;
+const chosen = () => marks ? group().filter(f => marks.has(String(f.id))) : [], canPick = () => nav.s === 'map' && nav.g && !isApp() && !busy;
+function marked() {
+  const on = !!marks, ft = $('map').querySelector('.foot'); ft.style.minHeight = on ? ft.style.minHeight || ft.offsetHeight + 'px' : ''; // la grille ne bouge pas sous le doigt
+  $('map').classList.toggle('mk', on); $('tiles').classList.toggle('mk', on); $('mbar').hidden = !on; $('back').setAttribute('aria-label', on ? 'Quitter la sélection' : 'Retour');
+  $('tiles').querySelectorAll('button').forEach(b => { if (on) b.setAttribute('aria-pressed', marks.has(b.dataset.key)); else b.removeAttribute('aria-pressed'); });
+  if (!on) { $('title').removeAttribute('aria-live'); $('pickm').textContent = 'Choisir'; return; }
+  const a = chosen(), n = a.length, all = group().filter(f => dec[f.id] !== 'keep'); $('title').setAttribute('aria-live', 'polite');
+  $('title').textContent = n ? n + (n > 1 ? ' choisis' : ' choisi') : 'Choisis des fichiers'; $('sub').textContent = n ? sz(sum(a)) + ' en tout' : 'Touche les carrés à cocher';
+  $('sort').hidden = $('all').hidden = true; $('pickm').hidden = false; $('pickm').textContent = all.length && all.every(f => marks.has(String(f.id))) ? 'Tout décocher' : 'Tout cocher';
+  $('mt').textContent = n ? 'Jeter ' + n : 'Jeter'; $('mk').textContent = n ? 'Garder ' + n : 'Garder'; $('mt').disabled = !n; $('mk').disabled = !a.some(f => dec[f.id] !== 'keep');
+}
+function mark(b) { const k = b.dataset.key; marks.has(k) ? marks.delete(k) : marks.add(k); b.classList.toggle('on', marks.has(k)); marked(); }
+function unmark() { marks = null; map(); }
+$('tiles').addEventListener('pointerdown', e => {
+  held = false; clearTimeout(press); const b = e.target.closest('button'); if (!b || !e.isPrimary || !canPick()) return; px0 = e.clientX; py0 = e.clientY;
+  press = setTimeout(() => { if (!canPick() || !b.isConnected) return; held = true; N.buzz(); if (!marks) { marks = new Set(); mark(b); } else peek(b.dataset.key); }, 430);
+});
+$('tiles').addEventListener('pointermove', e => { if (Math.hypot(e.clientX - px0, e.clientY - py0) > 10) clearTimeout(press); });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('tiles').addEventListener(t, () => clearTimeout(press));
+$('tiles').addEventListener('contextmenu', e => e.preventDefault());
+/** L'image entière, sans perdre ce qui est coché. */
+function peek(k) { const f = group().find(x => String(x.id) === k); if (!f) return; const i = $('peek').querySelector('img'), see = f.kind === 'photo' || f.kind === 'video'; i.hidden = !see; if (see) i.src = (f.kind === 'photo' ? '/photo/' : '/thumb/') + f.id + '?' + f.date; $('peek').querySelector('span').textContent = f.name + ', ' + sz(f.size); $('peek').hidden = false; }
+$('peek').onclick = () => { if (held) { held = false; return; } $('peek').hidden = true; };
+$('peek').onpointerdown = () => { held = false; };
+$('pickm').onclick = () => { if (busy) return; if (!marks) marks = new Set(); else { const all = group().filter(f => dec[f.id] !== 'keep').map(f => String(f.id)); marks = new Set(all.every(k => marks.has(k)) ? [] : all); } map(); };
+$('mx').onclick = () => { if (!busy) unmark(); };
+/** Après un lot : on reste dans la liste, ou on ferme la valise s'il n'y a plus rien à décider. */
+function settled(t, undo) {
+  if (nav.by === 'bag' && !group().some(f => !dec[f.id])) { closeBag(true); batch = undo; return; }
+  map(); say(t, true, null, 8000); batch = undo;
+}
+$('mk').onclick = () => {
+  if (busy) return; const a = chosen().filter(f => dec[f.id] !== 'keep'), ids = a.map(f => f.id); if (!a.length) return; marks = null; for (const i of ids) dec[i] = 'keep'; save();
+  settled(nf(ids.length) + (ids.length > 1 ? ' gardés, ' : ' gardé, ') + sz(sum(a)), async () => { for (const i of ids) delete dec[i]; save(); });
+};
+$('mt').onclick = async () => {
+  if (busy) return; const a = chosen(), before = due(), done = [], was = new Map(a.map(f => [f.id, dec[f.id]])); if (!a.length) return; busy = true; let why = '';
+  $('mx').disabled = $('mk').disabled = $('mt').disabled = true;
+  for (const [i, f] of a.entries()) {
+    if (a.length > 3) $('mt').textContent = i + 1 + ' sur ' + a.length;
+    try { await act('trash', f.id); D.files = D.files.filter(x => x.id !== f.id); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; add(f.id, f.size, key()); marks?.delete(String(f.id)); done.push(f); } catch (e) { why = e.message; }
+  }
+  save(); busy = false; $('mx').disabled = false; const ko = a.length - done.length, undo = async () => { for (const f of done) { await restore(f); if (was.get(f.id)) dec[f.id] = was.get(f.id); } save(); };
+  if (!ko) marks = null; if (!done.length) { map(); say(why); return; }
+  if (nav.s !== 'map') return;
+  if (ko) { map(); say(nf(done.length) + ' à broyer. ' + ko + (ko > 1 ? ' refusés, encore cochés.' : ' refusé, encore coché.'), true, null, 8000); batch = undo; }
+  else settled(nf(done.length) + ' à broyer, ' + sz(sum(done)), undo);
+  const after = due(); if (nav.s === 'map' && Math.floor(after / 1e8) > Math.floor(before / 1e8)) party(before, after, 'Promis dans la corbeille : ' + sz(after), done[0].kind, true);
+};
 $('tiles').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (held) { held = false; return; }
+  if (marks) { if (!busy) mark(b); return; }
   stopZoom();
   const from = box(b), look = lookOf(b), was = where();
   if (!calm.matches) zooming = true;
@@ -720,7 +784,7 @@ function bars() {
 }
 night.onchange = bars;
 function go(p) {
-  Object.assign(nav, p); sure = false;
+  Object.assign(nav, p); sure = false; marks = null; clearTimeout(press); $('peek').hidden = true;
   shut(); for (const s of ['start', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
   if (nav.s !== 'view') drop();
   if (nav.s !== 'trash') pick = null;
@@ -1009,8 +1073,8 @@ function party(before, after, line, kind, soft) {
 }
 app.touch = () => ending?.(); // un doigt sur la vidéo : on lui rend la place tout de suite
 async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); unwin(f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
-$('tu').onclick = async () => { if (again && !busy) { const f = again; again = null; busy = true; try { await rebin(f); $('toast').hidden = true; if (nav.s === 'trash') bin(); else if (nav.s === 'map') map(); } catch (e) { say(e.message); } busy = false; return; } if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) { const b = nav.s === 'way' && !party1 && V.bags.find(b => b.ids.includes(g.id)); if (b) Object.assign(nav, { by: 'bag', g: b.id, y: 0 }); open(g); } } catch (e) { say(e.message); } busy = false; };
-let again = null, tm; function say(t, u, w) { if (!w) again = null; $('tt').textContent = t; $('tu').textContent = w || 'Annuler'; $('tu').hidden = !u; $('toast').classList.toggle('undo', !!u); $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, u ? 6000 : 4000); }
+$('tu').onclick = async () => { if (batch && !busy) { const f = batch; batch = null; busy = true; ending?.(); try { await f(); $('toast').hidden = true; } catch (e) { say(e.message); } busy = false; recap(); if (nav.s === 'map') map(); else if (nav.s === 'way') way(); else if (nav.s === 'trash') bin(); return; } if (again && !busy) { const f = again; again = null; busy = true; try { await rebin(f); $('toast').hidden = true; if (nav.s === 'trash') bin(); else if (nav.s === 'map') map(); } catch (e) { say(e.message); } busy = false; return; } if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) { const b = nav.s === 'way' && !party1 && V.bags.find(b => b.ids.includes(g.id)); if (b) Object.assign(nav, { by: 'bag', g: b.id, y: 0 }); open(g); } } catch (e) { say(e.message); } busy = false; };
+let again = null, batch = null, tm; function say(t, u, w, ms) { if (!w) again = null; batch = null; $('tt').textContent = t; $('tu').textContent = w || 'Annuler'; $('tu').hidden = !u; $('toast').classList.toggle('undo', !!u); $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, ms || (u ? 6000 : 4000)); }
 
 // --- Corbeille
 let pick = null, cutting = null, mode = 'path'; try { if (localStorage.getItem('etbim-corbeille') === 'list') mode = 'list'; } catch { }

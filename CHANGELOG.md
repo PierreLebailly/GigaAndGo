@@ -2,6 +2,12 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.28 - 2026-12-29
+
+- Nouveau : un appui long sur un fichier, ou « Choisir », fait apparaître des cases à cocher. On jette ou on garde tout le lot d'un coup, y compris dans « Ajouts du jour ».
+- Nouveau : pendant la sélection, un appui long montre la photo entière sans perdre les coches.
+- Nouveau : « Tout cocher » laisse de côté les fichiers déjà gardés. « Annuler » défait tout le lot.
+
 ## 0.1.27 - 2026-12-28
 
 - Changé : la corbeille est une promesse, en pointillés verts (« Tu pourras gagner… »). Le gain ne devient réel que lorsqu'elle est vidée.
