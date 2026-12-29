@@ -71,6 +71,13 @@ def main():
     adb(f'am broadcast -a {P}.SOIR -n {P}/.Evening'); time.sleep(3); say('une seule', adb(f'dumpsys notification --noredact | grep -c "NotificationRecord.*{P}"'))
     tap('Gigo a reçu', 9); shot('alerte-ouverte'); say('alerte ouverte', [x for x in text() if 'alise' in x])
     adb('rm /sdcard/Download/film.mp4 /sdcard/Movies/spectacle.mp4 /sdcard/Movies/troisieme.mp4'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(8); adb(f'am force-stop {P}'); run()
+    # Sélection : appui long, deux appuis courts, l'aperçu, puis le lot à la corbeille
+    if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    tap('^Photos', 4); c = [x for x in nodes() if re.match(r'p\d\.jpg', x[0])]; mid = lambda b: f'{(b[0]+b[2])//2} {(b[1]+b[3])//2}'; say('photos', [x[0] for x in c])
+    adb(f'input swipe {mid(c[0][1])} {mid(c[0][1])} 900'); time.sleep(1.5); adb(f'input tap {mid(c[1][1])}'); time.sleep(1); shot('coches'); say('cochés', [x for x in text() if 'chois' in x or 'Jeter' in x or 'Garder' in x or 'Tout' in x])
+    adb(f'input swipe {mid(c[2][1])} {mid(c[2][1])} 900'); time.sleep(2); shot('apercu'); say('aperçu', [x for x in text() if 'aperçu' in x or '.jpg' in x][:4]); adb('input keyevent BACK'); time.sleep(1.5)
+    n0 = len(ls('/sdcard/Pictures')); tap('^Jeter 2', 3); shot('lot'); n1 = [x for x in ls('/sdcard/Pictures') if 'trashed' in x]; say('lot jeté', n0, n1, [x for x in text() if 'broyer' in x]); time.sleep(8)
+    adb('input keyevent BACK'); time.sleep(2)
     # 2. Le vrai écran de Google, sans compte sur ce téléphone
     tap('^Terrain', 2); shot('liste'); tap('^Google Drive', 4); shot('connexion'); tap('^Connecter', 10); shot('google'); say('Google', adb('dumpsys activity activities | grep -m1 topResumedActivity'), text()[:14])
     adb('input keyevent BACK'); time.sleep(3)

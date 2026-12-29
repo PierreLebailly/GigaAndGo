@@ -176,6 +176,37 @@ def _(s):
     with jetes(s, FILM): jour(s, 8, dec={'901': 'toss'}, when={'901': [time.strftime('%Y-%m-%d'), 8 * G]}); assert '+0 Go' in s.t('#gt') and '8 Go à libérer' in s.t('#bin') and s.t('#wc') == '83', (s.t('#gt'), s.t('#wc'))
 @test('0.1.27', 'ce qu’Android vide lui-même au bout de 30 jours compte comme gagné')
 def _(s): jour(s, 0, real=1, dec={'990': 'toss'}, when={'990': ['2026-11-28', 3 * G]}); assert '+3 Go' in s.t('#gt'), s.t('#gt')
+def lot(s): # douze photos arrivées aujourd'hui
+    return recus(s, *[neuf(800 + i, f'J{i}.jpg', .06 - i / 1000, 'photo') for i in range(12)])
+def ajouts(s): s.p.click('#won'); s.w(500); s.p.click('#sortd'); s.w(1300)
+def long(s, q): b = s.p.locator(q).bounding_box(); x, y = b['x'] + 40, b['y'] + 40; s.fing('touchStart', [(x, y)]); s.w(600); s.fing('touchEnd', []); s.w(300)
+def tape(s, q): b = s.p.locator(q).bounding_box(); s.fing('touchStart', [(b['x'] + 30, b['y'] + 40)]); s.fing('touchEnd', []); s.w(250)
+coches = lambda s: s.js("[...document.querySelectorAll('#tiles .on')].map(b=>b.dataset.key).sort()")
+@test('0.1.28', 'dans les ajouts du jour, un appui long coche, puis un appui coche ou décoche sans ouvrir')
+def _(s):
+    with lot(s):
+        ajouts(s); assert s.p.locator('#mbar').is_hidden(); long(s, '[data-key="800"]'); assert coches(s) == ['800'] and s.p.locator('#mbar').is_visible() and s.p.locator('#walk').is_hidden(); tape(s, '[data-key="801"]'); tape(s, '[data-key="802"]'); tape(s, '[data-key="801"]'); assert coches(s) == ['800', '802'] and s.t('#title') == '2 choisis' and s.t('#mt') == 'Jeter 2' and s.p.locator('#map').is_visible(), coches(s)
+        x = [s.p.locator(q).bounding_box()['x'] for q in ('#mt', '#mx', '#mk')]; assert x == sorted(x); s.js('app.back()'); s.w(300); assert coches(s) == [] and s.t('#title') == 'Ajouts du jour' and s.p.locator('#mbar').is_hidden()
+@test('0.1.28', 'la grille ne bouge pas quand les cases apparaissent')
+def _(s):
+    with lot(s): ajouts(s); pos = "JSON.stringify([...document.querySelectorAll('#tiles button')].map(b=>{const r=b.getBoundingClientRect();return [b.dataset.key,Math.round(r.x),Math.round(r.y),Math.round(r.width)]}))"; a = s.js(pos); long(s, '[data-key="803"]'); s.w(300); assert s.js(pos) == a; s.js('app.back()'); s.w(300); assert s.js(pos) == a
+@test('0.1.28', 'jeter le lot envoie tout à la corbeille d’un coup, et Annuler ramène tout')
+def _(s):
+    with lot(s):
+        ajouts(s); s.p.click('#pickm'); s.w(200); s.p.click('#pickm'); s.w(200); assert s.t('#title') == '12 choisis' and s.t('#pickm') == 'Tout décocher'; tape(s, '[data-key="800"]'); assert s.t('#mt') == 'Jeter 11'; s.p.click('#mt'); s.w(1000)
+        assert len([a for a in s.acts() if a[0] == 'trash']) == 11 and '11 fichiers à broyer' in s.t('#tt') and '1 fichier,' in s.t('#sub'), s.t('#sub'); s.js("document.getElementById('tu').click()"); s.w(1200); assert '12 fichiers' in s.t('#sub') and s.t('#bin') == 'Corbeille vide'
+@test('0.1.28', 'garder le lot les marque gardés sans rien jeter, « Tout cocher » les évite ensuite')
+def _(s):
+    with lot(s): ajouts(s); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); s.p.click('#mk'); s.w(400); assert s.p.locator('#tiles .kept').count() == 2 and s.acts() == [] and '2 fichiers gardés' in s.t('#tt'); s.p.click('#pickm'); s.p.click('#pickm'); s.w(200); assert s.t('#title') == '10 choisis'
+@test('0.1.28', 'un appui long pendant la sélection montre la photo entière et garde les coches')
+def _(s):
+    with lot(s): ajouts(s); long(s, '[data-key="800"]'); long(s, '[data-key="801"]'); assert s.p.locator('#peek').is_visible() and 'J1.jpg' in s.t('#peek') and any(u == '/photo/801' for u in s.urls); s.p.click('#peek'); s.w(200); assert s.p.locator('#peek').is_hidden() and coches(s) == ['800']
+@test('0.1.28', 'défiler ou appuyer court ne lance pas la sélection, l’accueil non plus')
+def _(s):
+    s.p.click('[aria-label^="Photos"]'); s.w(1200); s.one(200, 600, 200, 250); assert s.p.locator('#mbar').is_hidden(); s.js('app.back()'); s.w(900); long(s, '[aria-label^="Vidéos"]'); assert s.p.locator('#mbar').is_hidden()
+@test('0.1.28', 'un fichier refusé reste coché')
+def _(s):
+    with lot(s): ajouts(s); s.js("app.res0=app.res;app.res=(n,e,r)=>{const l=LOG.filter(x=>x[0]=='trash').at(-1);app.res0(n,l&&l[1]=='801'?'refus':e,r)}"); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); s.p.click('#mt'); s.w(700); assert coches(s) == ['801'] and '1 refusé' in s.t('#tt')
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

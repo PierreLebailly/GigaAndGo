@@ -346,6 +346,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** La petite vibration de l'appui long. */
+        @JavascriptInterface
+        public void buzz() {
+            ui.post(() -> getWindow().getDecorView().performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS));
+        }
+
         @JavascriptInterface
         public void pin() {
             ui.post(() -> widgets().requestPinAppWidget(bim(), null, null));
