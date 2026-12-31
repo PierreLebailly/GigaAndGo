@@ -83,7 +83,17 @@ final class Store {
             String[] l = new File(d).list();
             return l == null ? Collections.emptySet() : new HashSet<>(Arrays.asList(l));
         });
-        return names.contains(f.getName()) || f.exists();
+        return names.contains(f.getName()) || !missing(data);
+    }
+
+    /** L'ouverture va jusqu'au disque, alors que File.exists() peut répondre d'après un souvenir. */
+    private static boolean missing(String data) {
+        try {
+            android.system.Os.close(android.system.Os.open(data, android.system.OsConstants.O_RDONLY, 0));
+            return false;
+        } catch (android.system.ErrnoException e) {
+            return e.errno == android.system.OsConstants.ENOENT;
+        }
     }
 
     /** Demande à Android de revoir ces fiches : il efface celles qui n'ont plus de fichier. */
@@ -202,16 +212,13 @@ final class Store {
             case "trash":
             case "restore":
                 v.put(MediaColumns.IS_TRASHED, op.equals("trash") ? 1 : 0);
-                try {
-                    n = r.update(u, v, any);
-                } catch (IllegalStateException e) {
-                    String p = path(r, u, any);
-                    if (p != null && !there(p, new HashMap<>())) {
-                        refresh(c, Collections.singletonList(p));
-                        throw new IOException(GONE);
-                    }
-                    throw e;
+                // Selon les versions, Android refuse ou fait semblant de jeter un fichier déjà disparu : on vérifie avant
+                String p = path(r, u, any);
+                if (op.equals("trash") && p != null && missing(p)) {
+                    refresh(c, Collections.singletonList(p));
+                    throw new IOException(GONE);
                 }
+                n = r.update(u, v, any);
                 break;
             case "delete":
                 n = r.delete(u, any);

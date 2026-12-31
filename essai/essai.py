@@ -51,7 +51,7 @@ def main():
     # 1. L'ancienne version, une pièce gagnée, puis la mise à jour signée avec la nouvelle clé
     say('ancienne', sh('adb', 'install', 'ancienne.apk'), ids()); adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow')
     if any('responding' in x[0] for x in nodes()): tap('^Wait$', 20)
-    say('fantôme effacé', efface('fantome'), 'fiche', fiche('fantome')); run(); tap('^Photos', 3); tap('^Trier', 3); shot('fantome-ancien'); tap('^Je jette', 2); shot('fantome-refus'); say('fantôme, ancienne version', dit()); tap('^Je garde', 3)
+    say('fantôme effacé', efface('fantome'), 'fiche', fiche('fantome')); run(); tap('^Photos', 3); tap('^Trier', 3); shot('fantome-ancien'); say('fantôme, ancienne version', dit()); tap('^Je garde', 3)
     tap('^Je jette', 4); adb('input keyevent BACK'); time.sleep(2); say('avant', [x for x in text() if 'parcours' in x or 'Corbeille' in x])
     adb(f'am force-stop {P}'); r = subprocess.run(['adb', 'install', '-r', 'nouvelle.apk'], capture_output=True, text=True); say('mise à jour', r.stdout, r.stderr, ids())
     r = subprocess.run(['adb', 'install', '-r', '-d', 'ancienne.apk'], capture_output=True, text=True); say('retour à la vieille clé, doit être refusé', (r.stdout + r.stderr)[-200:])
@@ -87,7 +87,7 @@ def main():
     adb('rm /sdcard/Download/film.mp4 /sdcard/Movies/spectacle.mp4 /sdcard/Movies/troisieme.mp4'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(8); adb(f'am force-stop {P}'); run()
     # Fantômes : absent des listes, et un fichier qui disparaît pendant le tri
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
-    say('fantôme, fiche après', fiche('fantome')); sh('adb', 'push', 'parti.jpg', '/sdcard/Pictures/'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5); adb(f'am force-stop {P}'); run()
+    tap('^Photos', 4); say('fantôme dans la liste, doit être absent', [x for x in text() if 'fantome' in x or 'fichiers' in x], 'fiche', fiche('fantome')); adb('input keyevent BACK'); time.sleep(2); sh('adb', 'push', 'parti.jpg', '/sdcard/Pictures/'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5); adb(f'am force-stop {P}'); run()
     tap('^Photos', 4); shot('sans-fantome'); say('sans fantôme', [x for x in text() if '.jpg' in x or 'fichiers' in x][:5]); tap('^Trier', 4); say('parti effacé', efface('parti')); tap('^Je jette', 2); shot('parti'); say('parti', dit()); adb('input keyevent BACK'); time.sleep(3); say('fiche parti', fiche('parti'), [x for x in text() if 'fichiers' in x])
     adb('input keyevent BACK'); time.sleep(2)
     # Garder puis annuler, puis remettre à trier un fichier déjà gardé
