@@ -270,6 +270,38 @@ def _(s):
         tri(s, 'old'); assert mois(s)[:5] == ['Mai 2022', 'Juillet 2023', 'Août 2023', 'Septembre 2023', 'Octobre 2023'] and len(mois(s)) == 6 and '2 fichiers' in s.p.locator('.mon p').last.inner_text(), mois(s)
 @test('0.1.29', 'le téléphone donne la date de prise de vue')
 def _(s): x = (R / 'app/src/main/java/fr/lebailly/etbim1go/Store.java').read_text(); assert 'DATE_TAKEN' in x and '"taken"' in x
+def garde(s): s.p.click('#keep'); s.w(900)
+@test('0.1.30', 'après « Je garde », Annuler ramène au fichier, de nouveau à trier')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); s.p.click('#sort'); s.w(800); garde(s); assert s.t('#tt') == 'Gardé : V700.zip' and s.t('#name') == 'V701.zip'; s.p.click('#tu'); s.w(500); assert s.t('#name') == 'V700.zip' and s.t('#pos') == 'Le plus ancien encore à trier' and s.p.locator('#toast').is_hidden() and s.acts() == []
+        s.js('app.back()'); s.w(900); assert s.p.locator('#tiles .kept').count() == 0
+@test('0.1.30', 'trois fichiers gardés vite : Annuler remonte un par un')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); s.p.click('#sort'); s.w(800); garde(s); garde(s); garde(s); vu = []
+        for _ in range(3): s.p.click('#tu'); s.w(500); vu.append(s.t('#name'))
+        assert vu == ['V702.zip', 'V701.zip', 'V700.zip'] and s.p.locator('#toast').is_hidden(), vu
+@test('0.1.30', 'le message « Gardé » ne couvre pas la flèche retour, et s’efface en revenant à la liste')
+def _(s):
+    with recus(s, {**f(900, 'IMG-20230703-WA0001-un-nom-vraiment-tres-long.jpg', .06, 'photo', 'Tri/')}, f(901, 'b.jpg', .05, 'photo', 'Tri/')):
+        tri(s, 'size'); s.p.click('#sort'); s.w(800); garde(s); t, k = s.p.locator('#toast').bounding_box(), s.js("(()=>{const e=document.elementFromPoint(40,66).closest('button');return e&&e.id})()"); assert k and k != 'tu' and t['height'] <= 66, (k, t); s.p.mouse.click(40, 66); s.w(900); assert s.p.locator('#map').is_visible() and s.p.locator('#toast').is_hidden()
+@test('0.1.30', 'le dernier fichier gardé s’annule aussi, depuis la liste')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); s.p.click('#sort'); s.w(800)
+        for _ in range(6): garde(s)
+        assert s.p.locator('#map').is_visible() and 'Bravo' in s.t('#tt'); s.p.click('#tu'); s.w(600); assert s.t('#name') == 'V705.zip' and s.t('#keep') == 'Je garde'
+@test('0.1.30', 'un fichier gardé rouvert propose « Remettre à trier » ; glisser à droite le garde toujours')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); s.p.click('#sort'); s.w(800); garde(s); s.js('app.back()'); s.w(900); s.p.click('[data-key="700"]'); s.w(800); assert s.t('#keep') == 'Remettre à trier'; s.one(120, 350, 360, 350); s.w(900); s.js('app.back()'); s.w(900); assert s.p.locator('#tiles .kept').count() == 1
+        s.p.click('[data-key="700"]'); s.w(800); s.p.click('#keep'); s.w(500); assert s.t('#keep') == 'Je garde' and s.t('#name') == 'V700.zip' and 'Remis' in s.t('#tt'); s.js('app.back()'); s.w(900); assert s.p.locator('#tiles .kept').count() == 0
+@test('0.1.30', 'en sélection, des fichiers tous gardés se remettent à trier, et cela s’annule')
+def _(s):
+    with lot(s):
+        ajouts(s); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); s.p.click('#mk'); s.w(400); long(s, '[data-key="800"]'); assert s.t('#mk') == 'Remettre 1 à trier'; tape(s, '[data-key="802"]'); assert s.t('#mk') == 'Garder 2'; tape(s, '[data-key="802"]'); tape(s, '[data-key="801"]'); s.p.click('#mk'); s.w(400)
+        assert s.p.locator('#tiles .kept').count() == 0 and 'à trier de nouveau' in s.t('#tt'); s.p.click('#tu'); s.w(400); assert s.p.locator('#tiles .kept').count() == 2 and s.acts() == []
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

@@ -80,6 +80,11 @@ def main():
     adb(f'am broadcast -a {P}.SOIR -n {P}/.Evening'); time.sleep(3); say('une seule', adb(f'dumpsys notification --noredact | grep -c "NotificationRecord.*{P}"'))
     tap('Gigo a reçu', 9); shot('alerte-ouverte'); say('alerte ouverte', [x for x in text() if 'alise' in x])
     adb('rm /sdcard/Download/film.mp4 /sdcard/Movies/spectacle.mp4 /sdcard/Movies/troisieme.mp4'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(8); adb(f'am force-stop {P}'); run()
+    # Garder puis annuler, puis remettre à trier un fichier déjà gardé
+    if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    nom = lambda: [x for x in text() if re.search(r'\.jpg|à trier|gardé|Je garde', x)][:5]
+    tap('^Photos', 4); tap('^Trier', 4); say('garde 0', nom()); tap('^Je garde', 1); shot('garde'); tap('^Annuler$', 3); say('garde annulé', nom()); shot('garde-annule')
+    adb('input keyevent BACK'); time.sleep(3)
     # Par date : les mois en intertitres, puis la poignée de défilement
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 4); tap('^Plus anciens', 3); shot('anciens'); mo = lambda: [x for x in text() if re.search(r'^\D+ 20\d\d$', x) or 'fichiers,' in x][:8]; say('anciens', mo())
