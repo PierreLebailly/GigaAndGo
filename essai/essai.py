@@ -111,6 +111,9 @@ def main():
     shot('refus'); say('refus', text())
     # 3. Le même jeu sur le faux Drive
     adb('mkdir -p /sdcard/Download; touch /sdcard/Download/drive-essai'); adb(f'am force-stop {P}'); run()
+    for _ in range(10): # l'écran de départ peut encore couvrir la page
+        if any('Terrain de jeu' in x for x in text()): break
+        time.sleep(1.5)
     if any('jeu : Téléphone' in x for x in text()): tap('^Terrain', 2); tap('^Google Drive', 6)
     shot('drive'); say('drive', text())
     tap('^Par dossier', 2); shot('dossiers'); say(text()[:16]); tap('^Par type', 2)
