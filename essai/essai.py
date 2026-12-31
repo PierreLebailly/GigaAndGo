@@ -85,6 +85,12 @@ def main():
     nom = lambda: [x for x in text() if re.search(r'\.jpg|à trier|gardé|Je garde', x)][:5]
     tap('^Photos', 4); tap('^Trier', 4); say('garde 0', nom()); tap('^Je garde', 1); shot('garde'); tap('^Annuler$', 3); say('garde annulé', nom()); shot('garde-annule')
     adb('input keyevent BACK'); time.sleep(3)
+    # Un gardé se voit, et le filtre
+    if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    fl = lambda: [x for x in text() if re.search(r'^(Tous|À trier|Gardés)|fichiers?, |, gardé', x)][:7]
+    tap('^Photos', 4); tap('^Trier', 4); tap('^Je garde', 3); adb('input keyevent BACK'); time.sleep(3); shot('garde-liste'); say('filtre tous', fl())
+    tap('^Gardés', 3); shot('garde-seul'); say('filtre gardés', fl()); tap('^À trier', 3); say('filtre à trier', fl())
+    tap('^Gardés', 3); tap('gardé$', 4); tap('^Remettre à trier', 3); adb('input keyevent BACK'); time.sleep(3); say('filtre fini', fl()); adb('input keyevent BACK'); time.sleep(2)
     # Par date : les mois en intertitres, puis la poignée de défilement
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 4); tap('^Plus anciens', 3); shot('anciens'); mo = lambda: [x for x in text() if re.search(r'^\D+ 20\d\d$', x) or 'fichiers,' in x][:8]; say('anciens', mo())

@@ -308,6 +308,30 @@ def _(s):
     with lot(s):
         ajouts(s); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); s.p.click('#mk'); s.w(400); long(s, '[data-key="800"]'); assert s.t('#mk') == 'Remettre 1 à trier'; tape(s, '[data-key="802"]'); assert s.t('#mk') == 'Garder 2'; tape(s, '[data-key="802"]'); tape(s, '[data-key="801"]'); s.p.click('#mk'); s.w(400)
         assert s.p.locator('#tiles .kept').count() == 0 and 'à trier de nouveau' in s.t('#tt'); s.p.click('#tu'); s.w(400); assert s.p.locator('#tiles .kept').count() == 2 and s.acts() == []
+def deux(s): # deux gardés sur six
+    tri(s, 'old'); long(s, '[data-key="700"]'); s.p.click('[data-key="703"]'); s.w(200); assert s.t('#mk') == 'Garder 2'; s.p.click('#mk'); s.w(500)
+filtre = lambda s: s.js("[...document.querySelectorAll('#flt button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')=='true'?'*':''))")
+@test('0.1.31', 'un fichier gardé porte une pastille verte et garde son nom ; sans gardé, pas de filtre')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); assert s.p.locator('#flt').is_hidden() and s.p.locator('.got').count() == 0; s.js('app.back()'); s.w(900); s.p.click('#bt'); deux(s); assert s.p.locator('#flt').is_visible() and s.p.locator('.kept .got').count() == 2 == s.p.locator('.got').count()
+        q = s.p.locator('[data-key="700"]'); assert 'V700' in q.inner_text() and 'Gardé' not in q.inner_text() and ', gardé' in q.get_attribute('aria-label')
+@test('0.1.31', 'le filtre montre tous les fichiers, seulement ceux à trier, ou seulement les gardés, et les totaux suivent')
+def _(s):
+    with vieux(s):
+        deux(s); assert filtre(s) == ['Tous6*', 'À trier4', 'Gardés2'], filtre(s); s.p.click('[data-f=todo]'); s.w(500); assert cles(s) == ['701', '702', '704', '705'] and s.t('#sub').startswith('4 fichiers') and mois(s) == ['Juillet 2023', 'Juillet 2024', 'Sans date'] and s.t('.mon p').startswith('2 fichiers')
+        s.p.click('[data-f=kept]'); s.w(500); assert cles(s) == ['700', '703'] and s.p.locator('#sort').is_hidden() and s.acts() == []; s.p.click('[data-f=all]'); s.w(500); assert len(cles(s)) == 6
+@test('0.1.31', '« Tout cocher » ne prend jamais un gardé masqué ; dans « Gardés », il prend les gardés')
+def _(s):
+    with vieux(s):
+        deux(s); s.p.click('[data-f=todo]'); s.w(400); s.p.click('#pickm'); s.p.click('#pickm'); s.w(200); assert s.t('#mt') == 'Jeter 4'; s.p.click('[data-f=kept]'); s.w(400); assert s.t('#mt') == 'Jeter'; s.p.click('#pickm'); s.w(200); assert s.t('#mk') == 'Remettre 2 à trier'; s.p.click('#mk'); s.w(500); assert s.p.locator('#flt').is_hidden() and len(cles(s)) == 6
+@test('0.1.31', 'quand tout est gardé, « À trier » le dit et le filtre reste là')
+def _(s):
+    with vieux(s): tri(s, 'old'); s.p.click('#pickm'); s.p.click('#pickm'); s.p.click('#mk'); s.w(500); s.p.click('[data-f=todo]'); s.w(400); assert 'Tout est trié ici' in s.t('#tiles') and s.p.locator('#flt').is_visible(); s.p.click('[data-f=kept]'); s.w(400); assert len(cles(s)) == 6
+@test('0.1.31', '« Gardés » ne suit pas dans une autre liste, ni au lancement suivant')
+def _(s):
+    with vieux(s):
+        deux(s); s.p.click('[data-f=kept]'); s.w(400); s.js('app.back()'); s.w(900); s.p.click('[aria-label^="Tri"]'); s.w(900); assert filtre(s)[0] == 'Tous6*', filtre(s); s.p.click('[data-f=todo]'); relance(s); tri(s); assert filtre(s)[0] == 'Tous6*'
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 
