@@ -2,6 +2,16 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.29 - 2026-12-31
+
+- Nouveau : dans une liste, choisis l'ordre : « Plus gros », « Plus anciens » ou « Plus récents ». L'appli retient ton choix.
+- Nouveau : par date, un intertitre marque chaque changement de mois, avec le nombre de fichiers et leur poids. Il reste visible quand on défile.
+- Nouveau : une poignée apparaît à droite quand on défile dans une longue liste. On la saisit pour descendre plus vite, avec les mois affichés.
+- Nouveau : touche le nom du mois pour sauter à un autre mois.
+- Nouveau : en sélection, la case de l'intertitre coche tout le mois.
+- Nouveau : le tri un par un suit l'ordre choisi.
+- Changé : la date affichée est celle de la prise de vue si le téléphone la connaît, sinon celle écrite dans le nom du fichier (WhatsApp, captures d'écran), sinon la dernière modification.
+
 ## 0.1.28 - 2026-12-29
 
 - Nouveau : un appui long sur un fichier, ou « Choisir », fait apparaître des cases à cocher. On jette ou on garde tout le lot d'un coup, y compris dans « Ajouts du jour ».

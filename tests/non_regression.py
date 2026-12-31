@@ -207,6 +207,69 @@ def _(s):
 @test('0.1.28', 'un fichier refusé reste coché')
 def _(s):
     with lot(s): ajouts(s); s.js("app.res0=app.res;app.res=(n,e,r)=>{const l=LOG.filter(x=>x[0]=='trash').at(-1);app.res0(n,l&&l[1]=='801'?'refus':e,r)}"); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); s.p.click('#mt'); s.w(700); assert coches(s) == ['801'] and '1 refusé' in s.t('#tt')
+ms = lambda y, m, d: int(time.mktime((y, m, d, 12, 0, 0, 0, 0, -1)) * 1000)
+def vieux(s): # de vieilles photos, sur trois mois et deux ans, copiées toutes le même jour ; une sans date
+    l = [(700, 2023, 7, 3, .02), (701, 2023, 7, 20, .09), (702, 2023, 7, 21, .01), (703, 2023, 12, 25, .3), (704, 2024, 7, 1, .05)]
+    return recus(s, *[{**f(i, f'V{i}.zip', g, 'doc', 'Tri/'), 'taken': ms(y, m, d)} for i, y, m, d, g in l], {**f(705, 'V705.zip', .2, 'doc', 'Tri/'), 'date': 0})
+def tri(s, o=None):
+    s.p.click('#bf'); s.w(400); s.p.click('[aria-label^="Tri"]'); s.w(900)
+    if o: s.p.click(f'[data-o={o}]'); s.w(900)
+def relance(s): s.p.reload(); s.p.wait_for_function("document.querySelectorAll('#tiles button').length>2"); s.w(300)
+mois = lambda s: s.js("[...document.querySelectorAll('.mon h2')].map(x=>x.firstChild.textContent)")
+cles = lambda s: s.js("[...document.querySelectorAll('#tiles button')].map(x=>x.dataset.key)")
+@test('0.1.29', 'du plus ancien au plus récent, un intertitre à chaque mois, dans l’ordre de lecture')
+def _(s):
+    with vieux(s):
+        tri(s); assert mois(s) == [] and cles(s)[0] == '703'; s.p.click('[data-o=old]'); s.w(500); assert mois(s) == ['Juillet 2023', 'Décembre 2023', 'Juillet 2024', 'Sans date'], mois(s)
+        assert cles(s) == ['700', '701', '702', '703', '704', '705'] and s.t('.mon p') == '3 fichiers, 120 Mo', s.t('.mon p'); q = s.js("[...document.querySelectorAll('#tiles button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.y),Math.round(r.x)]})"); assert q == sorted(q), q
+@test('0.1.29', 'du plus récent au plus ancien, sans date toujours à la fin, et l’appli retient ce choix')
+def _(s):
+    with vieux(s):
+        tri(s, 'new'); assert mois(s) == ['Juillet 2024', 'Décembre 2023', 'Juillet 2023', 'Sans date'] and cles(s) == ['704', '703', '702', '701', '700', '705'], cles(s); relance(s); tri(s); assert mois(s)[0] == 'Juillet 2024' and s.p.get_attribute('[data-o=new]', 'aria-pressed') == 'true'
+@test('0.1.29', 'un par un, on suit l’ordre choisi, en gardant comme en jetant')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); assert s.t('#sort') == 'Trier du plus ancien au plus récent'; s.p.click('#sort'); s.w(800); assert s.t('#name') == 'V700.zip' and s.t('#pos') == 'Le plus ancien encore à trier' and '3 juil. 2023' in s.t('#meta'), s.t('#meta')
+        s.p.click('#keep'); s.w(900); assert s.t('#name') == 'V701.zip'; s.p.click('#toss'); s.w(900); assert s.t('#name') == 'V702.zip'
+@test('0.1.29', 'en sélection, l’intertitre coche tout le mois et rien d’autre')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); s.p.click('.mon p'); assert coches(s) == []; s.p.click('#pickm'); s.p.click('.mon p'); s.w(200); assert coches(s) == ['700', '701', '702'] and s.t('#mt') == 'Jeter 3'; tape(s, '[data-key="701"]'); assert s.p.get_attribute('.mon b', 'aria-checked') == 'mixed'
+        s.p.click('[data-o=new]'); s.w(500); assert coches(s) == ['700', '702']; s.p.click('[data-o=old]'); s.w(500); s.p.click('.mon p'); s.w(200); s.p.click('#mt'); s.w(900); assert mois(s)[0] == 'Décembre 2023' and len(s.acts()) == 3
+@test('0.1.29', 'un mois de 300 photos : un seul intertitre, il reste en haut et le mois entier se coche')
+def _(s):
+    with recus(s, *[{**f(2000 + i, f'M{i}.jpg', .004, 'photo', 'Tri/'), 'taken': ms(2023, 8, 1 + i % 28)} for i in range(300)]):
+        tri(s, 'old'); s.js("document.getElementById('tiles').scrollTop=2500"); s.w(500); assert mois(s) == ['Août 2023'] and s.js("Math.abs(document.querySelector('.mon').getBoundingClientRect().y-document.getElementById('tiles').getBoundingClientRect().y)") < 20; s.p.click('#pickm'); s.w(200); s.p.click('.mon p'); s.w(300); assert s.t('#mt') == 'Jeter 300'
+        assert s.js("Math.min(...[...document.querySelectorAll('#tiles button')].map(b=>Math.min(b.offsetWidth,b.offsetHeight)))") >= 60
+@test('0.1.29', 'toucher le nom du mois mène à un autre mois, même loin dans la liste')
+def _(s):
+    with recus(s, *[{**f(3000 + i, f'S{i}.jpg', .004, 'photo', 'Tri/'), 'taken': ms(2023 + i // 480, 1 + i // 40 % 12, 1 + i % 28)} for i in range(800)]):
+        tri(s, 'old'); assert s.p.locator('.mon select').first.locator('option').count() == 20 and len(mois(s)) < 5; s.p.locator('.mon select').first.select_option('2024-03'); s.w(700); y = s.js("(q=>q.getBoundingClientRect().y-document.getElementById('tiles').getBoundingClientRect().y)(document.querySelector('.mon[data-m=\"2024-03\"]'))"); assert abs(y) < 20, y
+        x = s.js("(r=>document.elementFromPoint(120,r.y+80).closest('button').dataset.key)(document.getElementById('tiles').getBoundingClientRect())"); assert 3560 <= int(x) < 3563, x
+def annees(s): return recus(s, *[{**f(4000 + i, f'A{i}.jpg', .004, 'photo', 'Tri/'), 'taken': ms(2023 + i // 600, 1 + i // 50 % 12, 1 + i % 28)} for i in range(2400)])
+@test('0.1.29', 'la poignée apparaît quand on défile ; on la saisit, les mois s’affichent et la liste file')
+def _(s):
+    with annees(s):
+        tri(s, 'old'); assert not s.js("document.getElementById('fast').classList.contains('see')"); s.one(200, 600, 200, 300); s.w(200); assert s.js("document.getElementById('fast').classList.contains('see')")
+        b = s.p.locator('#grip').bounding_box(); q = s.p.locator('#tiles').bounding_box(); x, y = b['x'] + 30, b['y'] + 28; s.fing('touchStart', [(x, y)]); s.w(100); assert s.p.locator('#bub').is_visible() and s.p.locator('#marks i').count() > 6; Y = q['y'] + 28 + (q['height'] - 56) / 2
+        for k in range(1, 9): s.fing('touchMove', [(x, y + (Y - y) * k / 8)]); s.w(30)
+        s.w(900); assert s.t('#bub') in ('Décembre 2024', 'Janvier 2025'), s.t('#bub'); z = s.js("(r=>document.elementFromPoint(100,r.y+90).closest('button').dataset.key)(document.getElementById('tiles').getBoundingClientRect())"); assert 5150 < int(z) < 5250, z
+        s.fing('touchMove', [(x, q['y'] + q['height'] + 40)]); s.w(900); assert s.t('#bub') == 'Décembre 2026' and s.p.locator('[data-key="6399"]').is_visible(); s.fing('touchEnd', []); s.w(300); assert s.p.locator('#bub').is_hidden() and s.acts() == [] and s.p.locator('#map').is_visible(); s.w(1600); assert not s.js("document.getElementById('fast').classList.contains('see')")
+@test('0.1.29', 'par poids, la poignée annonce la taille ; une liste courte n’en a pas')
+def _(s):
+    with annees(s): tri(s, 'size'); s.one(200, 600, 200, 300); b = s.p.locator('#grip').bounding_box(); s.fing('touchStart', [(b['x'] + 30, b['y'] + 28)]); s.w(100); assert s.t('#bub') == '4 Mo' and s.p.locator('#marks i').count() == 0; s.fing('touchEnd', [])
+    with lot(s): s.p.click('[aria-label^="Vidéos"]'); s.w(900); s.js("document.getElementById('tiles').scrollTop=50"); s.w(200); assert not s.js("document.getElementById('fast').classList.contains('see')")
+@test('0.1.29', 'les ajouts du jour et les valises gardent leur ordre, sans choix affiché')
+def _(s):
+    s.js("localStorage.setItem('etbim-ordre','old')")
+    with lot(s): ajouts(s); assert s.p.locator('#ord').is_hidden() and mois(s) == [] and cles(s)[0] == '800' and 'plus gros' in s.t('#sort')
+@test('0.1.29', 'sans date de prise de vue, celle du nom sert ; un numéro quelconque n’est pas une date')
+def _(s):
+    n = ['IMG-20230703-WA0001.jpg', 'PXL_20230815_143000123.jpg', 'Screenshot_2023-09-02-10-11-12.png', 'photo 20231325.jpg', 'IMG_4412020230704.jpg', 'VID_20231001_080000.mp4']
+    with recus(s, *[f(6500 + i, x, .01, 'video' if x.endswith('4') else 'photo', 'Tri/') for i, x in enumerate(n)], {**f(6510, 'IMG_20230101_090000.jpg', .01, 'photo', 'Tri/'), 'taken': ms(2022, 5, 5)}):
+        tri(s, 'old'); assert mois(s)[:5] == ['Mai 2022', 'Juillet 2023', 'Août 2023', 'Septembre 2023', 'Octobre 2023'] and len(mois(s)) == 6 and '2 fichiers' in s.p.locator('.mon p').last.inner_text(), mois(s)
+@test('0.1.29', 'le téléphone donne la date de prise de vue')
+def _(s): x = (R / 'app/src/main/java/fr/lebailly/etbim1go/Store.java').read_text(); assert 'DATE_TAKEN' in x and '"taken"' in x
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

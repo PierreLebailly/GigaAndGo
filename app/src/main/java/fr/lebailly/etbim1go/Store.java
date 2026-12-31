@@ -71,7 +71,7 @@ final class Store {
         String[] cols = {MediaColumns._ID, MediaColumns.DISPLAY_NAME, MediaColumns.SIZE, MediaColumns.DATE_MODIFIED,
                 MediaColumns.MIME_TYPE, MediaColumns.RELATIVE_PATH, MediaColumns.DURATION, MediaColumns.DATE_EXPIRES,
                 MediaColumns.DATA, MediaColumns.DATE_ADDED,
-                MediaColumns.OWNER_PACKAGE_NAME};
+                MediaColumns.OWNER_PACKAGE_NAME, MediaColumns.DATE_TAKEN};
         Bundle args = trashArg(trash ? MediaStore.MATCH_ONLY : MediaStore.MATCH_EXCLUDE);
         args.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, MediaColumns.SIZE + ">0");
         try (Cursor q = c.getContentResolver().query(FILES, cols, args, null)) {
@@ -86,6 +86,8 @@ final class Store {
                         .put("kind", kind(mime, name)).put("path", path == null ? "" : path)
                         .put("dur", q.getLong(6) / 1000).put("added", q.getLong(9) * 1000);
                 if (q.getString(10) != null) o.put("own", q.getString(10));
+                // La date de prise de vue, quand la photo ou la vidéo la contient
+                if (q.getLong(11) > 0) o.put("taken", q.getLong(11));
                 if (trash) o.put("exp", q.getLong(7) * 1000);
                 out.put(o);
             }
