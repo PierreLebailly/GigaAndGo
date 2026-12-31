@@ -599,7 +599,10 @@ const owned = a => { const w = word(a), known = new Set((apps || []).map(x => x.
 let ord = 'size'; try { const o = localStorage.getItem('etbim-ordre'); if (['old', 'new'].includes(o)) ord = o; } catch { }
 const WORD = { size: ['du plus gros au plus petit', 'Le plus gros'], old: ['du plus ancien au plus récent', 'Le plus ancien'], new: ['du plus récent au plus ancien', 'Le plus récent'] };
 const canOrd = () => !!nav.g && !isApp() && nav.by !== 'bag' && nav.by !== 'day', dated = () => canOrd() && ord !== 'size';
-const whenOf = f => f.taken || f.date || 0, month = f => whenOf(f) ? key(new Date(whenOf(f))).slice(0, 7) : '';
+// La date de prise de vue, sinon celle écrite dans le nom (WhatsApp, captures, Pixel), sinon la dernière modification
+const DATED = /(?:^|\D)((?:19[89]|20[0-4])\d)[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:[-_ T]?([01]\d|2[0-3])[-.:h]?([0-5]\d)[-.:m]?([0-5]\d)\d{0,3})?(?!\d)/;
+function named(f) { if (f.nd?.[0] === f.name) return f.nd[1]; const m = ['photo', 'video', 'audio'].includes(f.kind) && DATED.exec(f.name), t = m ? +new Date(m[1], m[2] - 1, m[3], m[4] || 12, m[5] || 0, m[6] || 0) : 0; f.nd = [f.name, t > Date.now() + 864e5 ? 0 : t]; return f.nd[1]; }
+const whenOf = f => f.taken || named(f) || f.date || 0, month = f => whenOf(f) ? key(new Date(whenOf(f))).slice(0, 7) : '';
 const cmp = (a, b) => dated() && (!whenOf(a) - !whenOf(b) || (ord === 'old' ? whenOf(a) - whenOf(b) : whenOf(b) - whenOf(a))) || b.size - a.size;
 const monthName = m => { if (!m) return 'Sans date'; const [y, n] = m.split('-'), t = new Date(y, n - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
 const group = g => { const a = groupOf(g); return dated() ? a.sort(cmp) : a; };
