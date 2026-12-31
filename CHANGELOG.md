@@ -2,6 +2,13 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.30 - 2026-12-31
+
+- Nouveau : après « Je garde », un message propose « Annuler ». Le fichier redevient à trier. Plusieurs appuis remontent plusieurs fichiers.
+- Nouveau : un fichier déjà gardé, rouvert, propose « Remettre à trier ».
+- Nouveau : en sélection, des fichiers déjà gardés peuvent être remis à trier d'un coup.
+- Nouveau : « Tout garder » d'une valise peut s'annuler.
+
 ## 0.1.29 - 2026-12-31
 
 - Nouveau : dans une liste, choisis l'ordre : « Plus gros », « Plus anciens » ou « Plus récents ». L'appli retient ton choix.

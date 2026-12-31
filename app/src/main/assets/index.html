@@ -150,7 +150,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #ren{display:grid;gap:8px}#ren:not([hidden])~*{display:none}
 .field{background:#fff;color:var(--k);border-radius:var(--r);padding:0 14px;gap:2px}.field:focus-within{box-shadow:0 0 0 2px var(--ring),0 0 0 5px color-mix(in srgb,var(--ring) 25%,transparent)}
 #stem{border:0;background:none;color:inherit;font:var(--wb) 17px var(--font);min-height:52px;outline:0;padding:0;user-select:text}#ext{color:#6b6680;font-size:17px;max-width:45%;overflow-wrap:anywhere}
-#view .act{align-items:stretch;gap:10px}#view .act button{flex:1;min-height:70px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#view .act svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#view .act #ed{flex:0 0 84px;font-size:14px}#view .act #ed svg{width:20px}#keep{background:var(--keep);color:var(--k)}
+#view .act{align-items:stretch;gap:10px}#view .act button{flex:1;min-height:70px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#view .act svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#view .act #ed{flex:0 0 84px;font-size:14px}#view .act #ed svg{width:20px}#keep{background:var(--keep);color:var(--k)}#keep.re{background:var(--card,#efeefa);color:var(--ink)}
 
 #app{background:var(--a);color:var(--at)}#app .ico,#menu.on{background:var(--ab);color:var(--at)}#app .row{padding-right:60px}#app h1{font-size:28px;overflow-wrap:anywhere}#app .big{font-size:36px}#app p{color:var(--am);font-size:15px}
 #parts{min-height:240px;height:34vh;max-height:300px;display:flex;flex-direction:column;gap:6px}
@@ -224,7 +224,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #toast{position:fixed;left:16px;right:16px;top:40px;z-index:6;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:8px 8px 8px 16px;font-weight:var(--wb);line-height:1.25;min-height:56px}
 #toast button{background:color-mix(in srgb,var(--bg) 18%,transparent);padding:0 14px}
 #view:not([hidden])~#toast{background:#fff;color:var(--k)}#view:not([hidden])~#toast button{background:var(--v);color:var(--vt)}
-#view:not([hidden])~#toast.undo{right:150px}
+#view:not([hidden])~#toast.undo{right:150px}#view:not([hidden])~#toast.mini{left:74px;gap:8px;padding-left:12px;font-size:14px}#toast.mini #tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 
 /* Le parcours qui s'ouvre à chaque Go du jour */
 /* lu par TalkBack seulement */.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -750,7 +750,7 @@ function marked() {
   ticks(); const a = chosen(), n = a.length, all = group().filter(f => dec[f.id] !== 'keep'); $('title').setAttribute('aria-live', 'polite');
   $('title').textContent = n ? n + (n > 1 ? ' choisis' : ' choisi') : 'Choisis des fichiers'; $('sub').textContent = n ? sz(sum(a)) + ' en tout' : 'Touche les carrés à cocher';
   $('sort').hidden = $('all').hidden = true; $('pickm').hidden = false; $('pickm').textContent = all.length && all.every(f => marks.has(String(f.id))) ? 'Tout décocher' : 'Tout cocher';
-  $('mt').textContent = n ? 'Jeter ' + n : 'Jeter'; $('mk').textContent = n ? 'Garder ' + n : 'Garder'; $('mt').disabled = !n; $('mk').disabled = !a.some(f => dec[f.id] !== 'keep');
+  $('mt').textContent = n ? 'Jeter ' + n : 'Jeter'; const re = n && a.every(f => dec[f.id] === 'keep'); $('mk').textContent = re ? 'Remettre ' + n + ' à trier' : n ? 'Garder ' + n : 'Garder'; $('mk').classList.toggle('ok', !re); $('mk').classList.toggle('soft', !!re); $('mt').disabled = $('mk').disabled = !n;
 }
 /** La case d'un mois : pleine, vide, ou un trait si une partie seulement est cochée. Les fichiers déjà gardés n'y comptent pas. */
 const months = () => [...new Set(list.map(month))];
@@ -806,7 +806,10 @@ function settled(t, undo) {
   map(); say(t, true, null, 8000); batch = undo;
 }
 $('mk').onclick = () => {
-  if (busy) return; const a = chosen().filter(f => dec[f.id] !== 'keep'), ids = a.map(f => f.id); if (!a.length) return; marks = null; for (const i of ids) dec[i] = 'keep'; save();
+  if (busy) return; const all = chosen(); if (all.length && all.every(f => dec[f.id] === 'keep')) {
+    marks = null; for (const f of all) delete dec[f.id]; save(); map(); say(nf(all.length) + ' à trier de nouveau', true); batch = async () => { for (const f of all) dec[f.id] = 'keep'; save(); }; return;
+  }
+  const a = all.filter(f => dec[f.id] !== 'keep'), ids = a.map(f => f.id); if (!a.length) return; marks = null; for (const i of ids) dec[i] = 'keep'; save();
   settled(nf(ids.length) + (ids.length > 1 ? ' gardés, ' : ' gardé, ') + sz(sum(a)), async () => { for (const i of ids) delete dec[i]; save(); });
 };
 $('mt').onclick = async () => {
@@ -861,7 +864,7 @@ night.onchange = bars;
 function go(p) {
   Object.assign(nav, p); sure = false; marks = null; clearTimeout(press); hold = null; $('fast').className = ''; $('peek').hidden = true;
   shut(); for (const s of ['start', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
-  if (nav.s !== 'view') drop();
+  if (nav.s !== 'view') { drop(); if ($('toast').classList.contains('mini')) $('toast').hidden = true; }
   if (nav.s !== 'trash') pick = null;
   if (nav.s !== 'way') { unfete(); $('ask').hidden = true; }
   if (nav.s === 'map') map();
@@ -874,7 +877,7 @@ function go(p) {
 $('allow').onclick = () => N.ask('files');
 $('back').onclick = app.back; $('bin').onclick = () => go({ s: 'trash' });
 $('bt').onclick = () => go({ by: 'type', g: null }); $('bf').onclick = () => go({ by: 'folder', g: null });
-$('all').onclick = () => { if (busy) return; for (const f of group()) dec[f.id] ||= 'keep'; save(); closeBag(); };
+$('all').onclick = () => { if (busy) return; const at = { ...nav }, ids = group().filter(f => !dec[f.id]).map(f => f.id); for (const i of ids) dec[i] = 'keep'; save(); closeBag(true); batch = async () => { for (const i of ids) delete dec[i]; save(); if (V.bags.some(b => b.id === at.g)) go(at); }; };
 $('sort').onclick = () => { const f = group().find(f => !dec[f.id]); if (f) open(f); };
 $('close').onclick = $('aclose').onclick = $('tclose').onclick = () => leave({ s: 'map' });
 
@@ -973,6 +976,7 @@ function open(f) {
   const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => cmp(f, x) <= 0) || rest[0], u = $('under');
   u.hidden = !n; if (n) { const pic = n.kind === 'video' || n.kind === 'photo'; u.style.setProperty('--c', pic ? 'var(--vup)' : `var(--${n.kind})`); u.style.backgroundImage = pic ? `url(/thumb/${n.id}?${n.date})` : 'none'; }
   $('pos').textContent = nav.by === 'bag' && !dec[f.id] ? 'Valise : ' + (group().length - q.length + 1) + ' sur ' + group().length + ', encore ' + sz(sum(q)) : dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? WORD[dated() ? ord : 'size'][1] + ' encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
+  const re = dec[f.id] === 'keep'; $('keep').classList.toggle('re', re); $('keep').lastChild.data = re ? 'Remettre à trier' : 'Je garde'; $('keep').querySelector('path').setAttribute('d', re ? 'M9 5L4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3' : 'M4.5 12.5l5 5L19.5 7');
   pill();
   $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(whenOf(f)), f.dir].join(', ');
 }
@@ -999,10 +1003,23 @@ function out(d) {
 }
 // Au retour du parcours, le pouce est encore au-dessus de « Je jette » : on laisse passer un instant
 let quiet = 0; const early = () => performance.now() < quiet;
-async function keep() { if (nav.s !== 'view' || busy || early()) return; busy = true; const f = cur; await out(1); busy = false; if (nav.s !== 'view' || cur !== f) return; dec[f.id] = 'keep'; save(); next(); }
+// Annuler un « Je garde » : le fichier redevient à trier. On peut remonter plusieurs fichiers de suite, un par appui.
+let kepts = [];
+const backed = () => { const k = kepts.at(-1); if (!k) return; say('Gardé : ' + k.f.name, true); $('toast').classList.add('mini'); batch = unkeep; };
+async function unkeep() {
+  const k = kepts.pop(); if (!k || !D.files.some(x => x.id === k.f.id)) return;
+  delete dec[k.f.id]; save(); Object.assign(nav, k.at.by === 'bag' && !V.bags.some(b => b.id === k.at.g) ? { by: 'type', g: k.f.kind } : k.at); open(D.files.find(x => x.id === k.f.id));
+  if (!kepts.length) return; backed(); return true;
+}
+async function keep() {
+  if (nav.s !== 'view' || busy || early()) return; busy = true; const f = cur, at = { by: nav.by, g: nav.g, y: nav.y }; await out(1); busy = false; if (nav.s !== 'view' || cur !== f) return;
+  if (kepts.length && kepts[0].at.g !== at.g) kepts = []; kepts = [...kepts.slice(-19), { f, at }]; dec[f.id] = 'keep'; save(); next(true); if (nav.s === 'view') backed(); else batch = unkeep;
+}
+/** Le bouton de droite d'un fichier déjà gardé : il redevient à trier, et on reste dessus. */
+function redo() { if (nav.s !== 'view' || busy || early()) return; delete dec[cur.id]; kepts = kepts.filter(k => k.f.id !== cur.id); save(); open(cur); say('Remis dans les fichiers à trier'); }
 async function toss() {
   if (nav.s !== 'view' || busy || early()) return;
-  busy = true; const f = cur; await out(-1); N.stop();
+  busy = true; kepts = []; const f = cur; await out(-1); N.stop();
   try {
     await act('trash', f.id);
     const before = due();
@@ -1017,7 +1034,7 @@ async function toss() {
   busy = false;
 }
 app.swipe = d => d < 0 ? toss() : keep();
-$('toss').onclick = toss; $('keep').onclick = keep;
+$('toss').onclick = toss; $('keep').onclick = () => cur && dec[cur.id] === 'keep' ? redo() : keep();
 // Balayer la carte : à gauche je jette, à droite je garde
 let sx = null;
 app.drag = dx => {
@@ -1148,8 +1165,8 @@ function party(before, after, line, kind, soft) {
 }
 app.touch = () => ending?.(); // un doigt sur la vidéo : on lui rend la place tout de suite
 async function restore(f) { await act('restore', f.id); const g = D.trash.find(x => x.id === f.id); D.trash = D.trash.filter(x => x.id !== f.id); unwin(f.id); delete dec[f.id]; save(); if (g) { g.dir = folder(g.path); D.files.push(g); D.files.sort((a, b) => b.size - a.size); } return g; }
-$('tu').onclick = async () => { if (batch && !busy) { const f = batch; batch = null; busy = true; ending?.(); try { await f(); $('toast').hidden = true; } catch (e) { say(e.message); } busy = false; recap(); if (nav.s === 'map') map(); else if (nav.s === 'way') way(); else if (nav.s === 'trash') bin(); return; } if (again && !busy) { const f = again; again = null; busy = true; try { await rebin(f); $('toast').hidden = true; if (nav.s === 'trash') bin(); else if (nav.s === 'map') map(); } catch (e) { say(e.message); } busy = false; return; } if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) { const b = nav.s === 'way' && !party1 && V.bags.find(b => b.ids.includes(g.id)); if (b) Object.assign(nav, { by: 'bag', g: b.id, y: 0 }); open(g); } } catch (e) { say(e.message); } busy = false; };
-let again = null, batch = null, tm; function say(t, u, w, ms) { if (!w) again = null; batch = null; $('tt').textContent = t; $('tu').textContent = w || 'Annuler'; $('tu').hidden = !u; $('toast').classList.toggle('undo', !!u); $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, ms || (u ? 6000 : 4000)); }
+$('tu').onclick = async () => { if (batch && !busy) { const f = batch; batch = null; busy = true; ending?.(); try { if (!await f()) $('toast').hidden = true; } catch (e) { say(e.message); } busy = false; recap(); if (nav.s === 'map') map(); else if (nav.s === 'way') way(); else if (nav.s === 'trash') bin(); return; } if (again && !busy) { const f = again; again = null; busy = true; try { await rebin(f); $('toast').hidden = true; if (nav.s === 'trash') bin(); else if (nav.s === 'map') map(); } catch (e) { say(e.message); } busy = false; return; } if (!last || busy) return; busy = true; try { const g = await restore(last); last = null; ending?.(); $('toast').hidden = true; busy = false; if (g) { const b = nav.s === 'way' && !party1 && V.bags.find(b => b.ids.includes(g.id)); if (b) Object.assign(nav, { by: 'bag', g: b.id, y: 0 }); open(g); } } catch (e) { say(e.message); } busy = false; };
+let again = null, batch = null, tm; function say(t, u, w, ms) { if (!w) again = null; batch = null; $('toast').classList.remove('mini'); $('tt').textContent = t; $('tu').textContent = w || 'Annuler'; $('tu').hidden = !u; $('toast').classList.toggle('undo', !!u); $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, ms || (u ? 6000 : 4000)); }
 
 // --- Corbeille
 let pick = null, cutting = null, mode = 'path'; try { if (localStorage.getItem('etbim-corbeille') === 'list') mode = 'list'; } catch { }
