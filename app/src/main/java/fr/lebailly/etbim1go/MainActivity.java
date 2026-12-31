@@ -461,6 +461,12 @@ public class MainActivity extends Activity {
             if (i == null || !launch(i)) appSettings(pkg);
         }
 
+        /** Android demande lui-même la confirmation. */
+        @JavascriptInterface
+        public void uninstall(String pkg) {
+            launch(new Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)));
+        }
+
         @JavascriptInterface
         public void appSettings(String pkg) {
             launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg.isEmpty() ? getPackageName() : pkg, null)));

@@ -21,7 +21,7 @@ class Page:
         if u == '/index.html': return r.fulfill(path=A / 'index.html', content_type='text/html')
         if u.startswith('/fonts'): return r.fulfill(path=str(A) + u)
         if u == '/api/scan': return r.fulfill(json=dict(files=FILES, trash=TRASH, total=128 * G, free=11 * G))
-        if u == '/api/apps': return r.fulfill(json=[dict(pkg='a.b', name='Jeu', code=2 * G, data=G, cache=0)])
+        if u == '/api/apps': return r.fulfill(json=getattr(s, 'applis', None) or [dict(pkg='a.b', name='Jeu', code=2 * G, data=G, cache=0)])
         if u == '/api/pdf/8': return r.fulfill(status=500, body='Ce PDF est protégé par un mot de passe.')
         if u.startswith('/api/pdf/'): return r.fulfill(json=dict(pages=[[595, 842]] * 12))
         if u.startswith(('/thumb', '/photo', '/page', '/big')): return r.fulfill(body=JPG, content_type='image/jpeg')
@@ -332,6 +332,27 @@ def _(s):
 def _(s):
     with vieux(s):
         deux(s); s.p.click('[data-f=kept]'); s.w(400); s.js('app.back()'); s.w(900); s.p.click('[aria-label^="Tri"]'); s.w(900); assert filtre(s)[0] == 'Tous6*', filtre(s); s.p.click('[data-f=todo]'); relance(s); tri(s); assert filtre(s)[0] == 'Tous6*'
+def applis(s, *l): s.applis = [dict(pkg=p, name=n, code=int(c * G), data=int(d * G), cache=int(k * G), sys=y) for p, n, c, d, k, y in l]; s.js('app.resume()'); s.w(900)
+TROIS = (('a.jeu', 'Vieux jeu', 2, 1.2, .1, False), ('a.msg', 'Messagerie', .2, 3.5, .4, False), ('a.tel', 'Téléphone', .1, .05, 0, True))
+nav = lambda s: s.js("[...document.querySelectorAll('section:not([hidden])')].map(x=>x.id)")
+def mesapplis(s): s.p.click('#menu'); s.w(200); s.p.click('#ma'); s.w(900)
+@test('0.1.32', 'plus de carré Applis sur l’accueil, ni par type ni par dossier ; une ligne dit où elles sont')
+def _(s):
+    applis(s, *TROIS); q = lambda: [x.get_attribute('aria-label') for x in s.p.locator('#tiles button').all()]; assert not any('Appli' in x for x in q()), q(); s.p.click('#bf'); s.w(400); assert not any('Appli' in x for x in q()); assert '7,6 Go d’applis' in s.t('#sub'), s.t('#sub'); s.p.click('#toapps'); s.w(900); assert s.t('#title') == 'Mes applis' and cles(s) == ['a.msg', 'a.jeu', 'a.tel'], cles(s)
+@test('0.1.32', 'le menu mène à « Mes applis », et le retour ramène à l’accueil')
+def _(s): applis(s, *TROIS); mesapplis(s); assert s.t('#title') == 'Mes applis' and '3 applis' in s.t('#sub'); s.js('app.back()'); s.w(900); assert s.p.locator('#seg').is_visible()
+@test('0.1.32', 'sans l’autorisation, « Mes applis » l’explique ; une fois donnée, la liste s’ouvre')
+def _(s):
+    s.js("Etbim.state=()=>JSON.stringify({version:'0',pin:true,files:true,apps:false});app.resume()"); s.w(700); assert 'voir mes applis' in s.t('#sub'); mesapplis(s); assert nav(s) == ['perm']; s.js("Etbim.state=()=>JSON.stringify({version:'0',pin:true,files:true,apps:true});app.resume()"); s.w(1200); assert s.t('#title') == 'Mes applis' and cles(s) == ['a.b']
+@test('0.1.32', 'la fiche prévient de ce qu’on perd, et « Désinstaller » passe par Android')
+def _(s):
+    applis(s, *TROIS); mesapplis(s); s.p.click('[data-key="a.jeu"]'); s.w(800); assert '1,2 Go' in s.t('#awarn') and 'perdu' in s.t('#awarn') and s.t('#aset') == 'Vider le cache, 100 Mo'; s.p.click('#adel'); s.w(100); assert s.js("LOG.filter(x=>x[0]=='uninstall').map(x=>x[1])") == ['a.jeu'] and s.acts() == []
+    s.applis = [x for x in s.applis if x['pkg'] != 'a.jeu']; s.js('app.resume()'); s.w(1500); assert s.js("LOG.length") and s.js("JSON.stringify(localStorage)").count('3300000000') >= 1
+@test('0.1.32', 'désinstallation annulée : rien n’est compté')
+def _(s):
+    applis(s, *TROIS); mesapplis(s); s.p.click('[data-key="a.jeu"]'); s.w(800); s.p.click('#adel'); s.js('app.resume()'); s.w(8500); assert nav(s) == ['app'] and s.p.locator('#toast').is_hidden() and '3300000000' not in s.js("JSON.stringify(localStorage)")
+@test('0.1.32', 'une appli du téléphone n’a pas de bouton « Désinstaller »')
+def _(s): applis(s, *TROIS); mesapplis(s); s.p.click('[data-key="a.tel"]'); s.w(800); assert s.p.locator('#adel').is_hidden() and 'fait partie du téléphone' in s.t('#awarn') and s.t('#aset') == 'Réglages de l’appli'
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 
