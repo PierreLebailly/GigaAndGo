@@ -297,6 +297,12 @@ def _(s):
     with vieux(s):
         tri(s, 'old'); s.p.click('#sort'); s.w(800); garde(s); s.js('app.back()'); s.w(900); s.p.click('[data-key="700"]'); s.w(800); assert s.t('#keep') == 'Remettre à trier'; s.one(120, 350, 360, 350); s.w(900); s.js('app.back()'); s.w(900); assert s.p.locator('#tiles .kept').count() == 1
         s.p.click('[data-key="700"]'); s.w(800); s.p.click('#keep'); s.w(500); assert s.t('#keep') == 'Je garde' and s.t('#name') == 'V700.zip' and 'Remis' in s.t('#tt'); s.js('app.back()'); s.w(900); assert s.p.locator('#tiles .kept').count() == 0
+@test('0.1.30', '« Tout garder » d’une valise s’annule : la valise revient, à trier')
+def _(s):
+    with recus(s, neuf(501, 'a.mp4', .6), neuf(502, 'b.mp4', .6)):
+        s.p.click('#walk'); s.w(1400); s.p.locator('.bag').first.click(); s.w(1400)
+        if s.p.locator('#view').is_visible(): s.js('app.back()'); s.w(900)
+        s.p.click('#all'); s.w(900); assert 'Valise triée' in s.t('#tt'), s.t('#tt'); s.p.click('#tu'); s.w(900); assert s.p.locator('#map').is_visible() and s.p.locator('#tiles button').count() == 2 and s.p.locator('#tiles .kept').count() == 0 and s.acts() == []
 @test('0.1.30', 'en sélection, des fichiers tous gardés se remettent à trier, et cela s’annule')
 def _(s):
     with lot(s):
