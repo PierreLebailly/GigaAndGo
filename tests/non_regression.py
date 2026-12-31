@@ -263,6 +263,11 @@ def _(s):
 def _(s):
     s.js("localStorage.setItem('etbim-ordre','old')")
     with lot(s): ajouts(s); assert s.p.locator('#ord').is_hidden() and mois(s) == [] and cles(s)[0] == '800' and 'plus gros' in s.t('#sort')
+@test('0.1.29', 'sans date de prise de vue, celle du nom sert ; un numéro quelconque n’est pas une date')
+def _(s):
+    n = ['IMG-20230703-WA0001.jpg', 'PXL_20230815_143000123.jpg', 'Screenshot_2023-09-02-10-11-12.png', 'photo 20231325.jpg', 'IMG_4412020230704.jpg', 'VID_20231001_080000.mp4']
+    with recus(s, *[f(6500 + i, x, .01, 'video' if x.endswith('4') else 'photo', 'Tri/') for i, x in enumerate(n)], {**f(6510, 'IMG_20230101_090000.jpg', .01, 'photo', 'Tri/'), 'taken': ms(2022, 5, 5)}):
+        tri(s, 'old'); assert mois(s)[:5] == ['Mai 2022', 'Juillet 2023', 'Août 2023', 'Septembre 2023', 'Octobre 2023'] and len(mois(s)) == 6 and '2 fichiers' in s.p.locator('.mon p').last.inner_text(), mois(s)
 @test('0.1.29', 'le téléphone donne la date de prise de vue')
 def _(s): x = (R / 'app/src/main/java/fr/lebailly/etbim1go/Store.java').read_text(); assert 'DATE_TAKEN' in x and '"taken"' in x
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')

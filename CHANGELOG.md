@@ -10,7 +10,7 @@ La version en tête est celle que l'appli affiche et que GitHub publie. Chaque l
 - Nouveau : touche le nom du mois pour sauter à un autre mois.
 - Nouveau : en sélection, la case de l'intertitre coche tout le mois.
 - Nouveau : le tri un par un suit l'ordre choisi.
-- Changé : la date affichée est celle de la prise de vue, quand le fichier la contient.
+- Changé : la date affichée est celle de la prise de vue si le téléphone la connaît, sinon celle écrite dans le nom du fichier (WhatsApp, captures d'écran), sinon la dernière modification.
 
 ## 0.1.28 - 2026-12-29
 

@@ -1,5 +1,5 @@
 """Joue l'appli sur un téléphone virtuel et vérifie sur le disque ce qui s'est vraiment passé."""
-import html, os, re, struct, subprocess, time
+import html, os, re, shutil, struct, subprocess, time
 os.makedirs('out', exist_ok=True); LOG = open('out/journal.txt', 'w')
 def say(*a): print(*a, flush=True); print(*a, file=LOG, flush=True)
 def sh(*c, t=120): return subprocess.run(c, capture_output=True, text=True, timeout=t).stdout
@@ -25,7 +25,8 @@ def tap(p, wait=2.0):
 def ls(d='/sdcard/DCIM/Camera'): return adb(f'ls -A {d}').split('\n')[:-1]
 def dater(src, dst, quand): # ajoute la date de prise de vue à un JPEG
     b = open(src, 'rb').read(); d = quand.encode() + b'\0'
-    t = b'II*\0' + struct.pack('<IH', 8, 1) + struct.pack('<HHII', 0x8769, 4, 1, 26) + struct.pack('<I', 0) + struct.pack('<H', 1) + struct.pack('<HHII', 0x9003, 2, 20, 44) + struct.pack('<I', 0) + d
+    # Android ignore cette date si le fuseau manque et que la copie est plus récente
+    t = b'II*\0' + struct.pack('<IH', 8, 1) + struct.pack('<HHII', 0x8769, 4, 1, 26) + struct.pack('<I', 0) + struct.pack('<H', 2) + struct.pack('<HHII', 0x9003, 2, 20, 56) + struct.pack('<HHII', 0x9011, 2, 7, 76) + struct.pack('<I', 0) + d + b'+01:00\0'
     x = b'Exif\0\0' + t; open(dst, 'wb').write(b[:2] + b'\xff\xe1' + struct.pack('>H', len(x) + 2) + x + b[2:])
 def main():
     for _ in range(40):
@@ -36,7 +37,7 @@ def main():
     for i in range(6): sh(*F, '-i', f'mandelbrot=s=1600x1200:start_scale={3-i*.2}', '-frames:v', '1', f'p{i}.jpg'); sh('adb', 'push', f'p{i}.jpg', '/sdcard/Pictures/')
     # Soixante petites photos prises de juillet 2023 à juin 2024, toutes copiées aujourd'hui
     sh(*F, '-i', 'mandelbrot=s=320x240', '-frames:v', '1', 'petit.jpg'); os.makedirs('Vieux', exist_ok=True)
-    for i in range(60): m = 6 + i // 5; dater('petit.jpg', f'Vieux/v{i:02d}.jpg', f'{2023 + m // 12}:{m % 12 + 1:02d}:{i % 5 + 10} 12:00:00')
+    for i in range(60): m = 6 + i // 5; y, n, j = 2023 + m // 12, m % 12 + 1, i % 5 + 10; dater('petit.jpg', f'Vieux/v{i:02d}.jpg', f'{y}:{n:02d}:{j} 12:00:00') if i % 2 else shutil.copy('petit.jpg', f'Vieux/IMG-{y}{n:02d}{j}-WA{i:04d}.jpg')
     sh('adb', 'push', 'Vieux', '/sdcard/Pictures/')
     for n in ('guide', 'secret', 'casse'): sh('adb', 'push', f'essai/{n}.pdf', '/sdcard/Download/')
     adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); time.sleep(40)
