@@ -824,14 +824,14 @@ $('mk').onclick = () => {
   settled(nf(ids.length) + (ids.length > 1 ? ' gardés, ' : ' gardé, ') + sz(sum(a)), async () => { for (const i of ids) delete dec[i]; save(); });
 };
 $('mt').onclick = async () => {
-  if (busy) return; const a = chosen(), before = due(), done = [], was = new Map(a.map(f => [f.id, dec[f.id]])); if (!a.length) return; busy = true; let why = '';
+  if (busy) return; const a = chosen(), before = due(), done = [], was = new Map(a.map(f => [f.id, dec[f.id]])); if (!a.length) return; busy = true; let why = '', lost = 0;
   $('mx').disabled = $('mk').disabled = $('mt').disabled = true;
   for (const [i, f] of a.entries()) {
     if (a.length > 3) $('mt').textContent = i + 1 + ' sur ' + a.length;
-    try { await act('trash', f.id); D.files = D.files.filter(x => x.id !== f.id); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; add(f.id, f.size, key()); marks?.delete(String(f.id)); done.push(f); } catch (e) { why = e.message; }
+    try { await act('trash', f.id); D.files = D.files.filter(x => x.id !== f.id); D.trash.unshift({ ...f, exp: Date.now() + 30 * 864e5 }); dec[f.id] = 'toss'; add(f.id, f.size, key()); marks?.delete(String(f.id)); done.push(f); } catch (e) { if (isGone(e)) { forget(f); marks?.delete(String(f.id)); lost++; } else why = e.message; }
   }
-  save(); busy = false; $('mx').disabled = false; const ko = a.length - done.length, undo = async () => { for (const f of done) { await restore(f); if (was.get(f.id)) dec[f.id] = was.get(f.id); } save(); };
-  if (!ko) marks = null; if (!done.length) { map(); say(why); return; }
+  save(); busy = false; $('mx').disabled = false; const ko = a.length - done.length - lost, undo = async () => { for (const f of done) { await restore(f); if (was.get(f.id)) dec[f.id] = was.get(f.id); } save(); };
+  if (!ko) marks = null; if (!done.length) { map(); say(why || (lost > 1 ? 'Ces fichiers n’étaient' : 'Ce fichier n’était') + ' déjà plus sur ton téléphone. Je ' + (lost > 1 ? 'les' : 'le') + ' retire de la liste.'); return; }
   if (nav.s !== 'map') return;
   if (ko) { map(); say(nf(done.length) + ' à broyer. ' + ko + (ko > 1 ? ' refusés, encore cochés.' : ' refusé, encore coché.'), true, null, 8000); batch = undo; }
   else settled(nf(done.length) + ' à broyer, ' + sz(sum(done)), undo);
@@ -1029,6 +1029,9 @@ async function keep() {
 }
 /** Le bouton de droite d'un fichier déjà gardé : il redevient à trier, et on reste dessus. */
 function redo() { if (nav.s !== 'view' || busy || early()) return; delete dec[cur.id]; kepts = kepts.filter(k => k.f.id !== cur.id); save(); open(cur); say('Remis dans les fichiers à trier'); }
+/** Le fichier avait déjà disparu du téléphone, supprimé par une autre appli : on le retire de la liste, sans gain ni pièce. */
+const isGone = e => e.message.startsWith('Ce fichier n’existe plus');
+function forget(f) { D.files = D.files.filter(x => x.id !== f.id); delete dec[f.id]; save(); }
 async function toss() {
   if (nav.s !== 'view' || busy || early()) return;
   busy = true; kepts = []; const f = cur; await out(-1); N.stop();
@@ -1042,7 +1045,7 @@ async function toss() {
     // La fête passe par-dessus le fichier suivant, déjà en place
     if (blocks) party(before, after, 'Promis dans la corbeille : ' + sz(after), f.kind, true);
     else toCoin();
-  } catch (e) { busy = false; say(e.message); if (nav.s === 'view') open(f); }
+  } catch (e) { busy = false; if (isGone(e)) { forget(f); if (nav.s === 'view') next(); say('Ce fichier n’était déjà plus sur ton téléphone. Je le retire de la liste.'); } else { say(e.message); if (nav.s === 'view') open(f); } }
   busy = false;
 }
 app.swipe = d => d < 0 ? toss() : keep();

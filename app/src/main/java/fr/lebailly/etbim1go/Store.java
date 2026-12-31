@@ -23,6 +23,13 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Set;
+import java.util.List;
+import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Collections;
+import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -63,6 +70,28 @@ final class Store {
         return b;
     }
 
+    static final String GONE = "Ce fichier n’existe plus.";
+
+    /**
+     * Vrai si le fichier est encore là. L'index d'Android garde parfois la fiche d'un fichier déjà supprimé.
+     * On lit chaque dossier une seule fois, et on revérifie un par un ceux qui semblent manquer.
+     */
+    private static boolean there(String data, Map<String, Set<String>> dirs) {
+        if (data == null) return true;
+        File f = new File(data);
+        Set<String> names = dirs.computeIfAbsent(String.valueOf(f.getParent()), d -> {
+            String[] l = new File(d).list();
+            return l == null ? Collections.emptySet() : new HashSet<>(Arrays.asList(l));
+        });
+        return names.contains(f.getName()) || f.exists();
+    }
+
+    /** Demande à Android de revoir ces fiches : il efface celles qui n'ont plus de fichier. */
+    private static void refresh(Context c, List<String> paths) {
+        if (!paths.isEmpty()) android.media.MediaScannerConnection.scanFile(c.getApplicationContext(),
+                paths.subList(0, Math.min(200, paths.size())).toArray(new String[0]), null, null);
+    }
+
     /** Liste les fichiers personnels, ou ceux de la corbeille du téléphone. */
     @SuppressWarnings("deprecation")
     static JSONArray list(Context c, boolean trash) throws JSONException {
@@ -74,12 +103,18 @@ final class Store {
                 MediaColumns.OWNER_PACKAGE_NAME, MediaColumns.DATE_TAKEN};
         Bundle args = trashArg(trash ? MediaStore.MATCH_ONLY : MediaStore.MATCH_EXCLUDE);
         args.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, MediaColumns.SIZE + ">0");
+        Map<String, Set<String>> dirs = new HashMap<>();
+        List<String> gone = new ArrayList<>();
         try (Cursor q = c.getContentResolver().query(FILES, cols, args, null)) {
             while (q != null && q.moveToNext()) {
                 String name = q.getString(1), mime = q.getString(4), path = q.getString(5), data = q.getString(8);
                 if (name == null) continue;
                 // Sans type connu, l'entrée est le plus souvent un dossier
                 if (mime == null && (data == null || !new File(data).isFile())) continue;
+                if (!there(data, dirs)) {
+                    gone.add(data);
+                    continue;
+                }
                 name = TRASHED.matcher(name).replaceFirst("");
                 JSONObject o = new JSONObject();
                 o.put("id", q.getLong(0)).put("name", name).put("size", q.getLong(2)).put("date", q.getLong(3) * 1000)
@@ -92,6 +127,7 @@ final class Store {
                 out.put(o);
             }
         }
+        refresh(c, gone);
         return out;
     }
 
@@ -157,7 +193,7 @@ final class Store {
     static String act(Context c, String op, long id, String name) throws IOException {
         if (!canFiles()) throw new IOException("L’accès aux fichiers n’est pas autorisé.");
         Uri u = uri(c, id);
-        if (u == null) throw new IOException("Ce fichier n’existe plus.");
+        if (u == null) throw new IOException(GONE);
         ContentResolver r = c.getContentResolver();
         Bundle any = trashArg(MediaStore.MATCH_INCLUDE);
         ContentValues v = new ContentValues();
@@ -166,7 +202,16 @@ final class Store {
             case "trash":
             case "restore":
                 v.put(MediaColumns.IS_TRASHED, op.equals("trash") ? 1 : 0);
-                n = r.update(u, v, any);
+                try {
+                    n = r.update(u, v, any);
+                } catch (IllegalStateException e) {
+                    String p = path(r, u, any);
+                    if (p != null && !there(p, new HashMap<>())) {
+                        refresh(c, Collections.singletonList(p));
+                        throw new IOException(GONE);
+                    }
+                    throw e;
+                }
                 break;
             case "delete":
                 n = r.delete(u, any);
@@ -186,6 +231,13 @@ final class Store {
     }
 
     @SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecation")
+    private static String path(ContentResolver r, Uri u, Bundle any) {
+        try (Cursor q = r.query(u, new String[]{MediaColumns.DATA}, any, null)) {
+            return q != null && q.moveToFirst() ? q.getString(0) : null;
+        }
+    }
+
     private static String rename(Context c, ContentResolver r, Uri u, String stem, Bundle any) throws IOException {
         String[] cols = {MediaColumns.DISPLAY_NAME, MediaColumns.DATA};
         String old, path;
