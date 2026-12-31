@@ -2,6 +2,12 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.31 - 2026-12-31
+
+- Nouveau : un fichier gardé porte une pastille verte avec une coche, sur une image grise et éclaircie. Son nom reste affiché.
+- Nouveau : un filtre « Tous », « À trier » ou « Gardés », avec leur nombre, dès qu'une liste contient un fichier gardé.
+- Changé : « Tout cocher » ne prend que ce qui est affiché.
+
 ## 0.1.30 - 2026-12-31
 
 - Nouveau : après « Je garde », un message propose « Annuler ». Le fichier redevient à trier. Plusieurs appuis remontent plusieurs fichiers.
