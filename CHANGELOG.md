@@ -4,8 +4,9 @@ La version en tête est celle que l'appli affiche et que GitHub publie. Chaque l
 
 ## 0.1.33 - 2026-12-31
 
-- Corrigé : « Android a refusé (IllegalStateException) » sur une photo sans aperçu. Le fichier avait déjà été supprimé par une autre appli, comme WhatsApp. Ces fichiers fantômes n'apparaissent plus dans les listes.
+- Corrigé : les photos sans aperçu, impossibles à jeter (« Android a refusé »). Android annonçait des fichiers déjà supprimés du téléphone : ils n'apparaissent plus dans les listes.
 - Corrigé : si un fichier disparaît pendant le tri, l'appli le retire de la liste et passe au suivant, sans compter de gain.
+- Changé : si Android refuse une action, le message donne la raison précise.
 
 ## 0.1.32 - 2026-12-31
 
