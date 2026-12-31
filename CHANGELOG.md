@@ -2,6 +2,11 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.33 - 2026-12-31
+
+- Corrigé : « Android a refusé (IllegalStateException) » sur une photo sans aperçu. Le fichier avait déjà été supprimé par une autre appli, comme WhatsApp. Ces fichiers fantômes n'apparaissent plus dans les listes.
+- Corrigé : si un fichier disparaît pendant le tri, l'appli le retire de la liste et passe au suivant, sans compter de gain.
+
 ## 0.1.32 - 2026-12-31
 
 - Changé : le carré « Applis » quitte l'accueil et le widget, car Android interdit à une appli d'en vider une autre. L'accueil ne montre que ce qui peut se trier.

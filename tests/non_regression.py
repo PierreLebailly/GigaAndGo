@@ -353,6 +353,14 @@ def _(s):
     applis(s, *TROIS); mesapplis(s); s.p.click('[data-key="a.jeu"]'); s.w(800); s.p.click('#adel'); s.js('app.resume()'); s.w(8500); assert nav(s) == ['app'] and s.p.locator('#toast').is_hidden() and '3300000000' not in s.js("JSON.stringify(localStorage)")
 @test('0.1.32', 'une appli du téléphone n’a pas de bouton « Désinstaller »')
 def _(s): applis(s, *TROIS); mesapplis(s); s.p.click('[data-key="a.tel"]'); s.w(800); assert s.p.locator('#adel').is_hidden() and 'fait partie du téléphone' in s.t('#awarn') and s.t('#aset') == 'Réglages de l’appli'
+def fantome(s, i): s.js("app.res0=app.res;app.res=(n,e,r)=>{const l=LOG.filter(x=>x[0]=='trash').at(-1);app.res0(n,l&&l[1]=='%s'?'Ce fichier n’existe plus.':e,r)}" % i)
+@test('0.1.33', 'jeter un fichier déjà disparu : il quitte la liste, on passe au suivant, sans gain')
+def _(s):
+    with vieux(s):
+        tri(s, 'old'); s.p.click('#sort'); s.w(800); fantome(s, 700); s.p.click('#toss'); s.w(1000); assert 'déjà plus sur ton téléphone' in s.t('#tt') and s.t('#name') == 'V701.zip' and s.p.locator('#tu').is_hidden(), s.t('#tt'); s.js('app.back()'); s.w(900); assert '700' not in cles(s) and s.t('#bin') == 'Corbeille vide'
+@test('0.1.33', 'dans un lot, un fichier déjà disparu n’empêche rien et ne compte pas')
+def _(s):
+    with lot(s): ajouts(s); fantome(s, 801); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); tape(s, '[data-key="802"]'); s.p.click('#mt'); s.w(900); assert '2 fichiers à broyer' in s.t('#tt') and coches(s) == [] and not {'800', '801', '802'} & set(cles(s)), s.t('#tt')
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

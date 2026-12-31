@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
                             : Store.act(getApplicationContext(), op, Long.parseLong(id), name);
                 } catch (Exception e) {
                     err = e instanceof java.io.IOException && e.getMessage() != null ? e.getMessage()
-                            : "Android a refusé (" + e.getClass().getSimpleName() + ").";
+                            : "Android a refusé (" + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " : " + e.getMessage()) + ").";
                 }
                 js("app.res(" + n + "," + JSONObject.quote(err) + "," + JSONObject.quote(res) + ")");
             });
