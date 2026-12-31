@@ -104,6 +104,13 @@ def main():
     adb(f'input swipe {mid(c[2][1])} {mid(c[2][1])} 900'); time.sleep(2); shot('apercu'); say('aperçu', [x for x in text() if 'aperçu' in x or '.jpg' in x][:4]); adb('input keyevent BACK'); time.sleep(1.5)
     n0 = len(ls('/sdcard/Pictures')); tap('^Jeter 2', 3); shot('lot'); n1 = [x for x in ls('/sdcard/Pictures') if 'trashed' in x]; say('lot jeté', n0, n1, [x for x in text() if 'broyer' in x]); time.sleep(8)
     adb('input keyevent BACK'); time.sleep(2)
+    # Mes applis : sans accès, avec accès, puis désinstaller pour de vrai, annuler d'abord
+    say('sans carré', text()[:12]); tap('voir mes applis', 3); shot('applis-acces'); say('accès', text()[:4]); adb('input keyevent BACK'); time.sleep(2)
+    sh('adb', 'install', 'jetable.apk'); adb(f'appops set {P} GET_USAGE_STATS allow'); adb(f'am force-stop {P}'); run(); time.sleep(4); la = lambda: 'jetable' in adb('pm list packages fr.essai')
+    tap('^Menu', 2); tap('^Mes applis', 5); shot('applis'); say('applis', text()[:9]); tap('^Jetable', 4); shot('fiche'); say('fiche', [x for x in text() if 'cache' in x or 'sinstall' in x or 'données' in x])
+    tap('^Désinstaller$', 4); shot('confirme'); say('confirme', text()[:6]); tap('^(Cancel|Annuler)$', 5); say('annulé', la(), text()[:6])
+    tap('^Désinstaller$', 4); tap('^OK$', 9); shot('desinstallee'); say('désinstallée', not la(), [x for x in text() if 'sinstall' in x or 'applis' in x or 'gagné' in x.lower()])
+    adb('input keyevent BACK'); time.sleep(2); adb('input keyevent BACK') if any(x == 'Retour' for x in text()) else None; time.sleep(2)
     # 2. Le vrai écran de Google, sans compte sur ce téléphone
     tap('^Terrain', 2); shot('liste'); tap('^Google Drive', 4); shot('connexion'); tap('^Connecter', 10); shot('google'); say('Google', adb('dumpsys activity activities | grep -m1 topResumedActivity'), text()[:14])
     adb('input keyevent BACK'); time.sleep(3)

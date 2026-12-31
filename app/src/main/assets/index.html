@@ -59,7 +59,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 .wm{white-space:nowrap}.wm .n1{display:inline-block;font-size:.58em;margin:0 .1em 0 .12em;translate:0 -.28em;rotate:-8deg}.wm .g1{color:var(--w2)}.wm .n1{color:var(--w1,inherit)}
 #brand .n1{font-size:.74em;translate:0 -.16em}
 #splash,#start{--w2:var(--sp-job)}
-.head{padding-right:60px;min-height:48px}
+.head{padding-right:60px;min-height:48px}.lnk{position:relative;background:none;padding:0;min-height:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.lnk::after{content:'';position:absolute;inset:-14px -10px}
 .head h1{font-size:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .head h1 small{font-size:.68em;color:var(--mute)}
 /* Le contenu défile sous le haut et sous le bas de la page, qui portent une ombre tant qu'il en reste derrière */
@@ -158,7 +158,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #parts{min-height:240px;height:34vh;max-height:300px;display:flex;flex-direction:column;gap:6px}
 #parts div{min-height:52px;border-radius:var(--rt);padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-weight:var(--wb);background:var(--c);color:var(--t)}#parts b{font:var(--wh) 20px/1 var(--head);font-feature-settings:"lnum"}
 #app .foot .row{padding:0}
-#ogo{min-height:56px;font-size:16px;padding:0 12px;background:var(--ag);color:var(--ag-t)}#aset{min-height:56px;padding:0 16px;font-size:15px;background:var(--ab);color:var(--at)}
+#adel{width:100%;min-height:56px;font-size:17px}#adel[hidden]{display:none}#ogo,#aset{min-height:56px;padding:0 16px;font-size:15px;background:var(--ab);color:var(--at)}#app .foot{display:grid;gap:10px}#app #awarn{margin:0;color:var(--at)}
 .own{background:var(--ab);border-radius:var(--rt);padding:12px 14px;display:grid;gap:10px}.own b{font-weight:var(--wb)}#app .own p{font-size:14px}
 
 .list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
@@ -374,7 +374,9 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <p id="opriv"></p>
 </div>
 <div class="foot">
-<div class="row"><button class="grow" id="ogo"></button><button id="aset">Réglages</button></div>
+<p id="awarn"></p>
+<button class="hot" id="adel">Désinstaller</button>
+<div class="row"><button class="grow" id="aset"></button><button id="ogo">Ouvrir</button></div>
 </div>
 </section>
 
@@ -432,6 +434,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <button id="peek" aria-label="Fermer l’aperçu" hidden><img alt=""><span></span></button>
 <div id="lieux" role="menu" aria-label="Terrain de jeu" hidden></div>
 <div id="pop" hidden>
+<button id="ma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Mes applis</button>
 <button id="mp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c8 0 12-1 12-4.500S6 12 6 8.500 10 4 18 4"/></svg>Ton parcours</button>
 <button id="mw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7l-5.4 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Vos gains</button>
 <button id="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM17 14v6M14 17h6"/></svg>Ajouter à l’accueil</button>
@@ -595,9 +598,9 @@ async function load() {
   } catch (e) { say('Lecture du disque impossible : ' + e.message); }
   if (nav.s === 'start') { go({ s: 'map' }); if (bagTap) { bagTap = false; go({ s: 'way', from: 'map' }); } } else if (nav.s === 'way' && !party1 && $('ask').hidden) way(); else if (nav.s === 'map') map(); else if (nav.s === 'trash') { if (!busy) bin(); } else if (nav.s === 'wins') wins();
   if (ok.apps) { try { const l = await get('/api/apps'); if (me !== turn) return; apps = l.map(a => ({ ...a, size: a.code + a.data + a.cache })).sort((a, b) => b.size - a.size); } catch { apps = null; }
-    if (nav.s === 'perm' && apps) { go({ s: 'map' }); say('C’est bon, tes applis sont là.'); } else if (nav.s === 'map') map(); else if (nav.s === 'app') { const a = apps?.find(x => x.pkg === curA.pkg); if (a) openApp(a); else if (apps) go({ s: 'map' }); }
+    if (apps && (nav.s === 'perm' || wish && nav.s === 'map')) { wish = false; go({ s: 'map', by: 'type', g: 'app', y: 0 }); } else if (nav.s === 'map') map(); else if (nav.s === 'app') { const a = apps?.find(x => x.pkg === curA.pkg); if (a) openApp(a); else if (apps) go({ s: 'map' }); }
     if (apps && chore) tidied(); }
-  else apps = null;
+  else if (apps) { apps = null; if (nav.s === 'map') { if (isApp()) nav.g = null; map(); } }
 }
 // Retouche dans Google Photos : au retour on remesure, et on signale la copie créée
 let editing = null;
@@ -690,8 +693,6 @@ function root() {
     if (a.length > 9) t.push({ name: 'Autres dossiers', sh: 'folder', c: 'other', size: a.slice(9).reduce((s, x) => s + x[1], 0), go: () => say('De petits dossiers : regarde plutôt « Par type ».') });
   }
   if (cloud()) { if (D.else > 1e6) t.push({ name: 'Gmail et Photos', sh: 'app', key: 'else', c: 'app', size: D.else, go: () => say('Cette place est prise par Gmail et Google Photos : le ménage se fait dans ces applis.') }); }
-  else if (apps) t.push({ name: 'Applis', sh: 'app', key: 'app', c: 'app', size: sum(apps), go: () => go({ by: 'type', g: 'app', y: 0 }) });
-  else t.push({ name: 'Applis : à autoriser', sh: 'app', c: 'app', size: Math.max(1, sum(D.files) * .2), label: '?', go: () => go({ s: 'perm' }) });
   if (D.trash.length) t.push({ name: 'Corbeille', sh: 'bin', key: 'bin', c: 'bin', size: sum(D.trash), go: () => go({ s: 'trash' }) });
   return t.filter(o => o.size > 0);
 }
@@ -707,9 +708,9 @@ function map() {
   } else if (r) {
     $('title').innerHTML = sz(D.free) + ' libres' + (D.total ? ` <small>(${Math.round(D.free / D.total * 100)} %)</small>` : '');
     const sys = D.total - D.free - sum(D.files) - sum(D.trash) - (apps ? sum(apps) : 0);
-    $('sub').textContent = 'sur ' + sz(D.total) + (apps && sys > 0 ? ', système masqué (' + sz(sys) + ')' : '');
+    $('sub').textContent = 'sur ' + sz(D.total); if (!cloud()) { const b = document.createElement('button'); b.id = 'toapps'; b.className = 'lnk'; b.textContent = apps ? sz(sum(apps)) + ' d’applis' : 'voir mes applis'; b.onclick = myApps; $('sub').append(apps ? ' : ' : ', ', b, apps && sys > 0 ? ', ' + sz(sys) + ' de système' : ''); }
   } else {
-    $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.by === 'bag' ? 'Ta valise' : nav.g;
+    $('title').textContent = isApp() ? 'Mes applis' : nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.by === 'bag' ? 'Ta valise' : nav.g;
     $('sub').textContent = (cloud() ? 'Drive, ' : '') + shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
     $('sort').textContent = 'Trier ' + WORD[dated() ? ord : 'size'][0]; $('sort').hidden = isApp() || only() === 'kept' || !group().some(f => !dec[f.id]); $('pickm').hidden = isApp() || !shown.length;
   }
@@ -1334,21 +1335,28 @@ function openApp(a) {
   const mine = owned(a), n = mine.length;
   $('own').hidden = !n; $('on').textContent = n + (n > 1 ? ' fichiers' : ' fichier') + ' sur ton téléphone, ' + sz(sum(mine)); $('od').textContent = 'Ceux-là, tu peux les voir et les trier ici.';
   $('osort').textContent = mine.some(f => !dec[f.id]) ? 'Trier ses fichiers' : 'Revoir ses fichiers';
-  $('opriv').textContent = (n ? 'Le reste est' : 'Ses fichiers sont') + ' dans l’espace privé de l’appli : Android interdit aux autres applis de l’ouvrir. Fais le ménage dans ' + a.name + ', puis reviens : la place libérée compte dans tes gains.';
-  $('ogo').textContent = 'Ouvrir ' + a.name;
+  $('opriv').textContent = 'Android interdit aux autres applis d’ouvrir ' + (n ? 'le reste' : 'ses données') + '.' + (a.cache >= 5e5 ? ' « Vider le cache » te mène aux réglages : touche « Espace de stockage et cache », puis « Vider le cache ». Évite « Vider l’espace de stockage », qui efface tes données.' : '').replace(/« /g, '«\u00a0').replace(/ ([»:])/g, '\u00a0$1');
+  $('adel').hidden = !!a.sys; $('awarn').textContent = a.sys ? 'Cette appli fait partie du téléphone, elle ne se désinstalle pas.' : 'Ses données partent aussi : ' + sz(a.data) + '. Ce qui n’est pas sauvegardé (photos, discussions, parties) sera perdu.';
+  $('aset').textContent = a.cache >= 5e5 ? 'Vider le cache, ' + sz(a.cache) : 'Réglages de l’appli';
   go({ s: 'app' });
 }
 // Ménage fait dans l'appli elle-même : au retour, on compare son poids
 let chore = null;
 $('ogo').onclick = () => { chore = { pkg: curA.pkg, name: curA.name, size: curA.size }; N.launchApp(curA.pkg); };
 $('aset').onclick = () => { chore = { pkg: curA.pkg, name: curA.name, size: curA.size }; N.appSettings(curA.pkg); };
+$('adel').onclick = () => { chore = { pkg: curA.pkg, name: curA.name, size: curA.size, del: 4 }; N.uninstall(curA.pkg); };
+let wish = false; // la liste est demandée alors que les applis se pèsent encore
+function myApps() { shut(); if (apps) go({ s: 'map', by: 'type', g: 'app', y: 0 }); else if (JSON.parse(N.state()).apps) { wish = true; say('Je pèse tes applis, un instant.'); } else go({ s: 'perm' }); }
+$('ma').onclick = myApps; $('menu').addEventListener('click', () => { $('ma').hidden = cloud(); });
 $('osort').onclick = () => go({ s: 'map', by: 'own', g: curA.pkg, y: 0 });
 function tidied() {
-  const c = chore, a = apps.find(x => x.pkg === c.pkg), won = c.size - (a ? a.size : 0); chore = null;
+  const c = chore, a = apps.find(x => x.pkg === c.pkg), won = c.size - (a ? a.size : 0);
+  // Android finit parfois de désinstaller après nous avoir rendu la main : on revérifie un peu
+  if (a && c.del-- > 0) { setTimeout(() => { if (chore === c && ['map', 'app'].includes(nav.s)) load(); }, 1500); return; } chore = null;
   if (won < 1e6) return;
   const before = gain(), t0 = today(); log[key()] = t0 + won; save(); const go1 = nav.s === 'map' && fresh1(t0); if (go1) { fete({ ...go1, line: 'Ménage dans ' + c.name, back: () => go({ s: 'map' }) }); return; } const line = a ? 'Ménage dans ' + esc(c.name) : esc(c.name) + ' désinstallée';
   if (nav.s === 'map') map();
-  if (Math.floor(gain() / 1e8) > Math.floor(before / 1e8)) party(before, gain(), line, 'audio'); else say('Bim ! ' + sz(won) + ' de moins dans ' + c.name + '.');
+  if (Math.floor(gain() / 1e8) > Math.floor(before / 1e8)) party(before, gain(), line, 'audio'); else say(a ? 'Bim ! ' + sz(won) + ' de moins dans ' + c.name + '.' : c.name + ' désinstallée : +' + sz(won));
 }
 
 // --- Vos gains

@@ -2,6 +2,13 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.32 - 2026-12-31
+
+- Changé : le carré « Applis » quitte l'accueil et le widget, car Android interdit à une appli d'en vider une autre. L'accueil ne montre que ce qui peut se trier.
+- Nouveau : « Mes applis » dans le menu, et en haut de l'accueil avec leur poids total.
+- Nouveau : « Désinstaller » dans la fiche d'une appli, avec un avertissement sur les données perdues. Android demande ensuite de confirmer.
+- Nouveau : « Vider le cache » indique son poids et ouvre les réglages de l'appli.
+
 ## 0.1.31 - 2026-12-31
 
 - Nouveau : un fichier gardé porte une pastille verte avec une coche, sur une image grise et éclaircie. Son nom reste affiché.

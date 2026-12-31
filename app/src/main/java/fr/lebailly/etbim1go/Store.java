@@ -108,11 +108,11 @@ final class Store {
         StorageStatsManager s = c.getSystemService(StorageStatsManager.class);
         PackageManager pm = c.getPackageManager();
         for (ApplicationInfo a : pm.getInstalledApplications(0)) {
-            if (pm.getLaunchIntentForPackage(a.packageName) == null) continue;
+            if (a.packageName.equals(c.getPackageName()) || pm.getLaunchIntentForPackage(a.packageName) == null) continue;
             try {
                 StorageStats t = s.queryStatsForPackage(a.storageUuid, a.packageName, Process.myUserHandle());
                 long cache = t.getCacheBytes();
-                out.put(new JSONObject().put("pkg", a.packageName).put("name", String.valueOf(pm.getApplicationLabel(a)))
+                out.put(new JSONObject().put("pkg", a.packageName).put("sys", (a.flags & ApplicationInfo.FLAG_SYSTEM) != 0).put("name", String.valueOf(pm.getApplicationLabel(a)))
                         .put("code", t.getAppBytes()).put("data", Math.max(0, t.getDataBytes() - cache)).put("cache", cache));
             } catch (PackageManager.NameNotFoundException | IOException | SecurityException e) {
                 // Appli désinstallée entre-temps ou illisible : on l'ignore
@@ -124,16 +124,11 @@ final class Store {
     /** Totaux par type pour le widget, dans l'ordre d'affichage. */
     static Map<String, Long> totals(Context c) throws JSONException, IOException {
         Map<String, Long> t = new LinkedHashMap<>();
-        for (String k : new String[]{"video", "photo", "audio", "doc", "app"}) t.put(k, 0L);
+        for (String k : new String[]{"video", "photo", "audio", "doc"}) t.put(k, 0L);
         JSONArray f = list(c, false);
         for (int i = 0; i < f.length(); i++) {
             JSONObject o = f.getJSONObject(i);
             t.merge(o.getString("kind"), o.getLong("size"), Long::sum);
-        }
-        JSONArray a = apps(c);
-        for (int i = 0; i < a.length(); i++) {
-            JSONObject o = a.getJSONObject(i);
-            t.merge("app", o.getLong("code") + o.getLong("data") + o.getLong("cache"), Long::sum);
         }
         return t;
     }

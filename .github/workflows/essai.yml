@@ -20,6 +20,12 @@ jobs:
           keytool -genkeypair -keystore j.p12 -storetype PKCS12 -storepass gigango -alias gigango -keyalg EC -groupname secp256r1 -validity 9999 -dname CN=essai
           GIGANGO_KEY=$(base64 -w0 j.p12) bash signer.sh app/build/outputs/apk/debug/app-debug.apk nouvelle.apk
           curl -sSfL -o ancienne.apk https://github.com/PierreLebailly/GigaAndGo/releases/download/v0.1.20/Gigango.apk
+      - name: Une appli jetable, à désinstaller pendant l'essai
+        run: |
+          sed -i "s/applicationId 'fr.lebailly.etbim1go'/applicationId 'fr.essai.jetable'/" app/build.gradle
+          sed -i '0,/android:label="[^"]*"/s//android:label="Jetable"/' app/src/main/AndroidManifest.xml
+          gradle --no-daemon :app:assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk jetable.apk
+          git checkout -q app
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL && df -h /
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: |
