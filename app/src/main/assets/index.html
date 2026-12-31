@@ -233,6 +233,17 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 #way.fete:not([hidden])~#toast{top:auto;bottom:84px;right:16px}
 .say{position:absolute;left:calc(100% + 10px);top:12px;white-space:nowrap;padding:5px 13px 6px;border-radius:12px;background:var(--ink);color:var(--bg);font-family:var(--head);font-weight:var(--wh);font-size:19px;font-variant-numeric:tabular-nums}.say.l{left:auto;right:calc(100% + 10px)}
 .bit{position:absolute;width:15px;height:15px;margin:-7px;border-radius:4px;box-shadow:inset 0 -3px 0 #00000026;pointer-events:none}
+/* Par date : un intertitre à chaque changement de mois */
+#ord[hidden]{display:none}#ord button{padding:0 4px;font-size:15px}
+.mon{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:48px;margin:0 -4px;padding:0 6px;background:var(--bg)}.mon h2{margin:0;font:var(--wb) 18px/1.2 var(--font);flex:none}.mon h2{position:relative;display:flex;align-items:center;gap:2px;min-height:48px}.mon svg{width:20px;height:20px}.mon select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.mon p{margin:0;flex:1;font-size:14px;color:var(--mute)}
+.mon b{display:none;width:28px;height:28px;flex:none;border-radius:9px;border:2.5px solid var(--ink);place-items:center;font:900 17px/1 var(--font)}#tiles.mk .mon b{display:grid}#tiles.mk .mon{cursor:pointer}
+.mon [aria-checked=true],.mon [aria-checked=mixed]{background:var(--cta);border-color:var(--cta);color:#fff}.mon [aria-checked=true]::after{content:'✓'}.mon [aria-checked=mixed]::after{content:'–'}
+/* La poignée de défilement rapide, avec les mois */
+#fast{position:fixed;right:0;width:48px;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s}#fast.see{opacity:1}
+#grip{position:absolute;right:0;top:0;width:48px;height:56px;touch-action:none}#fast.see #grip{pointer-events:auto}#grip::before{content:'';position:absolute;right:4px;top:4px;width:28px;height:48px;border-radius:14px;background:var(--cta);box-shadow:0 2px 8px #0005}
+#grip svg{position:absolute;right:6px;top:16px;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.5}
+#bub{position:absolute;right:62px;top:4px;height:48px;display:none;align-items:center;padding:0 18px;border-radius:24px;background:var(--cta);color:#fff;font:var(--wb) 19px/1 var(--font);white-space:nowrap;z-index:1}#fast.hold #bub{display:flex}
+#marks{position:absolute;inset:0;display:none}#fast.hold #marks{display:block}#marks i{position:absolute;right:42px;transform:translateY(-50%);padding:4px 9px;border-radius:12px;background:var(--ink);color:var(--bg);font:var(--wb) 13px/1.1 var(--font);white-space:nowrap}
 /* Choisir plusieurs fichiers */
 #sortr{display:flex;gap:10px}#sortr .cta{flex:1}#sortr .soft{padding:0 14px}
 #tiles.mk button::after{content:'';position:absolute;right:8px;bottom:10px;width:28px;height:28px;border-radius:9px;background:#1a1530cc;border:2.500px solid #fff;color:#fff;display:grid;place-items:center;font:900 17px/1 var(--font)}
@@ -312,8 +323,10 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div class="seg" id="seg"><button id="bt">Par type</button><button id="bf">Par dossier</button></div>
 <button class="soft" id="all" hidden>Tout garder</button>
 <div id="sortr"><button class="cta" id="sort">Trier du plus gros au plus petit</button><button class="soft" id="pickm">Choisir</button></div>
+<div class="seg" id="ord" role="group" aria-label="Ordre de la liste"><button data-o="size">Plus gros</button><button data-o="old">Plus anciens</button><button data-o="new">Plus récents</button></div>
 </div>
 <div id="tiles" class="sc"></div>
+<div id="fast" aria-hidden="true"><div id="marks"></div><div id="grip"><svg viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg><div id="bub"></div></div></div>
 <div class="foot">
 <div id="mbar" hidden><button class="hot" id="mt"></button><button class="soft" id="mx">Annuler</button><button class="ok" id="mk"></button></div>
 <button id="walk" aria-label="Ton parcours"><span class="road" aria-hidden="true"><b></b><span id="dots"></span><span class="bot" id="wb"></span></span><span id="bagn" hidden></span><span class="flag" id="wf"></span><span class="purse"><span class="coin" aria-hidden="true"></span><span id="wc"></span></span></button>
@@ -582,7 +595,15 @@ const isApp = () => nav.g === 'app';
 const COMMON = /^(google|photos?|camera|appareil|files|fichiers|android|galerie|gallery|video|vidéos?|music|musique|mobile|mail|chat|free|orange|pixel|download)$/i;
 const word = a => (a.name.split(/[^\p{L}\d]+/u).find(w => w.length > 3 && !COMMON.test(w)) || '').toLowerCase();
 const owned = a => { const w = word(a), known = new Set((apps || []).map(x => x.pkg)); return D.files.filter(f => f.own === a.pkg || ('/' + f.path).includes('/' + a.pkg + '/') || (!known.has(f.own) && w && f.path.toLowerCase().split('/').some(p => p.split(/[^\p{L}\d]+/u).includes(w)))); };
-const group = (g = nav.g) => nav.by === 'bag' ? inBag(V.bags.find(b => b.id === g) || { ids: [] }) : nav.by === 'own' ? owned(curA) : nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
+// L'ordre des listes : du plus gros au plus petit, ou par date dans les deux sens. Sans date connue, un fichier va à la fin.
+let ord = 'size'; try { const o = localStorage.getItem('etbim-ordre'); if (['old', 'new'].includes(o)) ord = o; } catch { }
+const WORD = { size: ['du plus gros au plus petit', 'Le plus gros'], old: ['du plus ancien au plus récent', 'Le plus ancien'], new: ['du plus récent au plus ancien', 'Le plus récent'] };
+const canOrd = () => !!nav.g && !isApp() && nav.by !== 'bag' && nav.by !== 'day', dated = () => canOrd() && ord !== 'size';
+const whenOf = f => f.taken || f.date || 0, month = f => whenOf(f) ? key(new Date(whenOf(f))).slice(0, 7) : '';
+const cmp = (a, b) => dated() && (!whenOf(a) - !whenOf(b) || (ord === 'old' ? whenOf(a) - whenOf(b) : whenOf(b) - whenOf(a))) || b.size - a.size;
+const monthName = m => { if (!m) return 'Sans date'; const [y, n] = m.split('-'), t = new Date(y, n - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1); };
+const group = g => { const a = groupOf(g); return dated() ? a.sort(cmp) : a; };
+const groupOf = (g = nav.g) => nav.by === 'bag' ? inBag(V.bags.find(b => b.id === g) || { ids: [] }) : nav.by === 'own' ? owned(curA) : nav.by === 'day' ? D.files.filter(f => born(f) === g) : nav.by === 'type' ? D.files.filter(f => f.kind === g) : D.files.filter(f => f.dir === g);
 function root() {
   let t;
   if (nav.by === 'type') t = ['video', 'photo', 'audio', 'doc'].map(k => ({ name: KIND[k][0], c: k, sh: k, key: k, size: sum(D.files.filter(f => f.kind === k)), go: () => go({ g: k, y: 0 }) }));
@@ -609,8 +630,9 @@ function map() {
   } else {
     $('title').textContent = nav.by === 'type' ? KIND[nav.g][0] : nav.by === 'day' ? 'Ajouts du jour' : nav.by === 'own' ? curA.name : nav.by === 'bag' ? 'Ta valise' : nav.g;
     $('sub').textContent = shown.length + (isApp() ? ' applis, ' : shown.length > 1 ? ' fichiers, ' : ' fichier, ') + sz(sum(shown));
-    $('sort').hidden = isApp() || !group().some(f => !dec[f.id]); $('pickm').hidden = isApp() || !shown.length;
+    $('sort').textContent = 'Trier ' + WORD[dated() ? ord : 'size'][0]; $('sort').hidden = isApp() || !group().some(f => !dec[f.id]); $('pickm').hidden = isApp() || !shown.length;
   }
+  $('ord').hidden = !canOrd() || shown.length < 2; $('ord').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === ord));
   const g = today(), l = losses()[key()] || 0;
   walk(); $('gt').innerHTML = `<span class="w">+${sz(g)}</span><span class="l">−${sz(l)}</span>`; $('gd').innerHTML = g + l ? `<i style="--f:${g}"></i><i style="--f:${l}"></i>` : ''; { const n = D.trash.length, b = $('bin'); b.className = 'soft' + (n ? ' due' : ''); b.innerHTML = n ? `<small>${sz(due())} à libérer</small>Broyer` : 'Corbeille vide'; }
   const el = $('tiles'); W = el.clientWidth - 32; H = el.clientHeight;
@@ -626,6 +648,14 @@ const tileOf = f => f.pkg ? { name: f.name, c: 'app', size: f.size, icon: f.pkg,
   : { f, key: f.id, name: f.name, c: f.kind, size: f.size, th: f.kind === 'video' || f.kind === 'photo', sh: f.kind, go: () => open(f) };
 function more() {
   if (at >= list.length) return false;
+  if (dated()) {
+    const k = month(list[at]), end = list.findIndex((f, i) => i > at && month(f) !== k), stop = Math.min(end < 0 ? list.length : end, at + 12);
+    if (!at || month(list[at - 1]) !== k) {
+      const ms = months(), a = list.filter(f => month(f) === k), d = document.createElement('div'); d.className = 'mon'; d.dataset.m = k;
+      d.innerHTML = `<h2>${monthName(k)}${ms.length > 1 ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select aria-label="Aller à un autre mois">${ms.map(m => `<option value="${m}"${m === k ? ' selected' : ''}>${monthName(m)}</option>`).join('')}</select>` : ''}</h2><p>${nf(a.length)}, ${sz(sum(a))}</p><b role="checkbox" tabindex="0" aria-label="${monthName(k)}, tout le mois"></b>`; $('tiles').append(d); if (marks) ticks();
+    }
+    const t = list.slice(at, stop).map(tileOf); at = stop; page(t, Math.min(H * .8, t.length * 90 + 60), .03); return true;
+  }
   const top = list[at].size; let m = at;
   while (m < list.length && m - at < 12 && (m - at < 6 || list[m].size > top * .04)) m++;
   const t = list.slice(at, m).map(tileOf), first = !at; at = m;
@@ -634,7 +664,7 @@ function more() {
   return true;
 }
 function fill(y) { const el = $('tiles'); while (el.scrollHeight < y + H * 2.5 && more()); }
-$('tiles').addEventListener('scroll', () => { if (nav.s !== 'map' || !nav.g) return; nav.y = $('tiles').scrollTop; fill(nav.y); }, { passive: true });
+$('tiles').addEventListener('scroll', () => { if (nav.s !== 'map' || !nav.g) return; nav.y = $('tiles').scrollTop; fill(nav.y); if (!hold && fastOn()) fast(gripAt()); }, { passive: true });
 /** Le carré d'un fichier, en chargeant les pages qu'il faut, et en l'amenant à l'écran. */
 function reveal(key) {
   const get = () => [...$('tiles').querySelectorAll('button')].find(x => x.dataset.key === String(key));
@@ -648,13 +678,21 @@ const edge = e => { const p = e.parentElement; p.classList.toggle('up1', e.scrol
 const edges = () => document.querySelectorAll('section:not([hidden])>.sc').forEach(edge);
 addEventListener('scroll', e => { if (e.target.classList?.contains('sc')) edge(e.target); }, { capture: true, passive: true });
 addEventListener('resize', edges);
+/** Des rangées dans l'ordre exact de la liste, de gauche à droite puis de haut en bas. */
+function rows(a, w, h) {
+  const k = w * h / a.reduce((q, o) => q + o.v, 0), out = []; let row = [], y = 0;
+  const high = q => q.reduce((t, o) => t + o.v, 0) * k / w, worst = q => { const b = high(q); return Math.max(...q.map(o => { const l = o.v * k / b; return Math.max(l / b, b / l); })); };
+  const close = () => { const b = high(row); let x = 0; for (const o of row) { const l = o.v * k / b; out.push({ o, x, y, w: l, h: b }); x += l; } y += b; row = []; };
+  for (const o of a) { if (row.length && worst([...row, o]) > worst(row)) close(); row.push(o); }
+  close(); return out;
+}
 function page(t, height, least) {
-  const CAP = +css('--cap'), LOW = +css('--low');
+  const CAP = +css('--cap'), LOW = +css('--low'), lay = dated() ? rows : layout;
   // Dans une liste, aucun fichier n'est réduit à une bande : on remonte les plus petits, puis on allonge la page
-  if (nav.g) { const small = () => { const q = sum(t); t.forEach(o => o.v = Math.max(o.size, least * q)); return Math.min(...layout(t, W, height).map(o => Math.min(o.w, o.h))) < 100; }; const most = .8 / t.length; while (small() && least < most) least = Math.min(most, least * 1.35); for (let i = 0; i < 8 && small(); i++) height *= 1.15; }
-  const tot = sum(t), div = document.createElement('div'); div.className = 'page'; div.style.height = height + 'px';
+  if (nav.g) { const small = () => { const q = sum(t); t.forEach(o => o.v = Math.max(o.size, least * q)); return Math.min(...lay(t, W, height).map(o => Math.min(o.w, o.h))) < 100; }; const most = .8 / t.length; while (small() && least < most) least = Math.min(most, least * 1.35); for (let i = 0; i < 8 && small(); i++) height *= 1.15; }
+  const tot = sum(t), div = document.createElement('div'); div.className = 'page'; div.dataset.at = at - t.length; div.style.height = height + 'px';
   t.forEach(o => o.v = Math.max(o.size, least * tot));
-  div.innerHTML = layout(t, W, height).map(({ o, x, y, w, h }, k) => {
+  div.innerHTML = lay(t, W, height).map(({ o, x, y, w, h }, k) => {
     const i = acts.push(o.go) - 1; w -= 4; h -= 4;
     const s = o.label || sz(o.size), kept = o.f && dec[o.f.id] === 'keep', name = kept ? 'Gardé' : o.name;
     let fs = Math.max(o.th ? 12 : LOW, Math.min(o.th ? 14 : CAP, (w - (o.icon && w > 150 && h > 90 ? 74 : 26)) / (s.length * .6), h / 3));
@@ -668,7 +706,7 @@ function page(t, height, least) {
     const shown = w > (o.th ? s.length * 7.4 + 14 : s.length * 8.6 + 26) && h > 28;
     let px = Math.min(w * .62, h * .62, 150, Math.max(22, h - fs * 1.1 - (price ? 44 : 27))), up = 8;
     if (named && beside < px) { const above = h - fs * 1.1 - (price ? 44 : 27) - (lw > w ? 40 : 24); if (above > beside) { px = Math.min(px, above); up = lw > w ? 48 : 32; } else px = beside; }
-    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''} ${marks && o.f && marks.has(String(o.f.id)) ? 'on' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};${tone(o.c)};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(px), up) : ''}${o.icon && (w > 150 && h > 90 || !shown && w > 30 && h > 30) ? `<img ${shown ? '' : 'class="mid"'} src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${shown ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${named ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
+    return `<button data-i="${i}" data-key="${esc(o.key ?? '')}" class="${o.th ? 'pic' : ''} ${slim ? 'slim' : ''} ${kept ? 'kept' : ''} ${marks && o.f && marks.has(String(o.f.id)) ? 'on' : ''}" aria-label="${esc(o.name + ', ' + s + (euro ? ' ' + euro : '') + (o.f && dated() && whenOf(o.f) ? ', ' + day(whenOf(o.f)) : '') + (kept ? ', gardé' : ''))}" style="left:${x + 2}px;top:${y + 2}px;width:${w}px;height:${h}px;--i:${k};${tone(o.c)};${o.th ? `background-image:url(/thumb/${o.f.id}?${o.f.date})` : ''}">${o.sh && !o.th ? shape(o.sh, Math.round(px), up) : ''}${o.icon && (w > 150 && h > 90 || !shown && w > 30 && h > 30) ? `<img ${shown ? '' : 'class="mid"'} src="/icon/${esc(encodeURIComponent(o.icon))}" alt="">` : ''}${shown ? `<span class="n" style="font-size:${fs}px">${s}${price ? `<small>${euro}</small>` : ''}</span>` : ''}${named ? `<span class="t">${esc(name)}</span>` : ''}</button>`;
   }).join('');
   $('tiles').append(div);
 }
@@ -706,11 +744,44 @@ function marked() {
   $('map').classList.toggle('mk', on); $('tiles').classList.toggle('mk', on); $('mbar').hidden = !on; $('back').setAttribute('aria-label', on ? 'Quitter la sélection' : 'Retour');
   $('tiles').querySelectorAll('button').forEach(b => { if (on) b.setAttribute('aria-pressed', marks.has(b.dataset.key)); else b.removeAttribute('aria-pressed'); });
   if (!on) { $('title').removeAttribute('aria-live'); $('pickm').textContent = 'Choisir'; return; }
-  const a = chosen(), n = a.length, all = group().filter(f => dec[f.id] !== 'keep'); $('title').setAttribute('aria-live', 'polite');
+  ticks(); const a = chosen(), n = a.length, all = group().filter(f => dec[f.id] !== 'keep'); $('title').setAttribute('aria-live', 'polite');
   $('title').textContent = n ? n + (n > 1 ? ' choisis' : ' choisi') : 'Choisis des fichiers'; $('sub').textContent = n ? sz(sum(a)) + ' en tout' : 'Touche les carrés à cocher';
   $('sort').hidden = $('all').hidden = true; $('pickm').hidden = false; $('pickm').textContent = all.length && all.every(f => marks.has(String(f.id))) ? 'Tout décocher' : 'Tout cocher';
   $('mt').textContent = n ? 'Jeter ' + n : 'Jeter'; $('mk').textContent = n ? 'Garder ' + n : 'Garder'; $('mt').disabled = !n; $('mk').disabled = !a.some(f => dec[f.id] !== 'keep');
 }
+/** La case d'un mois : pleine, vide, ou un trait si une partie seulement est cochée. Les fichiers déjà gardés n'y comptent pas. */
+const months = () => [...new Set(list.map(month))];
+/** Saute à un mois, en chargeant ce qui précède. */
+function toMonth(m) { const el = $('tiles'), head = () => el.querySelector(`.mon[data-m="${m}"]`); while (!head() && more()); const h = head(); if (!h) return; fill(h.nextElementSibling.offsetTop); el.scrollTop = nav.y = Math.max(0, h.nextElementSibling.offsetTop - h.offsetHeight); }
+$('tiles').addEventListener('change', e => { if (!e.target.matches('.mon select')) return; const m = e.target.value; e.target.value = e.target.closest('.mon').dataset.m; toMonth(m); });
+// Défilement rapide : la poignée se place d'après le rang des fichiers, car la hauteur totale n'est connue qu'une fois tout affiché.
+let hold = null, restF, want = 0, tickF = 0; const FAST = 40, fastOn = () => nav.s === 'map' && !!nav.g && list.length > FAST;
+const pages = () => [...$('tiles').querySelectorAll('.page')], last1 = () => Math.max(0, $('tiles').scrollHeight - $('tiles').clientHeight);
+const stick = () => dated() ? 48 : 0;
+function rankAt(y) { let a = pages(), lo = 0, hi = a.length - 1; if (hi < 0) return 0; y += stick(); while (lo < hi) { const m = (lo + hi + 1) >> 1; a[m].offsetTop <= y ? lo = m : hi = m - 1; } const q = a[lo]; return +q.dataset.at + Math.min(1, Math.max(0, (y - q.offsetTop) / q.offsetHeight)) * q.children.length; }
+function placeAt(i) { while (at <= i && more()); const a = pages(); let lo = 0, hi = a.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; +a[m].dataset.at <= i ? lo = m : hi = m - 1; } const q = a[lo]; return q.offsetTop - stick() + (i - q.dataset.at) / q.children.length * q.offsetHeight; }
+function gripAt() { const el = $('tiles'), end = at >= list.length && el.scrollTop >= last1() - 2; return end ? 1 : Math.min(1, rankAt(el.scrollTop) / list.length); }
+const wordAt = i => { const f = list[Math.min(list.length - 1, Math.floor(i))]; return dated() ? monthName(month(f)) : sz(f.size); };
+function fast(k) { const q = $('tiles').getBoundingClientRect(), b = $('fast'); b.style.top = q.top + 'px'; b.style.height = q.height + 'px'; $('grip').style.transform = `translateY(${k * (q.height - 56)}px)`; b.classList.add('see'); clearTimeout(restF); if (!hold) restF = setTimeout(() => b.classList.remove('see'), 1500); }
+/** Les mois le long de la piste, sans qu'ils se chevauchent. */
+function scaleOf() {
+  if (!dated()) { $('marks').innerHTML = ''; return; } const h = $('tiles').clientHeight - 56, out = []; let top = -99, was = null;
+  list.forEach((f, i) => { const m = month(f); if (m === was) return; was = m; const y = 28 + i / list.length * h; if (y - top < 30) return; top = y; out.push(`<i style="top:${y}px">${m ? new Date(m.slice(0, 4), m.slice(5) - 1, 1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }) : 'Sans date'}</i>`); });
+  $('marks').innerHTML = out.join('');
+}
+function slide(all) {
+  tickF = 0; if (!hold) return; const i = Math.min(want * list.length, list.length - 1), t = performance.now();
+  // On charge par petits bouts, pour que le mois suive toujours le doigt
+  if (all !== true) { while (at <= i && performance.now() - t < 14 && more()); if (at <= i) { tickF = requestAnimationFrame(slide); return; } }
+  const el = $('tiles'); el.scrollTop = want >= 1 ? (placeAt(list.length - 1), last1()) : placeAt(Math.min(i, list.length - 1)); nav.y = el.scrollTop; }
+$('grip').onpointerdown = e => { if (busy || !fastOn()) return; e.preventDefault(); $('grip').setPointerCapture(e.pointerId); const q = $('grip').getBoundingClientRect(); hold = { dy: e.clientY - q.top }; want = gripAt(); scaleOf(); $('bub').textContent = wordAt(want * list.length); $('fast').classList.add('hold'); fast(want); N.buzz(); };
+$('grip').onpointermove = e => { if (!hold) return; const q = $('tiles').getBoundingClientRect(); want = Math.min(1, Math.max(0, (e.clientY - hold.dy - q.top) / (q.height - 56))); $('bub').textContent = wordAt(want * list.length); fast(want); tickF ||= requestAnimationFrame(slide); };
+$('grip').onpointerup = $('grip').onpointercancel = () => { if (!hold) return; if (tickF) { cancelAnimationFrame(tickF); slide(true); } hold = null; $('fast').classList.remove('hold'); fast(gripAt()); };
+const inMonth = m => group().filter(f => month(f) === m && dec[f.id] !== 'keep').map(f => String(f.id));
+function ticks() { if (!dated()) return; const m = {}; for (const f of list) if (dec[f.id] !== 'keep') { const c = m[month(f)] ||= [0, 0]; c[0]++; if (marks.has(String(f.id))) c[1]++; } $('tiles').querySelectorAll('.mon').forEach(d => { const [n, k] = m[d.dataset.m] || [0, 0]; d.querySelector('b').setAttribute('aria-checked', !k ? 'false' : k === n ? 'true' : 'mixed'); }); }
+function markMonth(m) { const a = inMonth(m), all = a.every(k => marks.has(k)); for (const k of a) all ? marks.delete(k) : marks.add(k); $('tiles').querySelectorAll('button').forEach(b => b.classList.toggle('on', marks.has(b.dataset.key))); marked(); }
+$('tiles').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.matches('.mon b')) { e.preventDefault(); e.target.click(); } });
+$('ord').onclick = e => { const o = e.target.dataset.o; if (!o || busy || o === ord) return; ord = o; try { localStorage.setItem('etbim-ordre', o); } catch { } nav.y = 0; map(); cascade(); };
 function mark(b) { const k = b.dataset.key; marks.has(k) ? marks.delete(k) : marks.add(k); b.classList.toggle('on', marks.has(k)); marked(); }
 function unmark() { marks = null; map(); }
 $('tiles').addEventListener('pointerdown', e => {
@@ -750,6 +821,7 @@ $('mt').onclick = async () => {
   const after = due(); if (nav.s === 'map' && Math.floor(after / 1e8) > Math.floor(before / 1e8)) party(before, after, 'Promis dans la corbeille : ' + sz(after), done[0].kind, true);
 };
 $('tiles').onclick = e => {
+  const mo = e.target.closest('.mon'); if (mo) { if (marks && !busy && !e.target.closest('select')) markMonth(mo.dataset.m); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (held) { held = false; return; }
   if (marks) { if (!busy) mark(b); return; }
@@ -784,7 +856,7 @@ function bars() {
 }
 night.onchange = bars;
 function go(p) {
-  Object.assign(nav, p); sure = false; marks = null; clearTimeout(press); $('peek').hidden = true;
+  Object.assign(nav, p); sure = false; marks = null; clearTimeout(press); hold = null; $('fast').className = ''; $('peek').hidden = true;
   shut(); for (const s of ['start', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
   if (nav.s !== 'view') drop();
   if (nav.s !== 'trash') pick = null;
@@ -895,11 +967,11 @@ function open(f) {
   else if (f.kind === 'audio') { sound(f); N.sound(String(f.id)); }
   else if (isPdf(f)) reader(f);
   else msg('Document sans aperçu');
-  const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => x.size <= f.size) || rest[0], u = $('under');
+  const q = todo(), i = q.indexOf(f), rest = q.filter(x => x !== f), n = rest.find(x => cmp(f, x) <= 0) || rest[0], u = $('under');
   u.hidden = !n; if (n) { const pic = n.kind === 'video' || n.kind === 'photo'; u.style.setProperty('--c', pic ? 'var(--vup)' : `var(--${n.kind})`); u.style.backgroundImage = pic ? `url(/thumb/${n.id}?${n.date})` : 'none'; }
-  $('pos').textContent = nav.by === 'bag' && !dec[f.id] ? 'Valise : ' + (group().length - q.length + 1) + ' sur ' + group().length + ', encore ' + sz(sum(q)) : dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? 'Le plus gros encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
+  $('pos').textContent = nav.by === 'bag' && !dec[f.id] ? 'Valise : ' + (group().length - q.length + 1) + ' sur ' + group().length + ', encore ' + sz(sum(q)) : dec[f.id] === 'keep' ? 'Déjà gardé, tu peux changer d’avis' : i === 0 ? WORD[dated() ? ord : 'size'][1] + ' encore à trier' : 'N° ' + (i + 1) + ' sur ' + q.length + ' à trier';
   pill();
-  $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(f.date), f.dir].join(', ');
+  $('name').textContent = f.name; $('size').textContent = sz(f.size); $('meta').textContent = [day(whenOf(f)), f.dir].join(', ');
 }
 let drag = false;
 app.time = (p, d, on) => { $('deck').classList.toggle('on', on); $('t0').textContent = mmss(p / 1000); if (d > 0) $('t1').textContent = mmss(d / 1000); if (!drag) $('bar').value = d > 0 ? p / d * 1000 : 0; app.d = d; $('pp').setAttribute('d', on ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); $('play').setAttribute('aria-label', on ? 'Pause' : 'Lire'); };
@@ -915,7 +987,7 @@ function toCoin() {
   e.animate([{ transform: 'scale(.4)' }, { transform: 'translate(30px,-60px) scale(2)', offset: .35, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: `translate(${dx}px,${dy}px) scale(.9)` }], { duration: 650, fill: 'forwards' }).finished.then(() => { e.remove(); bump1(); }, () => e.remove());
 }
 const bump1 = () => { const p = $('pill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); };
-function next(u) { const q = todo(), n = q.find(f => f.size <= cur.size) || q[0]; if (n) open(n); else if (nav.by === 'bag') closeBag(u); else { go({ s: 'map', y: 0 }); say('Tout est trié ici. Bravo !', u); } }
+function next(u) { const q = todo(), n = q.find(f => cmp(cur, f) <= 0) || q[0]; if (n) open(n); else if (nav.by === 'bag') closeBag(u); else { go({ s: 'map', y: 0 }); say('Tout est trié ici. Bravo !', u); } }
 // La carte s'envole du côté choisi
 function out(d) {
   if (film) N.fly(d);
