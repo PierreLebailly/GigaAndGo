@@ -231,13 +231,13 @@ final class Store {
     }
 
     @SuppressWarnings("deprecation")
-    @SuppressWarnings("deprecation")
     private static String path(ContentResolver r, Uri u, Bundle any) {
         try (Cursor q = r.query(u, new String[]{MediaColumns.DATA}, any, null)) {
             return q != null && q.moveToFirst() ? q.getString(0) : null;
         }
     }
 
+    @SuppressWarnings("deprecation")
     private static String rename(Context c, ContentResolver r, Uri u, String stem, Bundle any) throws IOException {
         String[] cols = {MediaColumns.DISPLAY_NAME, MediaColumns.DATA};
         String old, path;
