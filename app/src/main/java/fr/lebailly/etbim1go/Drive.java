@@ -217,6 +217,16 @@ final class Drive {
         return all;
     }
 
+    /** L'heure de l'appareil photo, écrite 2023:07:03 12:00:00, sans fuseau. */
+    private static long taken(String s) {
+        try {
+            return java.time.LocalDateTime.parse(s, java.time.format.DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss"))
+                    .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     private static long time(String s) {
         try {
             return Instant.parse(s).toEpochMilli();
@@ -240,7 +250,8 @@ final class Drive {
             JSONObject v = f.optJSONObject("videoMediaMetadata");
             String link = f.optString("thumbnailLink");
             if (!link.isEmpty()) thumbs.put(id, link);
-            out.put(new JSONObject().put("id", TAG + id).put("name", name).put("size", f.optLong("quotaBytesUsed"))
+            JSONObject im = f.optJSONObject("imageMediaMetadata");
+            out.put(new JSONObject().put("taken", im == null ? 0 : taken(im.optString("time"))).put("id", TAG + id).put("name", name).put("size", f.optLong("quotaBytesUsed"))
                     .put("date", time(f.optString("modifiedTime"))).put("added", time(f.optString("createdTime")))
                     .put("kind", Store.kind(f.optString("mimeType"), name)).put("path", dir).put("dir", dir)
                     .put("dur", v == null ? 0 : v.optLong("durationMillis") / 1000)
@@ -251,7 +262,7 @@ final class Drive {
 
     static JSONObject scan(Context c) throws IOException, JSONException {
         token(c); // avant de lancer quatre demandes d'un coup
-        String cols = "id,name,mimeType,quotaBytesUsed,modifiedTime,createdTime,parents,hasThumbnail,thumbnailLink,shared,videoMediaMetadata(durationMillis)";
+        String cols = "id,name,mimeType,quotaBytesUsed,modifiedTime,createdTime,parents,hasThumbnail,thumbnailLink,shared,videoMediaMetadata(durationMillis),imageMediaMetadata(time)";
         String mine = "'me' in owners and mimeType != '" + DIR + "' and trashed = ";
         ExecutorService x = Executors.newFixedThreadPool(4);
         try {

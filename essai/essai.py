@@ -1,5 +1,5 @@
 """Joue l'appli sur un téléphone virtuel et vérifie sur le disque ce qui s'est vraiment passé."""
-import html, os, re, subprocess, time
+import html, os, re, struct, subprocess, time
 os.makedirs('out', exist_ok=True); LOG = open('out/journal.txt', 'w')
 def say(*a): print(*a, flush=True); print(*a, file=LOG, flush=True)
 def sh(*c, t=120): return subprocess.run(c, capture_output=True, text=True, timeout=t).stdout
@@ -23,6 +23,10 @@ def tap(p, wait=2.0):
         time.sleep(1.5)
     say('INTROUVABLE', p, [x[0] for x in n][:40]); shot('introuvable'); raise SystemExit('étape manquante : ' + p)
 def ls(d='/sdcard/DCIM/Camera'): return adb(f'ls -A {d}').split('\n')[:-1]
+def dater(src, dst, quand): # ajoute la date de prise de vue à un JPEG
+    b = open(src, 'rb').read(); d = quand.encode() + b'\0'
+    t = b'II*\0' + struct.pack('<IH', 8, 1) + struct.pack('<HHII', 0x8769, 4, 1, 26) + struct.pack('<I', 0) + struct.pack('<H', 1) + struct.pack('<HHII', 0x9003, 2, 20, 44) + struct.pack('<I', 0) + d
+    x = b'Exif\0\0' + t; open(dst, 'wb').write(b[:2] + b'\xff\xe1' + struct.pack('>H', len(x) + 2) + x + b[2:])
 def main():
     for _ in range(40):
         adb('mkdir -p /sdcard/DCIM/Camera /sdcard/Pictures /sdcard/Download')
@@ -30,6 +34,10 @@ def main():
         time.sleep(3)
     F = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi']; P = 'fr.lebailly.etbim1go'
     for i in range(6): sh(*F, '-i', f'mandelbrot=s=1600x1200:start_scale={3-i*.2}', '-frames:v', '1', f'p{i}.jpg'); sh('adb', 'push', f'p{i}.jpg', '/sdcard/Pictures/')
+    # Soixante petites photos prises de juillet 2023 à juin 2024, toutes copiées aujourd'hui
+    sh(*F, '-i', 'mandelbrot=s=320x240', '-frames:v', '1', 'petit.jpg'); os.makedirs('Vieux', exist_ok=True)
+    for i in range(60): m = 6 + i // 5; dater('petit.jpg', f'Vieux/v{i:02d}.jpg', f'{2023 + m // 12}:{m % 12 + 1:02d}:{i % 5 + 10} 12:00:00')
+    sh('adb', 'push', 'Vieux', '/sdcard/Pictures/')
     for n in ('guide', 'secret', 'casse'): sh('adb', 'push', f'essai/{n}.pdf', '/sdcard/Download/')
     adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); time.sleep(40)
     ids = lambda: re.findall(r'(firstInstallTime=.*|versionName=.*|apkSigningVersion=\d|signatures=.*)', adb(f'dumpsys package {P}'))
@@ -71,6 +79,12 @@ def main():
     adb(f'am broadcast -a {P}.SOIR -n {P}/.Evening'); time.sleep(3); say('une seule', adb(f'dumpsys notification --noredact | grep -c "NotificationRecord.*{P}"'))
     tap('Gigo a reçu', 9); shot('alerte-ouverte'); say('alerte ouverte', [x for x in text() if 'alise' in x])
     adb('rm /sdcard/Download/film.mp4 /sdcard/Movies/spectacle.mp4 /sdcard/Movies/troisieme.mp4'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(8); adb(f'am force-stop {P}'); run()
+    # Par date : les mois en intertitres, puis la poignée de défilement
+    if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    tap('^Photos', 4); tap('^Plus anciens', 3); shot('anciens'); mo = lambda: [x for x in text() if re.search(r'^\D+ 20\d\d$', x) or 'fichiers,' in x][:8]; say('anciens', mo())
+    w, h = map(int, re.findall(r'(\d+)x(\d+)', adb('wm size'))[-1]); adb(f'input swipe {w//2} {h*6//10} {w//2} {h*5//10} 300'); time.sleep(.6); shot('poignee')
+    adb(f'input swipe {w//2} {h*6//10} {w//2} {h*5//10} 200; input swipe {w-50} {h*33//100} {w-50} {h*60//100} 2500 & sleep 2.2; screencap -p /sdcard/tenue.png; wait'); time.sleep(1); sh('adb', 'pull', '/sdcard/tenue.png', 'out/19-tenue.png'); shot('poignee-apres'); say('après la poignée', mo())
+    tap('^Plus récents', 3); shot('recents'); say('récents', mo()); tap('^Plus gros', 3); adb('input keyevent BACK'); time.sleep(2)
     # Sélection : appui long, deux appuis courts, l'aperçu, puis le lot à la corbeille
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 4); c = [x for x in nodes() if re.match(r'p\d\.jpg', x[0])]; mid = lambda b: f'{(b[0]+b[2])//2} {(b[1]+b[3])//2}'; say('photos', [x[0] for x in c])
