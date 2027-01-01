@@ -361,6 +361,10 @@ def _(s):
 @test('0.1.33', 'dans un lot, un fichier déjà disparu n’empêche rien et ne compte pas')
 def _(s):
     with lot(s): ajouts(s); fantome(s, 801); long(s, '[data-key="800"]'); tape(s, '[data-key="801"]'); tape(s, '[data-key="802"]'); s.p.click('#mt'); s.w(900); assert '2 fichiers à broyer' in s.t('#tt') and coches(s) == [] and not {'800', '801', '802'} & set(cles(s)), s.t('#tt')
+@test('0.1.34', 'une photo d’un dossier masqué est demandée avec les fichiers si elle n’est pas avec les images')
+def _(s): x = (R / 'app/src/main/java/fr/lebailly/etbim1go/Store.java').read_text(); i = x.index('static Uri uri('); y = x[i:x.index('\n    }\n', i)]; assert 'r.query(u,' in y and y.rstrip().endswith('return MediaStore.Files.getContentUri(v, id);')
+@test('0.1.34', 'un long message technique reste dans son cadre')
+def _(s): s.js("app.say('Android a refusé (IllegalStateException : java.io.FileNotFoundException: '+'x/'.repeat(60).replaceAll('/','y')+')')"); s.w(200); assert s.js("(t=>t.scrollWidth<=t.clientWidth+1)(document.getElementById('toast'))")
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

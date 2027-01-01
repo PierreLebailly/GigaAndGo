@@ -42,6 +42,9 @@ def main():
     # Deux grosses photos dont le fichier va disparaître dans le dos d'Android
     for n in ('fantome', 'parti'): sh(*F, '-i', 'mandelbrot=s=2600x1950', '-frames:v', '1', '-q:v', '1', f'{n}.jpg')
     sh('adb', 'push', 'fantome.jpg', '/sdcard/Pictures/')
+    # Comme WhatsApp : une photo et une vidéo dans un dossier masqué de la galerie
+    sh(*F, '-i', 'mandelbrot=s=2300x1700', '-frames:v', '1', '-q:v', '1', 'masquee.jpg'); sh(*F, '-i', 'testsrc=s=640x480:d=6', '-pix_fmt', 'yuv420p', 'cachee.mp4')
+    PV = '/sdcard/Pictures/Prive'; adb(f'mkdir -p {PV}; touch {PV}/.nomedia'); sh('adb', 'push', 'masquee.jpg', PV + '/'); sh('adb', 'push', 'cachee.mp4', PV + '/')
     fiche = lambda n: adb(f'content query --uri content://media/external/images/media --projection _id --where "_display_name=\'{n}.jpg\'"').strip(); efface = lambda n: adb(f'su 0 rm /data/media/0/Pictures/{n}.jpg; su 0 ls /data/media/0/Pictures | grep -c {n}').strip(); dit = lambda: [x for x in text() if 'refusé' in x or 'plus' in x and 'téléphone' in x or '.jpg' in x]
     for n in ('guide', 'secret', 'casse'): sh('adb', 'push', f'essai/{n}.pdf', '/sdcard/Download/')
     adb('content call --uri content://media --method scan_volume --arg external_primary'); adb('settings put global hide_error_dialogs 1'); time.sleep(40)
@@ -52,6 +55,7 @@ def main():
     say('ancienne', sh('adb', 'install', 'ancienne.apk'), ids()); adb(f'appops set --uid {P} MANAGE_EXTERNAL_STORAGE allow')
     if any('responding' in x[0] for x in nodes()): tap('^Wait$', 20)
     say('fantôme effacé', efface('fantome'), 'fiche', fiche('fantome')); run(); tap('^Photos', 3); tap('^Trier', 3); shot('fantome-ancien'); say('fantôme, ancienne version', dit()); tap('^Je garde', 3)
+    shot('masquee-ancien'); tap('^Je jette', 2); shot('masquee-refus'); say('masquée, ancienne version', dit(), ls(PV)); tap('^Je garde', 3)
     tap('^Je jette', 4); adb('input keyevent BACK'); time.sleep(2); say('avant', [x for x in text() if 'parcours' in x or 'Corbeille' in x])
     adb(f'am force-stop {P}'); r = subprocess.run(['adb', 'install', '-r', 'nouvelle.apk'], capture_output=True, text=True); say('mise à jour', r.stdout, r.stderr, ids())
     r = subprocess.run(['adb', 'install', '-r', '-d', 'ancienne.apk'], capture_output=True, text=True); say('retour à la vieille clé, doit être refusé', (r.stdout + r.stderr)[-200:])
@@ -86,6 +90,11 @@ def main():
     tap('Gigo a reçu', 9); shot('alerte-ouverte'); say('alerte ouverte', [x for x in text() if 'alise' in x])
     adb('rm /sdcard/Download/film.mp4 /sdcard/Movies/spectacle.mp4 /sdcard/Movies/troisieme.mp4'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(8); adb(f'am force-stop {P}'); run()
     # Fantômes : absent des listes, et un fichier qui disparaît pendant le tri
+    if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
+    say('masquée, type', adb("content query --uri content://media/external/file --projection _display_name:media_type:mime_type --where \"_data like '%Prive%'\""))
+    tap('^Photos', 4); shot('masquee-liste'); tap('^masquee.jpg', 4); shot('masquee'); say('masquée', [x for x in text() if 'aperçu' in x or 'masquee' in x])
+    tap('^Je jette', 2); shot('masquee-jetee'); say('masquée jetée', ls(PV), [x for x in text() if 'Bim' in x or 'refus' in x]); tap('^Annuler$', 4); say('masquée revenue', ls(PV)); tap('^Je jette', 3); say('masquée rejetée', ls(PV)); adb('input keyevent BACK'); time.sleep(3); adb('input keyevent BACK'); time.sleep(2)
+    tap('^Vidéos', 4); shot('cachee-liste'); tap('^cachee.mp4', 4); shot('cachee'); say('vidéo masquée', [x for x in text() if re.search(r'^0:|aperçu|cachee|lit pas', x)]); tap('^Je jette', 3); say('vidéo jetée', ls(PV)); adb('input keyevent BACK'); time.sleep(3)
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 4); say('fantôme dans la liste, doit être absent', [x for x in text() if 'fantome' in x or 'fichiers' in x], 'fiche', fiche('fantome')); adb('input keyevent BACK'); time.sleep(2); sh('adb', 'push', 'parti.jpg', '/sdcard/Pictures/'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5); adb(f'am force-stop {P}'); run()
     tap('^Photos', 4); shot('sans-fantome'); say('sans fantôme', [x for x in text() if '.jpg' in x or 'fichiers' in x][:5]); tap('^Trier', 4); say('parti effacé', efface('parti')); tap('^Je jette', 2); shot('parti'); say('parti', dit()); adb('input keyevent BACK'); time.sleep(3); say('fiche parti', fiche('parti'), [x for x in text() if 'fichiers' in x])
