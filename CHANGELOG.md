@@ -2,6 +2,10 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.35 - 2027-01-01
+
+- Nouveau : touche le logo pour voir le numéro de version et le journal des changements. C'est aussi dans le menu, « Version et nouveautés ».
+
 ## 0.1.34 - 2027-01-01
 
 - Corrigé : les photos et vidéos WhatsApp masquées de la galerie s'affichent, se jettent et se récupèrent comme les autres. Elles donnaient « Pas d'aperçu » et « Android a refusé ».

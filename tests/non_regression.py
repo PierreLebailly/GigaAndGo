@@ -18,6 +18,7 @@ class Page:
         p.route('**/*', s.route); p.add_init_script(MOCK); p.goto('https://appassets.androidplatform.net/index.html'); p.wait_for_function("document.querySelectorAll('#tiles button').length>2", timeout=9000); p.wait_for_timeout(300); s.c = p.context.new_cdp_session(p)
     def route(s, r):
         u = r.request.url.split('androidplatform.net')[-1].split('?')[0].split('#')[0]; s.urls.append(u)
+        if u == '/journal': return r.fulfill(path=R / 'CHANGELOG.md', content_type='text/plain; charset=utf-8')
         if u == '/index.html': return r.fulfill(path=A / 'index.html', content_type='text/html')
         if u.startswith('/fonts'): return r.fulfill(path=str(A) + u)
         if u == '/api/scan': return r.fulfill(json=dict(files=FILES, trash=TRASH, total=128 * G, free=11 * G))
@@ -365,6 +366,25 @@ def _(s):
 def _(s): x = (R / 'app/src/main/java/fr/lebailly/etbim1go/Store.java').read_text(); i = x.index('static Uri uri('); y = x[i:x.index('\n    }\n', i)]; assert 'r.query(u,' in y and y.rstrip().endswith('return MediaStore.Files.getContentUri(v, id);')
 @test('0.1.34', 'un long message technique reste dans son cadre')
 def _(s): s.js("app.say('Android a refusé (IllegalStateException : java.io.FileNotFoundException: '+'x/'.repeat(60).replaceAll('/','y')+')')"); s.w(200); assert s.js("(t=>t.scrollWidth<=t.clientWidth+1)(document.getElementById('toast'))")
+def version1(): return re.search(r'^## (\S+)', (R / 'CHANGELOG.md').read_text(), re.M)[1]
+@test('0.1.35', 'toucher le logo ouvre la version et le journal, la plus récente en haut, sans ligne technique')
+def _(s):
+    s.p.locator('#splash').wait_for(state='hidden', timeout=9000)
+    s.p.mouse.click(70, 22); s.w(500); assert s.p.locator('#news').is_visible() and s.t('#nver') == 'Version 0'; h = s.js("[...document.querySelectorAll('#nlist h3')].map(x=>x.firstChild.textContent)"); assert len(h) == 5 and h[0] == version1(), h; x = s.t('#nlist'); assert 'Nouveau' in x and not re.search(r'\bInterne\b', x) and '`' not in x
+    s.p.click('#nall'); s.w(200); n = (R / 'CHANGELOG.md').read_text().count('\n## '); assert s.p.locator('#nlist h3').count() == n and s.p.locator('#nall').count() == 0 and not re.search(r'\bInterne\b', s.t('#nlist')) and 'undefined' not in s.t('#nlist')
+@test('0.1.35', 'la fenêtre se ferme par la croix, le voile ou le retour, et laisse l’écran en place')
+def _(s):
+    s.p.click('[aria-label^="Photos"]'); s.w(900); t = s.t('#title')
+    for f in (lambda: s.p.click('#nx'), lambda: s.p.mouse.click(200, 30), lambda: s.js('app.back()')): s.p.mouse.click(70, 22); s.w(400); assert s.p.locator('#news').is_visible(); f(); s.w(300); assert s.p.locator('#news').is_hidden() and s.t('#title') == t and s.p.locator('#map').is_visible()
+@test('0.1.35', 'pendant le tri, la vidéo attend derrière la fenêtre et le même fichier revient')
+def _(s):
+    s.p.click('[aria-label^="Vidéos"]'); s.w(900); s.p.click('#sort'); s.w(900); n = s.t('#name'); s.p.mouse.click(70, 22); s.w(400); assert s.js("LOG.filter(x=>x[0]=='cover').map(x=>x[1])") == [True]; s.p.click('#nx'); s.w(300); assert s.js("LOG.filter(x=>x[0]=='cover').map(x=>x[1])") == [True, False] and s.t('#name') == n and s.p.locator('#view').is_visible() and s.acts() == []
+@test('0.1.35', 'le logo ne mord pas sur la flèche retour, et le menu propose aussi « Version et nouveautés »')
+def _(s):
+    s.p.click('#menu'); s.w(200); s.p.click('#mn'); s.w(400); assert s.p.locator('#news').is_visible() and s.p.locator('#pop').is_hidden(); s.p.click('#nx')
+    for st in ('jeu', 'creme', 'origine'): s.js(f"document.documentElement.dataset.style='{st}'"); s.p.click('[aria-label^="Photos"]'); s.w(900); l, b = s.p.locator('#brand').bounding_box(), s.p.locator('#back').bounding_box(); assert l['y'] + l['height'] <= b['y'] + .5 and l['height'] >= 40 and l['width'] < 220, (l, b); s.js('app.back()'); s.w(900)
+@test('0.1.35', 'l’appli embarque le journal')
+def _(s): assert "from '../CHANGELOG.md'" in (R / 'app/build.gradle').read_text() and 'asset("CHANGELOG.md"' in (R / 'app/src/main/java/fr/lebailly/etbim1go/MainActivity.java').read_text()
 @test('0.1.24', 'le journal annonce la version en tête, avec sa date et ce qui change')
 def _(s): assert re.search(r'^## \d+\.\d+\.\d+ - \d{4}-\d\d-\d\d\n+- ', (R / 'CHANGELOG.md').read_text(), re.M)
 

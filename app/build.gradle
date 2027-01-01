@@ -26,3 +26,12 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+// Le journal des versions voyage dans l'appli : une seule source, CHANGELOG.md
+def journal = layout.buildDirectory.dir('journal')
+tasks.register('journal', Copy) {
+    from '../CHANGELOG.md'
+    into journal
+}
+android.sourceSets.main.assets.srcDir journal
+preBuild.dependsOn 'journal'

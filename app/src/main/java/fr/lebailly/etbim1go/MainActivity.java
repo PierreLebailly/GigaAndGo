@@ -354,6 +354,20 @@ public class MainActivity extends Activity {
             work.execute(Pdf::close);
         }
 
+        /** Une fenêtre de la page passe devant : la vidéo, posée par-dessus la page, s'efface et attend au même endroit. */
+        @JavascriptInterface
+        public void cover(boolean on) {
+            ui.post(() -> {
+                if (on) {
+                    card.pause();
+                    sound.pause();
+                }
+                if (card.getVisibility() != View.GONE) card.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+                ui.removeCallbacks(tick);
+                ui.post(tick);
+            });
+        }
+
         @JavascriptInterface
         public void toggle() {
             ui.post(() -> {
@@ -539,6 +553,7 @@ public class MainActivity extends Activity {
                 if (p.startsWith("/big/")) return big(last);
                 if (p.startsWith("/icon/")) return icon(last);
                 if (p.equals("/index.html")) return asset("index.html", "text/html");
+                if (p.equals("/journal")) return asset("CHANGELOG.md", "text/plain");
                 if (p.matches("/fonts/[a-z0-9-]+\\.woff2")) return asset(p.substring(1), "font/woff2");
             } catch (Exception | OutOfMemoryError e) {
                 return answer(500, "text/plain", String.valueOf(e.getMessage()).getBytes(StandardCharsets.UTF_8));
