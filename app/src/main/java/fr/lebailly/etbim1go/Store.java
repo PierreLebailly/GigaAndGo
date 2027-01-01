@@ -187,15 +187,33 @@ final class Store {
 
     /** Adresse exacte d'un fichier, dans sa vraie collection (vidéo, image, audio, autre). */
     static Uri uri(Context c, long id) {
-        String[] cols = {MediaColumns.MIME_TYPE, MediaColumns.VOLUME_NAME};
-        try (Cursor q = c.getContentResolver().query(MediaStore.Files.getContentUri("external", id), cols,
-                trashArg(MediaStore.MATCH_INCLUDE), null)) {
+        ContentResolver r = c.getContentResolver();
+        Bundle any = trashArg(MediaStore.MATCH_INCLUDE);
+        String m, v;
+        try (Cursor q = r.query(MediaStore.Files.getContentUri("external", id), new String[]{MediaColumns.MIME_TYPE, MediaColumns.VOLUME_NAME}, any, null)) {
             if (q == null || !q.moveToFirst()) return null;
-            String m = q.getString(0) == null ? "" : q.getString(0), v = q.getString(1);
-            if (m.startsWith("video/")) return MediaStore.Video.Media.getContentUri(v, id);
-            if (m.startsWith("image/")) return MediaStore.Images.Media.getContentUri(v, id);
-            if (m.startsWith("audio/")) return MediaStore.Audio.Media.getContentUri(v, id);
-            return MediaStore.Files.getContentUri(v, id);
+            m = q.getString(0) == null ? "" : q.getString(0);
+            v = q.getString(1);
+        }
+        Uri u = m.startsWith("video/") ? MediaStore.Video.Media.getContentUri(v, id)
+                : m.startsWith("image/") ? MediaStore.Images.Media.getContentUri(v, id)
+                : m.startsWith("audio/") ? MediaStore.Audio.Media.getContentUri(v, id) : null;
+        // Une photo d'un dossier masqué de la galerie (WhatsApp en a) n'est pas rangée avec les images, mais avec les fichiers
+        if (u != null) try (Cursor q = r.query(u, new String[]{MediaColumns._ID}, any, null)) {
+            if (q != null && q.moveToFirst()) return u;
+        }
+        return MediaStore.Files.getContentUri(v, id);
+    }
+
+    /** L'aperçu d'Android, sinon le nôtre : Android n'en fait pas toujours pour un fichier masqué. */
+    static android.graphics.Bitmap thumb(Context c, Uri u, android.util.Size s) throws IOException {
+        try {
+            return c.getContentResolver().loadThumbnail(u, s, null);
+        } catch (IOException | RuntimeException e) {
+            String p = path(c.getContentResolver(), u, trashArg(MediaStore.MATCH_INCLUDE)), t = String.valueOf(c.getContentResolver().getType(u));
+            if (p != null && t.startsWith("image/")) return android.media.ThumbnailUtils.createImageThumbnail(new File(p), s, null);
+            if (p != null && t.startsWith("video/")) return android.media.ThumbnailUtils.createVideoThumbnail(new File(p), s, null);
+            throw e;
         }
     }
 

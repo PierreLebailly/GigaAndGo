@@ -2,6 +2,11 @@
 
 La version en tête est celle que l'appli affiche et que GitHub publie. Chaque ligne a son test dans `tests/non_regression.py` ou dans `essai/`.
 
+## 0.1.34 - 2027-01-01
+
+- Corrigé : les photos et vidéos WhatsApp masquées de la galerie s'affichent, se jettent et se récupèrent comme les autres. Elles donnaient « Pas d'aperçu » et « Android a refusé ».
+- Corrigé : un long message d'erreur ne sort plus de son cadre.
+
 ## 0.1.33 - 2026-12-31
 
 - Corrigé : les photos sans aperçu, impossibles à jeter (« Android a refusé »). Android annonçait des fichiers déjà supprimés du téléphone : ils n'apparaissent plus dans les listes.

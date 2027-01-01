@@ -328,7 +328,7 @@ public class MainActivity extends Activity {
                     res = Store.act(getApplicationContext(), op, Long.parseLong(id), name);
                 } catch (Exception e) {
                     err = e instanceof java.io.IOException && e.getMessage() != null ? e.getMessage()
-                            : "Android a refusé (" + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " : " + e.getMessage()) + ").";
+                            : "Android a refusé (" + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " : " + e.getMessage().replaceAll("content://\\S+", "").trim()) + ").";
                 }
                 js("app.res(" + n + "," + JSONObject.quote(err) + "," + JSONObject.quote(res) + ")");
             });
@@ -553,7 +553,7 @@ public class MainActivity extends Activity {
         private WebResourceResponse image(String id, int px) throws Exception {
             Uri u = Store.uri(MainActivity.this, Long.parseLong(id));
             if (u == null) return answer(404, "text/plain", new byte[0]);
-            Bitmap b = getContentResolver().loadThumbnail(u, new Size(px, px), null);
+            Bitmap b = Store.thumb(getApplicationContext(), u, new Size(px, px));
             ByteArrayOutputStream o = new ByteArrayOutputStream();
             b.compress(Bitmap.CompressFormat.JPEG, 82, o);
             b.recycle();
