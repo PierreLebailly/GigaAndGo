@@ -93,7 +93,10 @@ def main():
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
     say('masquée, type', adb("content query --uri content://media/external/file --projection _display_name:media_type:mime_type --where \"_data like '%Prive%'\""))
     tap('^Photos', 4); shot('masquee-liste'); tap('^masquee.jpg', 4); shot('masquee'); say('masquée', [x for x in text() if 'aperçu' in x or 'masquee' in x])
-    tap('^Je jette', 2); shot('masquee-jetee'); say('masquée jetée', ls(PV), [x for x in text() if 'Bim' in x or 'refus' in x]); tap('^Annuler$', 4); say('masquée revenue', ls(PV)); tap('^Je jette', 3); say('masquée rejetée', ls(PV)); adb('input keyevent BACK'); time.sleep(3); adb('input keyevent BACK'); time.sleep(2)
+    tap('^Je jette', .5); tap('^Annuler$', 3); shot('masquee-annulee'); say('masquée annulée', ls(PV), [x for x in text() if 'refus' in x or 'masquee' in x]); tap('^Je jette', 7); say('masquée jetée', ls(PV))
+    adb('input keyevent BACK'); time.sleep(3); adb('input keyevent BACK'); time.sleep(2); tap('Broyer', 4); say('broyeur, écran', text()[:25]); shot('broyeur-masquee'); adb('input keyevent BACK'); time.sleep(3)
+    for _ in range(2):
+        if any(x.startswith('Retour') for x in text()): adb('input keyevent BACK'); time.sleep(3)
     tap('^Vidéos', 4); shot('cachee-liste'); tap('^cachee.mp4', 4); shot('cachee'); say('vidéo masquée', [x for x in text() if re.search(r'^0:|aperçu|cachee|lit pas', x)]); tap('^Je jette', 3); say('vidéo jetée', ls(PV)); adb('input keyevent BACK'); time.sleep(3)
     if any(x == 'Retour' for x in text()): adb('input keyevent BACK'); time.sleep(2)
     tap('^Photos', 4); say('fantôme dans la liste, doit être absent', [x for x in text() if 'fantome' in x or 'fichiers' in x], 'fiche', fiche('fantome')); adb('input keyevent BACK'); time.sleep(2); sh('adb', 'push', 'parti.jpg', '/sdcard/Pictures/'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5); adb(f'am force-stop {P}'); run()
