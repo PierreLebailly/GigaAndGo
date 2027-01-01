@@ -1,0 +1,174 @@
+ancienne Performing Streamed Install
+Success
+ ['versionName=0.1.20', 'apkSigningVersion=2', 'signatures=PackageSignatures{1b71d25 version:2, signatures:[4063e2e3], past signatures:[]}', 'firstInstallTime=2027-01-01 18:17:22']
+fantôme effacé 0 fiche Row: 0 _id=1000000080
+fantôme, ancienne version ['fantome.jpg 1 janv. 2027, Images']
+masquée, ancienne version ['masquee.jpg 1 janv. 2027, Images', 'Android a refusé (IllegalStateException).'] ['.nomedia', 'cachee.mp4', 'masquee.jpg']
+avant ['Ton parcours : 1 pièce, prochaine étape 1', 'Corbeille (1)']
+mise à jour Serving...
+Performing Incremental Install
+Success
+Install command complete in 1141 ms
+ All files should be loaded. Notifying the device.
+ ['versionName=0.1.35', 'apkSigningVersion=4', 'signatures=PackageSignatures{1b71d25 version:4, signatures:[8a4c8ee6], past signatures:[4063e2e3 flags: 17, 8a4c8ee6 flags: 17]}', 'firstInstallTime=2027-01-01 18:17:22']
+retour à la vieille clé, doit être refusé Performing Streamed Install
+adb: failed to install ancienne.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package fr.lebailly.etbim1go signatures do not match newer version; ignoring!]
+
+
+après []
+PDF guide.pdf 1 janv. 2027, Téléchargements ['Page 1 Page 2', '1 / 12', 'Agrandir']
+défilé ['Page 1 Page 2 Page 3', '2 / 12', 'Agrandir']
+agrandi ['Page 1 Page 2', '2 / 12', 'Page entière']
+remonté, toujours ouvert ou fermé en haut [] ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Documents']
+PDF secret.pdf 1 janv. 2027, Téléchargements ['Ce PDF est protégé par un mot de passe.']
+PDF casse.pdf 1 janv. 2027, Téléchargements ['Ce PDF ne se lit pas ici.']
+après les PDF ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Documents', '3 fichiers, 13 Ko', 'Choisir', 'Ordre de la liste', 'Plus gros']
+zoom ['p4.jpg', 'p4.jpg 1 janv. 2027, Images', 'Je garde']
+valises ['Ton parcours : 1 pièce, prochaine étape 1, 2 valises à trier']
+parcours valises ['2 valises à trier, 1 pièce', 'Valise, 1,4 Go, 67 fichiers à trier', 'Valise, 1,2 Go, 1 fichier à trier']
+permission ['Allow Giga n’ Go to send you notifications?', 'Allow', 'Don’t allow']
+réglage ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Ton parcours', '2 valises à trier, 1 pièce', 'Niveau 1100 pièces', '★', '1', '2', '3', '4', '5', '6', 'Valise, 1,4 Go, 67 fichiers à trier']
+réveil       tag=*walarm*:fr.lebailly.etbim1go.SOIR
+      type=RTC_WAKEUP origWhen=2027-01-01 20:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      policyWhenElapsed: requester=+1h38m27s467ms app_standby=-6s362ms device_idle=-- battery_saver=-6s362ms tare=-6s362ms
+      whenElapsed=+1h38m27s467ms maxWhenElapsed=+2h38m27s467ms
+--
+          type=RTC_WAKEUP tag=*walarm*:fr.lebailly.etbim1go.SOIR 
+
+envoi Broadcasting: Intent { act=fr.lebailly.etbim1go.SOIR flg=0x400000 cmp=fr.lebailly.etbim1go/.Evening }
+Broadcast completed: result=0
+
+alerte ['Gigo a reçu 3 valises', '3,8\xa0Go, 69 fichiers à trier quand tu veux.']
+une seule 1
+
+alerte ouverte ['3 valises à trier, 1 pièce', 'Valise, 1,4 Go, 67 fichiers à trier', 'Valise, 1,2 Go, 1 fichier à trier', 'Valise, 1,3 Go, 1 fichier à trier']
+masquée, type Row: 0 _display_name=Prive, media_type=NULL, mime_type=NULL
+Row: 1 _display_name=masquee.jpg, media_type=0, mime_type=image/jpeg
+Row: 2 _display_name=cachee.mp4, media_type=0, mime_type=video/mp4
+
+masquée ['masquee.jpg', 'masquee.jpg 1 janv. 2027, Images']
+masquée annulée ['.nomedia', 'cachee.mp4', 'masquee.jpg'] ['masquee.jpg', 'masquee.jpg 1 janv. 2027, Images']
+masquée jetée ['.nomedia', '.trashed-1801419793-masquee.jpg', 'cachee.mp4']
+broyeur, écran ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Tu pourras gagner 891 Ko (soit 0,00 €)', '2 fichiers, encore sur ton téléphone', 'Parcours', 'Liste', 'p5.jpg, 304 Ko, dans la corbeille', 'masquee.jpg, 587 Ko, dans la corbeille', 'Broyer 891 Ko', 'Menu']
+journal ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Le plus gros encore à trier', 'Ton parcours et tes pièces', 'Lire', '0:00', '0, Position dans la lecture', '0:06', 'Renommer', 'cachee.mp4 1 janv. 2027, Images', '41 Ko', 'Je jette', 'Modifier dans Google Photos']
+vidéo masquée ['0:00', '0:06', 'cachee.mp4 1 janv. 2027, Images']
+vidéo jetée ['.nomedia', '.trashed-1801419793-masquee.jpg', '.trashed-1801419853-cachee.mp4']
+fantôme dans la liste, doit être absent ['64 fichiers, 2 Mo'] fiche No result found.
+sans fantôme ['65 fichiers, 3 Mo', 'parti.jpg, 730 Ko', 'p4.jpg, 299 Ko', 'p3.jpg, 271 Ko', 'p2.jpg, 247 Ko']
+parti effacé 0
+parti ['p4.jpg', 'p4.jpg 1 janv. 2027, Images', 'Ce fichier n’était déjà plus sur ton téléphone. Je le retire de la liste.']
+fiche parti No result found. ['64 fichiers, 2 Mo']
+garde 0 ['Le plus gros encore à trier', 'p4.jpg', 'p4.jpg 1 janv. 2027, Images', 'Je garde']
+garde annulé ['Le plus gros encore à trier', 'p4.jpg', 'p4.jpg 1 janv. 2027, Images', 'Je garde']
+filtre tous ['64 fichiers, 2 Mo', 'Tous64', 'À trier63', 'Gardés1', 'p4.jpg, 299 Ko, gardé']
+filtre gardés ['1 fichier, 299 Ko', 'Tous64', 'À trier63', 'Gardés1', 'p4.jpg, 299 Ko, gardé']
+filtre à trier ['63 fichiers, 2 Mo', 'Tous64', 'À trier63', 'Gardés1']
+filtre fini ['64 fichiers, 2 Mo']
+anciens ['64 fichiers, 2 Mo', 'Juillet 2023', '5 fichiers, 116 Ko']
+après la poignée ['64 fichiers, 2 Mo', 'Juillet 2023', '5 fichiers, 116 Ko', 'Août 2023', '5 fichiers, 116 Ko', 'Septembre 2023', '5 fichiers, 116 Ko', 'Octobre 2023']
+récents ['64 fichiers, 2 Mo', 'Janvier 2027', '4 fichiers, 1 Mo', 'Juin 2024', '5 fichiers, 116 Ko']
+photos ['p4.jpg, 299 Ko', 'p3.jpg, 271 Ko', 'p2.jpg, 247 Ko', 'p1.jpg, 225 Ko']
+cochés ['2 choisis', 'Tout cocher', 'Jeter 2', 'Garder 2']
+aperçu ['p4.jpg, 299 Ko', 'p3.jpg, 271 Ko', 'p2.jpg, 247 Ko', 'p1.jpg, 225 Ko']
+lot jeté 8 ['.trashed-1801419490-p5.jpg', '.trashed-1801420097-p3.jpg', '.trashed-1801420097-p4.jpg'] ['2 fichiers à broyer, 570 Ko']
+sans carré ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Terrain de jeu : Téléphone', '5 Go libres (63 %)', 'sur 8 Go', ', ', 'voir mes applis', 'Par type', 'Par dossier', 'Photos, 2 Mo', 'Corbeille, 2 Mo', 'Documents, 31 Ko']
+accès ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Voir tes applis']
+applis ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Mes applis', '20 applis, 271 Mo', 'Google, 117 Mo', 'Messages, 83 Mo', 'Chrome, 52 Mo', 'Jetable, 7 Mo']
+fiche ['Android interdit aux autres applis d’ouvrir ses données.', 'Ses données partent aussi : 20 Ko. Ce qui n’est pas sauvegardé (photos, discussions, parties) sera perdu.', 'Désinstaller']
+confirme ['Jetable', 'Do you want to uninstall this app?', 'Cancel', 'OK']
+annulé True ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Jetable', '7 Mo', 'Appli']
+désinstallée True ['Mes applis', '19 applis, 264 Mo', 'Gagné et perdu aujourd’hui +7 Mo −5 Mo']
+Google     topResumedActivity=ActivityRecord{7461151 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t12}
+ []
+refus ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Revenir au téléphone', 'Ton Drive en carrés', 'Le même jeu, sur tes fichiers Google Drive : regarde, garde ou jette.', 'Google va te demander ton accord. L’appli ne parle qu’à Google, et ce que tu jettes attend 30 jours dans la corbeille du Drive.', 'Tu n’as pas donné l’accès. Tu peux réessayer.', 'Connecter mon Drive', 'Menu']
+drive ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Terrain de jeu : Google Drive', '36 Go libres (36 %)', 'sur 100 Go, essai@exemple.fr', 'Par type', 'Par dossier', 'Photos, 30 Go (6,00 €/an)', 'Gmail et Photos, 20 Go (4,00 €/an)', 'Vidéos, 9,2 Go (1,84 €/an)', 'Documents, 3,4 Go (0,68 €/an)', 'Audio, 300 Mo', 'Corbeille, 1,1 Go (0,22 €/an)', 'Ton parcours : 5 pièces, prochaine étape 1', 'Gagné et perdu aujourd’hui +0 Go −0 Go', '1,1 Go à libérer Broyer', 'Menu']
+['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Terrain de jeu : Google Drive', '36 Go libres (36 %)', 'sur 100 Go, essai@exemple.fr', 'Par type', 'Par dossier', 'Cours, 40,4 Go (8,08 €/an)', 'Gmail et Photos, 20 Go (4,00 €/an)', 'Mon Drive, 2,5 Go (0,50 €/an)', 'Corbeille, 1,1 Go (0,22 €/an)', 'Ton parcours : 5 pièces, prochaine étape 1', 'Gagné et perdu aujourd’hui +0 Go −0 Go', '1,1 Go à libérer Broyer', 'Menu']
+vidéo ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Le plus gros encore à trier', 'Ton parcours et tes pièces', 'Pause', '0:07', '0, Position dans la lecture', '0:30', 'Renommer', 'Conférence.mp4 6 août 2026, Cours, partagé', '9,2 Go', 'Je jette', 'Ouvrir dans Google Drive', 'Je garde'] 800 tags= bundle=null sessionId:137 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+
+renommé Nouveau.mp4
+parcours ['Gagné et perdu aujourd’hui +0 Go −0 Go', 'Annuler']
+retour ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Vidéos', 'Drive, 0 fichier, 0 Go', 'Plus rien ici. Bravo !', 'Ton parcours : 6 pièces, prochaine étape 1', 'Gagné et perdu aujourd’hui +0 Go −0 Go', '10,3 Go à libérer Broyer', 'Menu']
+jeté True ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour', 'Vidéos', 'Drive, 0 fichier, 0 Go', 'Plus rien ici. Bravo !', 'Ton parcours : 6 pièces, prochaine étape 1', 'Gagné et perdu aujourd’hui +0 Go −0 Go']
+son ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Le plus gros encore à trier', 'Ton parcours et tes pièces', 'M4A', 'Lire', '0:00', '0, Position dans la lecture', '0:30', 'Renommer', 'Entretien.m4a 6 août 2026, Mon Drive', '300 Mo', 'Je jette', 'Ouvrir dans Google Drive', 'Je garde']
+pdf ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Le plus gros encore à trier', 'Ton parcours et tes pièces', 'Page 1 Page 2', '1 / 12', 'Agrandir', 'Renommer', 'Support.pdf 6 août 2026, Cours', '1,2 Go', 'Je jette', 'Ouvrir dans Google Drive', 'Je garde'] copies WebView
+pdf-support12
+
+ouvrir     topResumedActivity=ActivityRecord{aa655ee u0 fr.lebailly.etbim1go/.MainActivity t13}
+
+broyeur ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Tu pourras gagner 10,3 Go (soit 2,06 €/an)', '2 fichiers, encore sur ton Drive', 'Parcours', 'Liste', 'Vieux.mp4, 1,1 Go, dans la corbeille', 'Nouveau.mp4, 9,2 Go, dans la corbeille', 'Broyer 10,3 Go', 'Menu']
+récupérés ['vieux1234'] ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Retour à la carte', 'Tu pourras gagner 1,1 Go (soit 0,22 €/an)', '1 fichier, encore sur ton Drive', 'Parcours', 'Liste', 'Vieux.mp4, 1,1 Go, dans la corbeille']
+sûr ['Effacer 1 fichier pour toujours ?', 'Effacer 1 fichier pour toujours ?', 'Broyer 1,1 Go', 'Annuler']
+vidé [] False ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Terrain de jeu : Google Drive', '37,1 Go libres (37 %)', 'sur 100 Go, essai@exemple.fr', 'Par type', 'Par dossier', 'Photos, 30 Go (6,00 €/an)', 'Gmail et Photos, 20 Go (4,00 €/an)', 'Vidéos, 9,2 Go (1,84 €/an)', 'Documents, 3,4 Go (0,68 €/an)', 'Audio, 300 Mo', 'Ton parcours : 15 pièces, prochaine étape 2', 'Gagné et perdu aujourd’hui +1,1 Go −0 Go', 'Corbeille vide', 'Menu']
+échanges GET /drive/v3/files/conference media  
+GET /drive/v3/files/conference media  bytes=9908323-
+GET /drive/v3/files/conference media  
+PATCH /drive/v3/files/conference  {"name":"Nouveau.mp4"} 
+PATCH /drive/v3/files/conference  {"trashed":true} 
+GET /drive/v3/files/entretien media  
+GET /drive/v3/files/support12 media  
+PATCH /drive/v3/files/conference  {"trashed":false} 
+DELETE /drive/v3/files/vieux1234   
+hors ligne []
+retour au téléphone ['Giga n’ Go', 'Giga n’ Go, version et nouveautés', 'Terrain de jeu : Téléphone', '5 Go libres (63 %)', 'sur 8 Go', ' : ', '266 Mo d’applis', ', 2,7 Go de système', 'Par type', 'Par dossier', 'Photos, 3 Mo', 'Corbeille, 2 Mo']
+FIN
+01-01 18:35:05.562 12708 12809 W Gigango : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:35:05.562 12708 12809 W Gigango : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:35:05.562 12708 12809 W Gigango : 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:35:05.591 12708 12812 W Gigango : Drive injoignable
+01-01 18:35:05.591 12708 12812 W Gigango : java.net.ConnectException: Failed to connect to /10.0.2.2:8099
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.io.RealConnection.connectSocket(RealConnection.java:147)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:116)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at fr.lebailly.etbim1go.Drive.call(Drive.java:164)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at fr.lebailly.etbim1go.Drive.json(Drive.java:197)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at fr.lebailly.etbim1go.Drive.lambda$scan$3(Drive.java:272)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at fr.lebailly.etbim1go.Drive$$ExternalSyntheticLambda3.call(D8$$SyntheticClass:0)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:35:05.591 12708 12812 W Gigango : 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:35:05.613 12708 12811 W Gigango : Drive injoignable
+01-01 18:35:05.613 12708 12811 W Gigango : java.net.ConnectException: Failed to connect to /10.0.2.2:8099
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.io.RealConnection.connectSocket(RealConnection.java:147)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:116)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at fr.lebailly.etbim1go.Drive.call(Drive.java:164)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at fr.lebailly.etbim1go.Drive.json(Drive.java:197)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at fr.lebailly.etbim1go.Drive.list(Drive.java:206)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at fr.lebailly.etbim1go.Drive.lambda$scan$2(Drive.java:271)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at fr.lebailly.etbim1go.Drive$$ExternalSyntheticLambda2.call(D8$$SyntheticClass:0)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 18:35:05.613 12708 12811 W Gigango : 	at java.lang.Thread.run(Thread.java:1012)
+01-01 18:35:05.652   547  2763 I MediaFocusControl: abandonAudioFocus() from uid/pid 10192/12708 clientId=android.media.AudioManager@5397a51fr.lebailly.etbim1go.VideoCard$$ExternalSyntheticLambda0@863f2b6
+01-01 18:35:05.653   547  2155 I MediaFocusControl: abandonAudioFocus() from uid/pid 10192/12708 clientId=android.media.AudioManager@5397a51fr.lebailly.etbim1go.SoundPlayer$$ExternalSyntheticLambda3@545fbb7
+01-01 18:35:14.377   547   574 I am_pss  : [12708,10192,fr.lebailly.etbim1go,70433792,45555712,0,230010880,0,2,5]
+01-01 18:35:15.230   547   650 I input_interaction: Interaction with: aa30f8 fr.lebailly.etbim1go/fr.lebailly.etbim1go.MainActivity (server), PointerEventDispatcher0 (server), 
+01-01 18:35:15.246   547  2528 I MediaFocusControl: abandonAudioFocus() from uid/pid 10192/12708 clientId=android.media.AudioManager@5397a51fr.lebailly.etbim1go.VideoCard$$ExternalSyntheticLambda0@863f2b6
+01-01 18:35:15.246   547  2528 I MediaFocusControl: abandonAudioFocus() from uid/pid 10192/12708 clientId=android.media.AudioManager@5397a51fr.lebailly.etbim1go.SoundPlayer$$ExternalSyntheticLambda3@545fbb7
+01-01 18:35:22.773 12708 12708 I wm_on_top_resumed_lost_called: [132723779,fr.lebailly.etbim1go.MainActivity,topStateChangedWhenResumed]
+01-01 18:35:22.774   547   565 I wm_pause_activity: [0,132723779,fr.lebailly.etbim1go/.MainActivity,userLeaving=true,pauseBackTasks]
+01-01 18:35:22.774   547   565 I wm_add_to_stopping: [0,132723779,fr.lebailly.etbim1go/.MainActivity,makeInvisible]
+01-01 18:35:22.779   547   650 I input_focus: [Focus leaving aa30f8 fr.lebailly.etbim1go/fr.lebailly.etbim1go.MainActivity (server),reason=Waiting for window because NO_WINDOW]
+01-01 18:35:22.795 12708 12708 I wm_on_paused_called: [132723779,fr.lebailly.etbim1go.MainActivity,performPause,2]
+01-01 18:35:22.867   547   564 V WindowManager:     info={id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{fdae70f Task{a0e8a48 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x5f4a2e6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{45ba2c6 Task{b09dac0 #14 type=standard A=10192:fr.lebailly.etbim1go}}} m=TO_BACK f=NONE leash=Surface(name=Task=14)/@0xd4376ab sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{1595f29 token=android.os.Binder@1b5d4b0})/@0x2268df7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+01-01 18:35:23.148   547   560 I am_kill : [0,1626,android.process.acore,975,empty #17]
+01-01 18:35:23.186   547  1903 I am_proc_died: [0,1626,android.process.acore,975,19]
+01-01 18:35:23.648   547   567 I wm_stop_activity: [0,132723779,fr.lebailly.etbim1go/.MainActivity]
+01-01 18:35:23.789 12708 12708 I wm_on_stop_called: [132723779,fr.lebailly.etbim1go.MainActivity,STOP_ACTIVITY_ITEM,1]
+
