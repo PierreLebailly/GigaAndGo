@@ -33,3 +33,12 @@ android {
 }
 
 dependencies { implementation 'com.google.android.gms:play-services-auth:21.4.0' }
+
+// Le journal des versions voyage dans l'appli : une seule source, CHANGELOG.md
+def journal = layout.buildDirectory.dir('journal')
+tasks.register('journal', Copy) {
+    from '../CHANGELOG.md'
+    into journal
+}
+android.sourceSets.main.assets.srcDir journal
+preBuild.dependsOn 'journal'

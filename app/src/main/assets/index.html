@@ -53,7 +53,11 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1}.mute{color:var(--mute);font-size:14px}
 .ico{width:48px;flex:none;background:var(--soft);border-radius:var(--ri);display:grid;place-items:center;padding:0}
 .ico svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#brand{position:fixed;z-index:7;top:0;left:0;right:0;height:34px;padding:6px 18px 0;display:flex;align-items:center;gap:7px;font:var(--wh) 16px/1 var(--head);font-feature-settings:"lnum";pointer-events:none}
+#brand{position:fixed;z-index:7;top:0;left:0;height:44px;padding:6px 18px 10px;cursor:pointer;display:flex;align-items:center;gap:7px;font:var(--wh) 16px/1 var(--head);font-feature-settings:"lnum"}#brand:active{translate:0 2px}
+#news{position:fixed;inset:0;z-index:10;background:#0007;display:grid;align-items:end}#news[hidden]{display:none}
+#news>div{display:flex;flex-direction:column;max-height:86vh;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(40%);opacity:0}}
+#news header{display:flex;align-items:center;gap:12px;padding:18px 16px 12px 20px;border-bottom:1px solid var(--line)}#news header>div{flex:1}#news h2{margin:0;font-size:24px;line-height:1.15}#news header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+#nlist{overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}#nlist h3{margin:20px 0 2px;font-size:18px}#nlist h3 span{font-weight:400;font-size:14px;color:var(--mute);margin-left:8px}#nlist ul{list-style:none;margin:0;padding:0}#nlist li{padding:8px 0;line-height:1.4;overflow-wrap:anywhere}#nlist li b{display:block;width:max-content;font-size:13px;padding:2px 10px;border-radius:10px;background:var(--soft);margin-bottom:4px}#nlist li b.nv{background:var(--cta);color:#fff}#nall{width:100%;margin-top:16px}
 #brand i{width:15px;height:15px;border-radius:4px;background:linear-gradient(90deg,var(--video) 0 55%,transparent 55% 65%,var(--l2) 65%) 0 0/100% 55% no-repeat,linear-gradient(90deg,var(--photo) 0 45%,transparent 45% 55%,var(--l4) 55%) 0 100%/100% 35% no-repeat}
 #map,#view,#app,#trash,#wins,#perm,#way,#cloud{padding-top:44px}
 .wm{white-space:nowrap}.wm .n1{display:inline-block;font-size:.58em;margin:0 .1em 0 .12em;translate:0 -.28em;rotate:-8deg}.wm .g1{color:var(--w2)}.wm .n1{color:var(--w1,inherit)}
@@ -318,7 +322,7 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <p class="why">pour gagner de l’argent en nettoyant ton téléphone</p>
 <p id="ver"></p>
 </section>
-<div id="brand" hidden><i aria-hidden="true"></i><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></div>
+<div id="brand" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Giga n’ Go, version et nouveautés" hidden><i aria-hidden="true"></i><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></div>
 <section id="start">
 <div class="art" aria-hidden="true"><i style="--c:var(--video)"></i><i style="--c:var(--app);grid-column:span 2"></i><i style="--c:var(--photo)"></i><i style="--c:var(--doc)"></i><i style="--c:var(--audio)"></i></div>
 <h1><span class="wm" role="img" aria-label="Giga n’ Go"><span aria-hidden="true">Giga<span class="n1">n’</span><span class="g1">Go</span></span></span></h1>
@@ -433,12 +437,14 @@ section{height:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 <div id="veil" hidden></div>
 <button id="peek" aria-label="Fermer l’aperçu" hidden><img alt=""><span></span></button>
 <div id="lieux" role="menu" aria-label="Terrain de jeu" hidden></div>
+<div id="news" role="dialog" aria-modal="true" aria-labelledby="nver" hidden><div><header><div><h2 id="nver"></h2><p>Les nouveautés de Giga n’ Go</p></div><button class="soft" id="nx" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="nlist" tabindex="-1"></div></div></div>
 <div id="pop" hidden>
 <button id="ma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Mes applis</button>
 <button id="mp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c8 0 12-1 12-4.500S6 12 6 8.500 10 4 18 4"/></svg>Ton parcours</button>
 <button id="mw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7l-5.4 3 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>Vos gains</button>
 <button id="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM17 14v6M14 17h6"/></svg>Ajouter à l’accueil</button>
 <div class="eve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><label for="eon">Alerte du soir</label><input type="time" id="eat" aria-label="Heure de l’alerte" hidden><input type="checkbox" role="switch" id="eon"></div>
+<button id="mn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 7.6v.2"/></svg>Version et nouveautés</button>
 <fieldset id="styles"><legend class="mute">Style</legend>
 <label><svg class="sw" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#fff" stroke="#a49fbb" stroke-width="1"/><rect x="6" y="6" width="14" height="13" rx="2" fill="#ff6f61"/><rect x="21.5" y="6" width="8.500" height="13" rx="2" fill="#b79cff"/><rect x="6" y="20.500" width="9" height="9.500" rx="2" fill="#ffc93c"/><rect x="16.500" y="20.500" width="13.500" height="9.500" rx="2" fill="#3ddc97"/></svg>Jeu<input type="radio" name="st" value="jeu"></label>
 <label><svg class="sw" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="#faf9f5" stroke="#a49fbb" stroke-width="1"/><rect x="6" y="6" width="14" height="13" rx="2" fill="#cc785c"/><rect x="21.5" y="6" width="8.500" height="13" rx="2" fill="#181715"/><rect x="6" y="20.500" width="9" height="9.500" rx="2" fill="#e8a55a"/><rect x="16.500" y="20.500" width="13.500" height="9.500" rx="2" fill="#5db8a6"/></svg>Crème<input type="radio" name="st" value="creme"></label>
@@ -616,7 +622,27 @@ async function edited() {
 }
 app.resume = () => { if (cloud()) { if (nav.s !== 'cloud' && nav.s !== 'view' && !loading && Date.now() - fresh > 6e4) load(); return; } if (editing && nav.s === 'view') { edited(); return; } editing = null; if (['start', 'map', 'trash', 'app', 'wins', 'perm', 'way'].includes(nav.s)) load(); };
 app.kind = k => { shut(); if (k === 'valise') { if (!$('splash').hidden) $('splash').click(); if (cloud()) { bagTap = true; nav.s = 'start'; move('tel', { s: 'start' }); return; } if (nav.s === 'start') { bagTap = true; return; } if (!busy) go({ s: 'way', by: 'type', g: null, y: 0, from: 'map' }); load(); return; } if (cloud()) { move('tel', { g: KIND[k] ? k : null }); return; } if (nav.s !== 'start') go({ s: 'map', by: 'type', g: KIND[k] ? k : null, y: 0 }); };
+// Le journal des versions, lu dans CHANGELOG.md. Les lignes « Interne » n'intéressent que le développeur.
+const release = t => t.split(/^## /m).slice(1).map(b => {
+  const [h, ...l] = b.split('\n'), [v, d] = h.split(' - '), a = l.filter(x => x.startsWith('- ')).map(x => { const m = /^- ([^ :]+)\s?: (.*)$/.exec(x); return m ? [m[1], m[2]] : ['', x.slice(2)]; }).filter(x => x[0] !== 'Interne');
+  return { v: v.trim(), d: d ? day(+new Date(d.trim() + 'T12:00')) : '', a: a.length ? a : [['', 'Améliorations internes.']] };
+});
+const tidy = t => { const u = esc(t.replace(/`/g, '').replace(/« /g, '«\u00a0').replace(/ ([»:!?;])/g, '\u00a0$1')); return u[0].toUpperCase() + u.slice(1); };
+let newsBy = null;
+async function news(by) {
+  if (busy || ending || cutting || party1 || !$('news').hidden || !$('splash').hidden) return;
+  shut(); newsBy = by; if (nav.s === 'view') N.cover(true);
+  $('nver').textContent = 'Version ' + JSON.parse(N.state()).version; $('nlist').innerHTML = ''; $('news').hidden = false; $('nx').focus({ preventScroll: true });
+  let a; try { const q = await fetch('/journal'); if (!q.ok) throw 0; a = release(await q.text()); } catch { $('nlist').innerHTML = '<p>Le journal ne se lit pas ici.</p>'; return; }
+  const html = l => l.map(x => `<h3>${esc(x.v)}<span>${x.d}</span></h3><ul>${x.a.map(([k, t]) => `<li>${k ? `<b class="${k === 'Nouveau' ? 'nv' : ''}">${esc(k)}</b>` : ''}${tidy(t)}</li>`).join('')}</ul>`).join('');
+  $('nlist').innerHTML = html(a.slice(0, 5)) + (a.length > 5 ? '<button class="soft" id="nall">Voir tout le journal</button>' : ''); $('nlist').scrollTop = 0;
+  if (a.length > 5) $('nall').onclick = () => { $('nall').outerHTML = html(a.slice(5)); };
+}
+function unnews() { if ($('news').hidden) return; $('news').hidden = true; if (nav.s === 'view') N.cover(false); newsBy?.focus({ preventScroll: true }); }
+$('brand').onclick = () => news($('brand')); $('brand').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); news($('brand')); } };
+$('mn').onclick = () => news($('menu')); $('nx').onclick = unnews; $('news').onclick = e => { if (e.target === $('news')) unnews(); };
 app.back = () => {
+  if (!$('news').hidden) { unnews(); return true; }
   if (!$('splash').hidden) { $('splash').click(); return true; }
   if (!$('pop').hidden) { shut(); return true; }
   if (!$('peek').hidden) { $('peek').hidden = true; return true; }
@@ -944,6 +970,7 @@ function bars() {
 }
 night.onchange = bars;
 function go(p) {
+  unnews();
   if ('g' in p && p.g !== nav.g && flt === 'kept') flt = 'all';
   Object.assign(nav, p); sure = false; marks = null; clearTimeout(press); hold = null; $('fast').className = ''; $('peek').hidden = true;
   shut(); for (const s of ['start', 'cloud', 'map', 'view', 'app', 'trash', 'wins', 'perm', 'way']) $(s).hidden = nav.s !== s;
